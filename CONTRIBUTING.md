@@ -17,6 +17,8 @@ Use Node.js 24 or later. Run `npm ci`, then `npx playwright install chromium` if
 - `src/composer.js`, `src/diagrams.js` and `src/notes.js` handle linked prompts and visual editing.
 - `src/files.js` and `src/import-worker.js` read user imports. Keep note HTML inert.
 - `src/starter.js` and `src/art.js` hold the built-in material and original SVG artwork.
+- `src/learn/catalog.js` lists the courses. `src/learn/state.js` stores per-skill review history and validates saved progress. `src/learn/answers.js` checks numbers and algebra without running learner code.
+- `tests/learning.test.js` exercises every course. Test each new generator with separate calculations based on the visible problem statement. Keep stable IDs for lessons and skills so existing backups remain readable.
 - `build.cjs` bundles local assets and collects third-party notices.
 - `tests/browser` runs the shipped HTML at a controlled test origin and rejects unexpected requests.
 
