@@ -18,13 +18,13 @@
 - [x] Teach a complete first lesson with an interactive model and an independent attempt.
 - [x] Build the [linear equations course](COURSE-PLAN.md) from prerequisites to unfamiliar applications.
 - [x] Schedule fresh variants of learned problems. Explain each step and distinguish assisted practice from independent work.
-- [ ] Offer more mathematics journeys after validating the first one.
+- [x] Offer a second math course on ratios and percentages after validating the first one.
 
 ## 4. Review and release
 
-- [ ] Verify math and explanations against independent examples and boundary cases.
-- [ ] Walk through the full experience on narrow and wide screens with keyboard and pointer input.
-- [ ] Provide a downloadable build and migration instructions. Explain any remaining limitations.
+- [x] Verify math and explanations against independent examples and boundary cases.
+- [x] Walk through the full experience on narrow and wide screens with keyboard and pointer input.
+- [x] Provide a portable HTML build and migration instructions. Explain browser storage and import limitations.
 
 ## Longer term
 

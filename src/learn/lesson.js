@@ -4,7 +4,8 @@ import { jump, line } from './home.js'
 import { railModels } from './rail-models.js'
 import { currentTask, inspect, lessonById, nextLesson, earned } from './state.js'
 import { pretty } from './answers.js'
-const models = { ...railModels }
+import { marketModels } from './market-models.js'
+const models = { ...railModels, ...marketModels }
 export const modelBody = (lesson, r) => models[lesson.model](r.model)
 export function lessonIntro(lesson, r) {
   return `<p class="lead">${lesson.lead}</p><div class="lab">

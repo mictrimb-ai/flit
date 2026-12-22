@@ -2,6 +2,8 @@
 
 Interactive courses and personal flashcards in one offline app. Explore an idea, try a problem, then check the reasoning. If you miss it, hide the answer and reconstruct it from memory. Flit schedules later reviews with the [Free Spaced Repetition Scheduler](https://github.com/open-spaced-repetition/ts-fsrs) (FSRS).
 
+![The interactive rail course next to the cherry stand math course](docs/courses.png)
+
 ## Run it
 
 Use Node.js 24 or newer and npm. From the project root, run
@@ -18,6 +20,8 @@ Optional local server settings live in [`.env.example`](.env.example). Copy it t
 ## Take a course
 
 In **Linear equations**, a friend argues that the rail pass with the lower fare must always save money. Move the ride counter, compare two receipts and track the lines as they cross. By the end of six lessons you’ll be reconstructing price lists and defending a recommendation in a new setting.
+
+In **Ratios & percentages**, take over a cherry drink stand. Scale a recipe without changing its strength, compare suppliers, calculate juice percentages and test what happens when a price falls and then rises by the same percentage. Finish by planning stock and defending the number on your sign.
 
 - Try the model before each problem set. Open **What to notice** for the key idea. The scratchpad keeps your working until that round ends. Use **Save & exit** to leave a problem in progress.
 - Type a number, fraction or expression. Flit accepts equivalent linear forms such as `3 + 4x` and `4(x + 3/4)`. For written reasoning, compare your own explanation to the key idea and decide whether it fits.
@@ -46,9 +50,16 @@ Paste tab-separated rows or import CSV with columns `Front,Back,Hint,Notes`. Onl
 
 Flit saves to IndexedDB in the current browser profile. Local file storage behavior varies across browsers. Opening another copy, port or browser can show a different collection. **Export a JSON backup before switching devices, moving the file, clearing site data or updating the app.** Private browsing can discard progress on exit. A CSV export carries card text only.
 
+## Move or update your copy
+
+1. Open **Settings** in the old copy and export a full JSON backup. Save it somewhere private.
+2. Open the new file or server address. If the browser still shows the correct collection, keep the backup and continue.
+3. If the new copy has no previous progress, open **Settings** and choose the restore option. Check the preview before replacing the collection. A restore replaces all cards and course history at that address.
+4. Verify one of your own cards and one completed lesson before removing the old file.
+
 ## Project guide
 
-- [Roadmap](ROADMAP.md) and [first course proposal](COURSE-PLAN.md)
+- [Roadmap](ROADMAP.md) and [first course design](COURSE-PLAN.md)
 - [Development and checks](CONTRIBUTING.md)
 - [Privacy and security](SECURITY.md)
 - [Third-party notices](THIRD-PARTY.txt)

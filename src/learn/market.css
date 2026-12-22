@@ -1,0 +1,146 @@
+.course-market {
+  --sky: #ffebe0;
+  --tone: #913246;
+}
+.feature.course-market h1 {
+  font-size: clamp(32px, 3.4vw, 44px);
+}
+.next-course h2 {
+  margin: 0 0 15px 3px;
+}
+.next-course .tile {
+  width: 100%;
+}
+.next-course .tile-copy {
+  padding: 17px 21px 19px;
+}
+.measures {
+  display: grid;
+  gap: 5px;
+  max-width: 320px;
+  width: 100%;
+}
+.measures div {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.measures span {
+  text-align: center;
+  border-radius: 7px;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 740;
+}
+.measures .juice,
+.mix-legend span:first-child {
+  color: #9d203f;
+  background: #ffd9df;
+}
+.measures .water,
+.mix-legend span:last-child {
+  color: #254d90;
+  background: #d5e9ff;
+}
+.mix-legend {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 680;
+}
+.mix-legend span {
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+.pitcher {
+  width: min(100%, 370px);
+}
+.hundred {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 8%;
+}
+.hundred svg {
+  flex: none;
+  width: min(43%, 176px);
+}
+.hundred > div {
+  display: grid;
+  font-size: 15px;
+  gap: 4px;
+  color: var(--body);
+}
+.hundred b {
+  font-size: 31px;
+  letter-spacing: -0.04em;
+  color: #b6254b;
+}
+.sale-bars {
+  display: grid;
+  width: min(100%, 442px);
+  gap: 14px;
+}
+.sale-bars div {
+  display: grid;
+  grid-template-columns: 52px 1fr 65px;
+  gap: 10px;
+  align-items: center;
+}
+.sale-bars span {
+  display: block;
+  height: 19px;
+  background: #e7eaf7;
+  border-radius: 4px;
+}
+.sale-bars i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.sale-bars b {
+  font-weight: 650;
+  font-size: 15px;
+}
+.sale-bars b:last-child {
+  text-align: right;
+}
+@media (max-width: 900px) {
+  .route-side:has(.next-course) .next-course {
+    grid-row: span 2;
+  }
+}
+@media (max-width: 650px) {
+  .next-course {
+    width: 100%;
+    order: 4;
+  }
+  .feature.course-market h1 {
+    font-size: clamp(27px, 7.5vw, 34px);
+  }
+  .hundred > div {
+    font-size: 13px;
+  }
+  .sale-bars div {
+    grid-template-columns: 44px 1fr 58px;
+    gap: 5px;
+  }
+  .sale-bars b {
+    font-size: 14px;
+  }
+}
+.due-label {
+  color: var(--violet);
+  font-size: 14px;
+  margin: -6px 0 13px;
+}
+@media (max-width: 420px) {
+  .feature-cta {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .feature-cta .primary {
+    padding-inline: 13px;
+  }
+}

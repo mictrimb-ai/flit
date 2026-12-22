@@ -19,7 +19,7 @@ function mainAction(t, c) {
   if (next === -1) return jump('fresh', 'Practice course')
   return jump('lesson', next ? 'Continue learning' : 'Start course', 'primary', 'ArrowRight', next)
 }
-function feature(c, t, detail) {
+function feature(c, t, detail, alternative) {
   const done = earned(t, c),
     total = c.lessons.length
   return `<div class="feature course-${c.id}">
@@ -29,10 +29,10 @@ function feature(c, t, detail) {
  <h1>${c.title}</h1>
  <p>${c.description}</p>
  <div class="meta"><span>${I('BookOpen', 16)}${total} lessons</span><span>${I('Clock', 16)}About ${c.time} min</span>${done ? `<span>${I('CheckCircle', 16)}${done} finished</span>` : ''}</div>
- <div class="feature-cta">${mainAction(t, c)}${!detail ? jump('outline', 'View lessons', 'link-button', '', '') : ''}</div>
+ <div class="feature-cta">${mainAction(t, c)}${alternative ? jump('choose', 'Switch course', 'link-button', '', alternative.id) : !detail ? jump('outline', 'View lessons', 'link-button', '', '') : ''}</div>
  </div></div>`
 }
-function path(c, t) {
+function path(c, t, suggestion = '') {
   const done = earned(t, c)
   const selected =
     t.run?.kind === 'lesson' && t.run.stage !== 'report'
@@ -50,7 +50,7 @@ function path(c, t) {
     .join('')
   return `<div class="path-layout"><section class="panel itinerary"><div class="row"><h2>Course path</h2><span>${done} of ${c.lessons.length} complete</span></div>
  <ol>${lessons}</ol></section>
- <div class="route-side">${reviewPanel(c, t)}
+ <div class="route-side">${suggestion}${reviewPanel(c, t)}
  <section class="panel block prerequisites"><h2>Before you start</h2><p>${e(c.requires)}</p>
  <h3>By the end, you can</h3><p>${e(c.finish)}</p></section>
  </div></div>`
@@ -92,6 +92,7 @@ export function cardTile(c, t) {
  <span class="tile-copy">
  <span class="tile-subject">${c.subject} · ${c.level}</span><strong>${c.title}${I('ArrowUpRight', 19)}</strong>
  <span class="tile-desc">${c.description}</span>
+ ${dueSkills(t).length ? `<span class="due-label">${count(dueSkills(t).length, 'skill')} due for review</span>` : t.run && t.run.stage !== 'report' ? '<span class="due-label">In progress</span>' : ''}
  <span class="tile-bottom">${n ? `${n} / ${total} lessons ${line(n, total)}` : `${I('BookOpen', 16)} ${total} lessons <span>·</span> ${c.time} min`}</span>
  </span>
  </button>`
@@ -101,14 +102,21 @@ export function home(db, detail, subject) {
     t = track(db, c),
     only = catalog.length === 1
   const others = catalog.filter((x) => x.id !== c.id && (!subject || x.subject === subject))
+  const paired = !detail && catalog.length === 2
   const subjects = [...new Set(catalog.map((s) => s.subject))]
   const ready = dueTotal(db)
   return `<main class="wrapper course-home">
  ${!only && detail ? `<button class="back-link" data-learn="back">${I('ArrowLeft', 17)}All courses</button>` : ''}
- ${feature(c, t, detail || only)}
+ ${feature(c, t, detail || only || paired, paired ? others[0] : null)}
  ${
-   detail || only
-     ? path(c, t)
+   detail || only || paired
+     ? path(
+         c,
+         t,
+         paired
+           ? `<div class="next-course"><h2>More to explore</h2>${cardTile(others[0], track(db, others[0]))}</div>`
+           : '',
+       )
      : `${ready ? `<div class="reminder">${I('BrainCircuit', 24)}${count(ready, 'skill')} due for review ${jump('choose-review', 'Review skills', 'inline-link')}</div>` : ''}
  <div class="row catalog-head"><h2>Explore courses</h2>
  ${subjects.length > 1 ? `<div class="switch">${['', ...subjects].map((v) => `<button data-learn="filter" data-key="${v}" aria-pressed="${v === subject}">${v || 'All'}</button>`).join('')}</div>` : ''}</div>
