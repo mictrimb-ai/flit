@@ -2,6 +2,7 @@ import { icon as I } from '../icons.js'
 import { count, e } from '../ui.js'
 import { delayText } from '../engine.js'
 import { track, earned, knownSkills, dueSkills, needsWork, nextLesson, lessonById } from './state.js'
+import { recallPanel } from './keep.js'
 import { cover } from './posters.js'
 import { catalog } from './catalog.js'
 export const jump = (cmd, title, style = 'primary', icon = 'ArrowRight', id = '') =>
@@ -32,7 +33,7 @@ function feature(c, t, detail, alternative) {
  <div class="feature-cta">${mainAction(t, c)}${alternative ? jump('choose', 'Switch course', 'link-button', '', alternative.id) : !detail ? jump('outline', 'View lessons', 'link-button', '', '') : ''}</div>
  </div></div>`
 }
-function path(c, t, suggestion = '') {
+function path(db, c, t, suggestion = '') {
   const done = earned(t, c)
   const selected =
     t.run?.kind === 'lesson' && t.run.stage !== 'report'
@@ -50,7 +51,7 @@ function path(c, t, suggestion = '') {
     .join('')
   return `<div class="path-layout"><section class="panel itinerary"><div class="row"><h2>Course path</h2><span>${done} of ${c.lessons.length} complete</span></div>
  <ol>${lessons}</ol></section>
- <div class="route-side">${suggestion}${reviewPanel(c, t)}
+ <div class="route-side">${suggestion}${reviewPanel(c, t)}${recallPanel(db, c, t)}
  <section class="panel block prerequisites"><h2>Before you start</h2><p>${e(c.requires)}</p>
  <h3>By the end, you can</h3><p>${e(c.finish)}</p></section>
  </div></div>`
@@ -111,6 +112,7 @@ export function home(db, detail, subject) {
  ${
    detail || only || paired
      ? path(
+         db,
          c,
          t,
          paired

@@ -1,5 +1,6 @@
 import { icon as I } from '../icons.js'
-import { e, count } from '../ui.js'
+import { e, count, btn } from '../ui.js'
+import { availableNotes } from './recall.js'
 import { jump, line } from './home.js'
 import { railModels } from './rail-models.js'
 import { currentTask, inspect, lessonById, nextLesson, earned } from './state.js'
@@ -86,13 +87,15 @@ function feedback(t, c, task) {
  ${self ? '<small>Check the meaning, not the wording. Did your reasoning cover the key idea?</small>' : ''}
  <div class="end-row">${self ? jump('retry', 'Try again', 'link-button', 'RotateCcw') + jump('accept', 'My reasoning fits', 'primary', 'Check') : correct ? jump('accept', r.pos + 1 === r.items.length ? 'See results' : 'Continue') : jump('skip', 'Review later', 'link-button', '') + jump('retry', 'Try from memory', 'primary', 'RotateCcw')}</div>`
 }
-function report(c, t, lesson) {
+function report(c, t, lesson, db) {
   const { outcomes, kind } = t.run
   const n = outcomes.filter((o) => o.rating === 3).length
   const next = nextLesson(t, c),
     done = earned(t, c)
   const countSkills = outcomes.length
   const finished = done === c.lessons.length && kind === 'lesson'
+  const notes = lesson ? availableNotes(db, c, lesson.id) : []
+  const nCards = notes.filter((item) => !item.saved).flatMap((item) => item.rows).length
   const passed = outcomes.filter((o) => o.counted).length
   return `<main class="wrapper report"><section class="panel"><div class="laurels">${I(finished ? 'Trophy' : 'CheckCheck', 36)}</div>
  <div class="kicker">${e(c.title)}</div><h1>${finished ? 'Course complete' : kind === 'lesson' ? 'Lesson complete' : 'Round complete'}</h1>
@@ -100,16 +103,17 @@ function report(c, t, lesson) {
  ${finished ? `<p>${e(c.finish)}</p>` : ''}
  <div class="outcomes">${outcomes.map((o) => `<div><b>${e(c.skills[o.key].title)}</b><span class="grade-${o.rating}">${['', 'Revisit', 'With help', 'Independent'][o.rating]}</span></div>`).join('')}</div>
  <p class="report-note">${passed ? count(passed, 'skill') + ' scheduled for review. The examples will change when you return.' : 'Extra practice doesn’t change the scheduled review dates.'}</p>
+ ${notes.length ? `<div class="report-cards"><span>${I('Layers2', 21)}<b>${nCards ? count(nCards) + ' to keep' : 'Lesson cards saved'}</b></span>${btn('lesson-cards', nCards ? 'Choose cards' : 'View cards', undefined, 'link-button', `data-id="${lesson.id}"`)}</div>` : ''}
  <div class="finish-actions">
  ${n < countSkills ? jump('revisit', 'Retry with fresh problems', finished || next === -1 ? 'primary' : 'secondary', 'RotateCcw') : ''}
  ${next >= 0 && kind === 'lesson' ? jump('lesson', 'Next lesson', 'primary', 'ArrowRight', next) : ''}
  ${jump('leave-report', 'Course path', finished && n === countSkills ? 'primary' : 'link-button', 'Route')}</div>
  </section></main>`
 }
-export function player(c, t) {
+export function player(c, t, db) {
   const r = t.run,
     lesson = lessonById(c, r.lesson)
-  if (r.stage === 'report') return report(c, t, lesson)
+  if (r.stage === 'report') return report(c, t, lesson, db)
   const model = r.stage === 'model',
     task = currentTask(t, c)
   const num = c.lessons.indexOf(lesson) + 1

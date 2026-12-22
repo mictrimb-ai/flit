@@ -28,6 +28,12 @@ In **Ratios & percentages**, take over a cherry drink stand. Scale a recipe with
 - An independent answer, a solution with help and a miss are recorded separately. A retry keeps the original result. **Review later** ends that problem as a miss. A completed course means you have worked through its lessons. It does not certify mastery.
 - **Spaced review** revisits skills when due with changing examples. **Practice tricky skills** and **Mix learned skills** offer extra practice. These rounds update what you most recently solved independently and leave FSRS review dates alone.
 
+## Keep the ideas from a lesson
+
+At the end of a lesson, select **Choose cards**. You can also return to **Lesson cards** on the course path. Preview the prompts, choose the ideas to keep and add them to a new or existing deck. There are 41 optional prompts across the two courses, including four editable diagrams.
+
+A linked group stays together when saved. Revisiting the lesson preserves your edits, bookmarks and review history. Delete a whole note in Library if you want to add its original version again. Card reviews and fresh course problems keep separate schedules.
+
 ## Study
 
 - **Study** a sample deck or create your own. Flip a card or type an answer from memory. The text comparison helps spot differences. Rate your own recall from Again to Easy.

@@ -24,7 +24,7 @@ export function resetCourses() {
 export const courseActive = (db) => screen === 'player' && !!track(db, selected(db)).run
 export function courseView(db) {
   const c = selected(db)
-  return courseActive(db) ? player(c, track(db, c)) : home(db, screen === 'outline', subject)
+  return courseActive(db) ? player(c, track(db, c), db) : home(db, screen === 'outline', subject)
 }
 function mixed(keys) {
   const order = [...keys]

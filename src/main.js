@@ -1,6 +1,7 @@
 import { composerFields, activateComposer } from './composer.js'
 import { courseView, courseActive, connectLearning, resetCourses } from './learn/controller.js'
-import { progressPanel, dueTotal } from './learn/home.js'
+import { chooseLessonCards } from './learn/keep.js'
+import { progressPanel, dueTotal, selected as currentCourse } from './learn/home.js'
 import { validateLearning } from './learn/state.js'
 import { catalog } from './learn/catalog.js'
 import { upsertNote, removeOrphans, noteRows } from './notes.js'
@@ -758,6 +759,22 @@ document.addEventListener('change', (event) => {
 function action(act, id) {
   const c = (id && card(id)) || live()
   switch (act) {
+    case 'lesson-cards':
+      chooseLessonCards({
+        db,
+        c: currentCourse(db),
+        lessonId: id,
+        modal,
+        dialog,
+        chooseDeckInput,
+        destination,
+        onSaved: (target) => {
+          if (target.id === db.current && !live() && !session.practice) start()
+          save(db)
+          render()
+        },
+      })
+      break
     case 'close':
       close()
       break

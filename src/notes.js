@@ -1,3 +1,4 @@
+import { recallSamples } from './learn/recall-art.js'
 // A note is the authoring source. Each prompt it generates has its own FSRS state.
 export const idString = (s) =>
   typeof s === 'string' && /^[\w-]{1,120}$/.test(s) && !Object.hasOwn(Object.prototype, s)
@@ -63,7 +64,7 @@ export function noteRows(n) {
     typeof n.hideAll !== 'boolean' ||
     typeof n.prompt !== 'string' ||
     !n.prompt.trim() ||
-    !['cell', ''].includes(n.sample)
+    !['cell', '', ...recallSamples].includes(n.sample)
   )
     throw Error('Choose an image, write a prompt and draw a box around each answer.')
   const keys = new Set()
@@ -149,6 +150,7 @@ export function upsertNote(db, deck, group, n, image, newCard) {
   // Preserve the schedule and bookmarks of unchanged sibling positions.
   if (prior.length) db.cards = db.cards.filter((c) => c.group !== group)
   db.cards.splice(index, 0, ...next)
+  if (db.notes[group]?.courseSource) n.courseSource = db.notes[group].courseSource
   db.notes[group] = n
   if (n.type === 'image' && !n.sample) db.images[group] = image
   else delete db.images[group]
