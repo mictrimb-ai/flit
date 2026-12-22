@@ -1,0 +1,31 @@
+# Flit roadmap
+
+## 1. A dependable study session
+
+- [x] Bundle the app for offline use with no remote fonts, analytics or sign-in.
+- [x] Schedule reviews with FSRS. Track first-attempt recall separately from retries.
+- [x] Support typed answers, keyboard shortcuts, focus mode, bookmarks and undo.
+- [x] Import text and common Anki packages, export CSV and restore full JSON backups.
+
+## 2. Card authoring
+
+- [ ] Preview, group and edit cloze deletions without losing related cards.
+- [ ] Cover parts of a personal image and generate individual recall prompts.
+- [ ] Keep uploaded images private and include them in backups.
+
+## 3. Learning journeys
+
+- [ ] Teach a complete first lesson with an interactive model and an independent attempt.
+- [ ] Build the [linear equations course](COURSE-PLAN.md) from prerequisites to unfamiliar applications.
+- [ ] Schedule fresh variants of learned problems. Explain each step and distinguish assisted practice from independent work.
+- [ ] Offer more mathematics journeys after validating the first one.
+
+## 4. Review and release
+
+- [ ] Verify math and explanations against independent examples and boundary cases.
+- [ ] Walk through the full experience on narrow and wide screens with keyboard and pointer input.
+- [ ] Provide a downloadable build and migration instructions. Explain any remaining limitations.
+
+## Longer term
+
+Measure how well learners can solve unfamiliar problems days later. Use feedback to refine difficult transitions before extending the approach to other subjects.

@@ -1,0 +1,970 @@
+import {
+  schedule,
+  delayText,
+  uid,
+  day,
+  dateOffset,
+  due,
+  inDeck,
+  queue,
+  weak,
+  compare,
+  makeCard,
+  cloze,
+  deckStyles,
+  validate,
+} from './engine.js'
+import { open, save } from './store.js'
+import { icon as I, fire } from './icons.js'
+import { badge, bird, landscape } from './art.js'
+import { download, csv, readCards } from './files.js'
+
+const $ = (s) => document.querySelector(s)
+const app = $('#app'),
+  dialog = $('#dialog')
+const e = (str) =>
+  String(str ?? '').replace(
+    /[&<>"']/g,
+    (v) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[v],
+  )
+const count = (n, noun = 'card') => n + ' ' + noun + (n === 1 ? '' : 's')
+const labels = ['Again', 'Hard', 'Good', 'Easy']
+const iconBtn = (act, icon, title, extra = '', size = 19) =>
+  `<button type="button" class="icon" data-act="${act}" title="${title}" aria-label="${title}" ${extra}>${I(icon, size)}</button>`
+const btn = (act, title, icon, cls = 'secondary', extra = '') =>
+  `<button type="button" data-act="${act}" class="${cls}" ${extra}>${icon ? I(icon, 17) : ''}${title}</button>`
+const select = (s, v) => (s === v ? ' selected' : '')
+let db,
+  section = 'Study',
+  focus = false,
+  session,
+  revealed = false,
+  hint = false,
+  typed = '',
+  lastAction = null
+let filter = '',
+  query = '',
+  libID = '',
+  formHandler,
+  toastTimer,
+  revision = 0
+const deck = (id) => db.decks.find((d) => d.id === id)
+const card = (id) => db.cards.find((c) => c.id === id)
+const live = () => card(session.ids[session.pos])
+const today = () => db.logs.filter((l) => l.day === day())
+const practiced = (logs) => new Set(logs.map((l) => l.id)).size
+function toast(text) {
+  const box = $('#toast')
+  box.textContent = text
+  box.classList.add('visible')
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => box.classList.remove('visible'), 2800)
+}
+function front() {
+  revealed = hint = false
+  typed = ''
+}
+function start(ids = null, title = '') {
+  session = {
+    ids: ids ?? queue(inDeck(db, db.current)),
+    title,
+    practice: !!ids,
+    pos: 0,
+    missed: [],
+    results: [],
+    retry: false,
+  }
+  front()
+  lastAction = null
+}
+function go(id) {
+  db.current = id
+  libID = id
+  query = filter = ''
+  section = 'Study'
+  start()
+  save(db)
+  render()
+  window.scrollTo(0, 0)
+}
+function practice(cards, title) {
+  if (!cards.length) return
+  section = 'Study'
+  start(
+    cards.map((c) => c.id),
+    title,
+  )
+  render()
+  window.scrollTo(0, 0)
+}
+function header() {
+  return `<header><div class="wrapper bar">
+ <button class="brand" data-act="nav" data-to="Study" aria-label="Flit home">${bird}Flit</button>
+ <nav aria-label="Main">${[
+   ['Study', 'Layers'],
+   ['Library', 'LibraryBig'],
+   ['Progress', 'ChartColumn'],
+ ]
+   .map(
+     ([label, icon]) =>
+       `<button data-act="nav" data-to="${label}" ${section === label ? 'aria-current="page"' : ''}>${I(icon, 19)}${label}</button>`,
+   )
+   .join('')}</nav>
+ <div class="actions">${iconBtn('settings', 'Settings', 'Settings and backups', '', 21)}${btn('add', 'Add cards', 'Plus', 'primary')}</div>
+ </div></header>`
+}
+function side() {
+  const n = practiced(today()),
+    g = db.goal
+  return `<aside>
+ <section class="panel goal">
+ <div class="row"><h2>Daily goal</h2>${iconBtn('goal', 'Pencil', 'Edit daily goal', '', 16)}</div>
+ <div class="goaldata">
+ <div class="ring"><svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="39" fill="none" stroke="#eeeafd" stroke-width="8"/><circle cx="44" cy="44" r="39" pathLength="100" stroke-linecap="round" fill="none" stroke="${n ? 'var(--accent)' : 'none'}" stroke-width="8" stroke-dasharray="${Math.min((n / g) * 100, 100)} 100" transform="rotate(-90 44 44)"/></svg>${n >= g ? I('CheckCircle2', 32) : fire}</div>
+ <div><div class="total">${n} <span>/ ${g}</span></div><div class="sub">${n >= g ? 'Daily goal reached!' : 'Cards reviewed'}</div></div></div>
+ </section>
+ <section class="panel decks"><div class="row"><h2>My decks</h2>${iconBtn('new-deck', 'Plus', 'Create deck', '', 21)}</div>
+ <div class="decklist">${deckButtons()}</div>
+ ${btn('import', 'Import cards', 'Upload', 'importbtn')}</section>
+ </aside>`
+}
+function deckButtons() {
+  return (
+    db.decks
+      .map((d) => {
+        const n = inDeck(db, d.id).filter((c) => due(c)).length
+        return `<button class="deckrow ${d.id === db.current && !session.practice ? 'active' : ''}" data-act="deck" data-id="${d.id}">${badge(d.style)}<span>${e(d.name)}</span><b title="${n} due" aria-label="${n} due">${n || I('Check', 14)}</b></button>`
+      })
+      .join('') || '<p class="sub">Create a deck to get started.</p>'
+  )
+}
+function study() {
+  const c = live(),
+    s = session
+  return `<main class="wrapper grid ${focus ? 'focused' : ''}"><div class="work">
+ <div class="row heading"><h1>${s.practice ? 'Practice' : 'Study session'}</h1>
+ <div class="actions"><div class="switch">${[
+   ['flip', 'Flip', 'Layers2'],
+   ['type', 'Type', 'Keyboard'],
+ ]
+   .map(
+     ([id, text, icon]) =>
+       `<button data-act="mode" data-id="${id}" aria-pressed="${db.mode === id}">${I(icon, 16)}${text}</button>`,
+   )
+   .join(
+     '',
+   )}</div>${iconBtn('focus', focus ? 'Shrink' : 'Expand', focus ? 'Exit focus mode' : 'Focus mode', '', 20)}</div></div>
+ ${s.practice ? `<div class="practicebar"><span>${e(s.title)} · Schedule unchanged</span>${btn('end-practice', 'Exit', null, 'textbtn')}</div>` : ''}
+ ${s.retry ? `<div class="practicebar"><span>Try it from memory. Your first rating is saved.</span>${btn('skip-retry', 'Skip retry', null, 'textbtn')}</div>` : ''}
+ <div class="stack" aria-live="polite" aria-atomic="true">${c ? question(c) : finish()}</div>
+ <div class="row cardfoot"><button data-act="undo" ${lastAction ? '' : 'disabled'}>${I('Undo2', 16)}Undo</button>
+ <button data-act="shortcuts">${I('Keyboard', 18)}Shortcuts</button></div>
+ </div>${focus ? '' : side()}</main>`
+}
+function question(c) {
+  const s = session
+  const picture = ['fuji', 'river', 'coast', 'desert'].includes(c.art)
+  const useType = db.mode === 'type'
+  const match = typed.trim() ? compare(typed, c) : ''
+  const ans = `<div class="answer">
+ <strong>${e(c.a)}</strong>
+ ${match ? `<div class="compare ${match === 'Match' ? 'match' : ''}">${I(match === 'Match' ? 'Check' : 'Info', 17)} <b>${match}</b> · You typed “${e(typed)}”</div>` : ''}
+ ${c.note ? `<p>${e(c.note)}</p>` : ''}
+ </div>`
+  const input = `<div class="prompt-actions">${useType ? `<input id="typed" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer…" value="${e(typed)}">` : ''}
+ ${c.h ? btn('hint', hint ? e(c.h) : 'Get a hint', 'Lightbulb', 'hint', hint ? 'disabled' : '') : ''}</div>`
+  return `<article class="panel studycard ${revealed ? 'flipped' : ''}">
+ <div class="row cardheader"><button data-act="choose" class="deckpick">${I('Layers', 18)}<span>${e(deck(c.deck).name)}</span>${I('ChevronDown', 15)}</button>
+ <div class="actions"><span class="position">${s.pos + 1} <span>of</span> ${s.ids.length}</span>
+ <button class="icon ${c.star ? 'starred' : ''}" title="${c.star ? 'Remove bookmark' : 'Bookmark'}" aria-label="Bookmark" aria-pressed="${c.star}" data-act="bookmark">${I('Bookmark', 19, c.star)}</button>
+ ${iconBtn('more', 'Ellipsis', 'Card actions', '', 21)}</div>
+ </div>
+ <div class="question ${picture ? 'picture' : 'plain'} ${c.q.length > 90 ? 'long' : ''}">
+ ${picture ? landscape(c.art) : `<div class="symbol">${badge(deck(c.deck).style)}</div>`}
+ <div class="prompt"><h2 tabindex="-1">${e(c.q)}</h2>${revealed ? ans : input}</div>
+ </div>
+ ${revealed ? grades(c) : `<button class="primary reveal" data-act="reveal">${useType ? 'Check answer' : 'Show answer'} <kbd>${useType ? 'Enter' : 'Space'}</kbd></button>`}
+ </article>`
+}
+function grades(c) {
+  const now = Date.now()
+  if (session.practice || session.retry)
+    return `<div class="ratings">${btn('score', 'Try again', 'RotateCcw', 'r1', 'data-id="1"')}${btn('score', 'Got it', 'Check', 'r3', 'data-id="3"')}</div>`
+  return `<div class="ratings">${schedule(c, now)
+    .map(
+      (opt, i) =>
+        `<button class="r${i + 1}" data-act="score" data-id="${i + 1}" title="${['Forgot it', 'Recalled with great difficulty', 'Recalled correctly', 'Recalled effortlessly'][i]}">${labels[i]}<small>${delayText(opt.due - now)}</small></button>`,
+    )
+    .join('')}</div>`
+}
+function finish() {
+  const s = session
+  const cards = inDeck(db, db.current)
+  const next = cards.filter((c) => !due(c)).sort((a, b) => a.s.due - b.s.due)[0]
+  const more = cards.filter((c) => due(c)).length
+  const title = s.pos
+    ? 'Session complete'
+    : !cards.length
+      ? 'Start a new deck'
+      : more
+        ? 'Time to review'
+        : 'All caught up'
+  const msg = s.practice
+    ? 'Practice complete. Your review schedule is unchanged.'
+    : !cards.length
+      ? 'Add a few cards or import an existing deck.'
+      : more
+        ? count(more) + ' ready for review.'
+        : next
+          ? 'Next review in this deck ' +
+            (next.s.due - Date.now() < 60000
+              ? 'in less than a minute.'
+              : 'in ' + delayText(next.s.due - Date.now()) + '.')
+          : ''
+  return `<article class="panel complete">${bird}<h2>${title}</h2>
+ ${s.pos ? `<p>${count(s.pos)} studied · ${s.missed.length} to revisit</p>` : ''}
+ <p id="due-msg">${e(msg)}</p>
+ <div class="finish-actions">
+ ${s.missed.length ? btn('retry', `Retry ${count(s.missed.length)}`, 'RotateCcw', 'primary') : ''}
+ ${s.practice ? btn('end-practice', 'Return to study', 'ArrowLeft') : more ? btn('next', `Review ${count(more)}`, 'ArrowRight', s.missed.length ? 'secondary' : 'primary') : cards.length ? btn('practice', 'Practice this deck', 'Layers') : btn('add', 'Add cards', 'Plus', 'primary')}
+ ${db.decks.length ? btn('choose', 'Switch deck', 'Shuffle', 'textbtn') : btn('import', 'Import cards', 'Upload')}
+ </div></article>`
+}
+function score(rating) {
+  const c = live(),
+    s = session
+  if (!c || !revealed || ((s.practice || s.retry) && ![1, 3].includes(rating))) return
+  if (s.retry) {
+    if (rating === 3) advance()
+    else {
+      front()
+      render()
+      window.scrollTo(0, 0)
+    }
+    return
+  }
+  const now = Date.now()
+  lastAction = { id: c.id, s: c.s, last: c.last, hint, typed }
+  if (!s.practice) {
+    c.s = schedule(c, now)[rating - 1]
+    c.last = rating
+    db.logs.push({ id: c.id, day: day(), time: now, rating })
+    save(db)
+  }
+  if (rating <= 2) s.missed.push(c.id)
+  s.results.push(rating)
+  if (!s.practice && rating === 1) {
+    // One failed recall is one FSRS observation, no matter how many retries it takes.
+    s.retry = true
+    front()
+    render()
+    window.scrollTo(0, 0)
+  } else advance()
+}
+function advance() {
+  session.retry = false
+  session.pos++
+  front()
+  render()
+  window.scrollTo(0, 0)
+}
+function undo() {
+  if (!lastAction) return
+  const old = lastAction,
+    c = card(old.id),
+    s = session
+  if (!c) return
+  if (!s.practice) {
+    db.logs.pop()
+    c.s = old.s
+    c.last = old.last
+    save(db)
+  }
+  if (!s.retry) s.pos--
+  s.retry = false
+  if (s.results.pop() <= 2) s.missed.pop()
+  hint = old.hint
+  typed = old.typed
+  revealed = true
+  lastAction = null
+  render()
+}
+function render() {
+  document.title = 'Flit · ' + section
+  app.innerHTML =
+    (focus && section === 'Study' ? '' : header()) +
+    (section === 'Study' ? study() : section === 'Library' ? library() : progress())
+  if ($('#typed') && !dialog.open && window.innerWidth > 670) $('#typed').focus({ preventScroll: true })
+}
+function reveal() {
+  if (revealed || !live()) return
+  revealed = true
+  render()
+  $('.prompt h2').focus({ preventScroll: true })
+  if ($('.ratings').getBoundingClientRect().bottom > innerHeight)
+    $('.ratings').scrollIntoView({ block: 'end' })
+}
+function showHint() {
+  const c = live()
+  if (!c || !c.h || revealed || hint) return
+
+  hint = true
+  render()
+}
+
+const deckOptions = (id) =>
+  db.decks.map((d) => `<option value="${d.id}"${select(d.id, id)}>${e(d.name)}</option>`).join('')
+function library() {
+  const d = deck(libID)
+  return `<main class="wrapper page"><div class="row heading"><h1>Library</h1><div class="actions">${btn('import', 'Import', 'Upload')}${btn('new-deck', 'New deck', 'Plus')}</div></div>
+ <section class="panel list"><div class="toolbar">
+ <select aria-label="Deck" id="lib-deck"><option value="">All decks</option>${deckOptions(libID)}</select>
+ <label class="search">${I('Search', 18)}<input type="search" placeholder="Search cards…" value="${e(query)}" id="search" aria-label="Search cards"></label>
+ <select id="filter" aria-label="Filter">${[
+   ['', 'All cards'],
+   ['due', 'Due now'],
+   ['weak', 'Needs work'],
+   ['star', 'Bookmarked'],
+   ['new', 'New'],
+   ['learned', 'Reviewed'],
+ ]
+   .map(([v, t]) => `<option value="${v}"${select(filter, v)}>${t}</option>`)
+   .join('')}</select>
+ ${d ? iconBtn('manage', 'Ellipsis', 'Manage deck', `data-id="${libID}"`) : ''}
+ </div><div id="results">${results()}</div></section></main>`
+}
+function matches() {
+  const q = query.toLowerCase().trim()
+  return db.cards.filter(
+    (c) =>
+      (!libID || libID === c.deck) &&
+      (!q || [c.q, c.a, c.note, c.h].some((t) => t.toLowerCase().includes(q))) &&
+      (!filter || { due: due(c), weak: weak(c), star: c.star, new: !c.s, learned: !!c.s }[filter]),
+  )
+}
+let limit = 60
+function results() {
+  const list = matches()
+  return `<div class="row summary"><span>${count(list.length)} · ${list.filter((c) => due(c)).length} due</span>
+ <div class="actions">${btn('practice-list', 'Practice', 'Layers', 'textbtn', list.length ? '' : 'disabled')}${libID ? btn('deck', 'Study deck', 'ArrowRight', 'primary', `data-id="${libID}"`) : ''}</div></div>
+ ${
+   list.length
+     ? list
+         .slice(0, limit)
+         .map((c) => {
+           const d = deck(c.deck)
+           return `<div class="item">${badge(d.style)}
+  <button class="cardrow" data-act="edit" data-id="${c.id}"><b>${e(c.q)}</b><span>${e(c.a)}</span></button>
+  <span class="duedate">${c.s ? (due(c) ? 'Due now' : 'In ' + delayText(c.s.due - Date.now())) : 'New'}</span>
+  <button class="icon ${c.star ? 'starred' : ''}" data-act="bookmark" data-id="${c.id}" title="Bookmark" aria-label="Bookmark" aria-pressed="${c.star}">${I('Bookmark', 17, c.star)}</button>
+  ${iconBtn('more', 'Ellipsis', 'Card actions', `data-id="${c.id}"`)}</div>`
+         })
+         .join('')
+     : `<div class="empty">No matching cards. ${btn('add', 'Add cards', 'Plus', 'textbtn')}</div>`
+ }
+ ${list.length > limit ? btn('load', 'Show more', 'ChevronDown', 'textbtn load') : ''}`
+}
+function progress() {
+  const n = practiced(today())
+  const days = Array.from({ length: 7 }, (_, i) => dateOffset(i - 6))
+  const amounts = days.map((d) => practiced(db.logs.filter((l) => l.day === day(d))))
+  const max = Math.max(db.goal, ...amounts, 1)
+  const hard = db.cards.filter(weak)
+  const stars = db.cards.filter((c) => c.star)
+  const week = db.logs.filter((l) => l.day >= day(days[0]))
+  const known = week.filter((l) => l.rating !== 1).length
+  const stat = (label, value, desc) =>
+    `<section class="panel stat"><span>${label}</span><b>${value}</b><small>${desc}</small></section>`
+  return `<main class="wrapper page"><div class="row heading"><h1>Progress</h1>${btn('goal', 'Edit daily goal', 'Target')}</div>
+ <div class="stats">${stat('Reviewed today', n + ' / ' + db.goal, 'Unique cards') + stat('Recall this week', week.length ? Math.round((100 * known) / week.length) + '%' : '—', week.length ? known + ' of ' + count(week.length, 'review') + ' rated Hard or better' : 'Rate a card to begin') + stat('Ready to study', db.cards.filter((c) => due(c)).length, 'Due across all decks')}</div>
+ <div class="pair"><section class="panel block"><h2>Last 7 days</h2><p>Unique cards reviewed each day</p>
+ <div class="chart">${days.map((d, i) => `<div><b>${amounts[i]}</b><div class="column" style="height:${Math.max(3, (134 * amounts[i]) / max)}px"></div><span>${i === 6 ? 'Today' : d.toLocaleDateString('en', { weekday: 'short' })}</span></div>`).join('')}</div>
+ </section>
+ <section class="panel block drills"><h2>Targeted practice</h2><p>Practice won’t change your review schedule.</p>
+ ${btn('weak', 'Needs work · ' + hard.length, 'RotateCcw', 'secondary', hard.length ? '' : 'disabled')}
+ ${btn('stars', 'Bookmarks · ' + stars.length, 'Bookmark', 'secondary', stars.length ? '' : 'disabled')}
+ <small>Rate a card Again or Hard to add it to Needs work. A later scheduled review rated Good or Easy clears it.</small></section></div>
+ <section class="panel block"><h2>Deck breakdown</h2>
+ ${
+   db.decks
+     .map((d) => {
+       const cards = inDeck(db, d.id),
+         n = cards.filter((c) => c.s).length
+       return `<button class="breakdown" data-act="deck" data-id="${d.id}">${badge(d.style)}<strong>${e(d.name)}</strong><span>${n} / ${cards.length} seen</span>${I('ChevronRight', 18)}</button>`
+     })
+     .join('') || '<p>No decks yet.</p>'
+ }</section></main>`
+}
+function modal(title, body, handler) {
+  revision++
+  formHandler = handler
+  dialog.innerHTML = `<div class="row modalhead"><h2 id="modal-name">${e(title)}</h2>${iconBtn('close', 'X', 'Close')}</div><form><div class="formbody">${body}</div><p id="error" role="alert"></p></form>`
+  dialog.setAttribute('aria-labelledby', 'modal-name')
+  if (!dialog.open) dialog.showModal()
+  dialog.scrollTop = 0
+  dialog.querySelector('[autofocus]')?.focus()
+}
+const submit = (label = 'Save') => `<button class="primary" type="submit">${label}</button>`
+const buttons = (label = 'Save', before = btn('close', 'Cancel')) =>
+  `<div class="formfoot">${before}${submit(label)}</div>`
+const field = (label, content) => `<label class="field"><span>${label}</span>${content}</label>`
+const line = (name, value = '', extra = '') => `<input name="${name}" value="${e(value)}" ${extra}>`
+const area = (name, value = '', placeholder = '', extra = '') =>
+  `<textarea name="${name}" rows="2" placeholder="${e(placeholder)}" ${extra}>${e(value)}</textarea>`
+function close() {
+  revision++
+  dialog.close()
+}
+function err(msg) {
+  $('#error').textContent = msg
+  $('#error').scrollIntoView({ block: 'nearest' })
+}
+function done(message) {
+  close()
+  save(db)
+  render()
+  if (message) toast(message)
+}
+function choose() {
+  modal(
+    'Choose a deck',
+    `<div class="decklist">${deckButtons()}</div>${btn('new-deck', 'New deck', 'Plus')}`,
+  )
+}
+function settings() {
+  modal(
+    'Settings & data',
+    `<h3>Study</h3>
+ ${btn('goal', 'Daily goal · ' + db.goal + ' cards', 'Target')}
+ ${btn('shortcuts', 'Keyboard shortcuts', 'Keyboard')}
+ <h3>Collection</h3><p>Flit uses FSRS to schedule reviews and saves on this device in this browser. Export a backup before moving this file or clearing browser data.</p>
+ ${btn('export', 'Back up everything', 'Download', 'primary')}
+ ${btn('restore', 'Restore a Flit backup', 'RotateCcw')}
+ ${btn('import', 'Import cards', 'Upload')}
+ <small>${count(db.cards.length)} in ${count(db.decks.length, 'deck')} · ${count(db.logs.length, 'review')} · Flit 1.0</small>${btn('licenses', 'Open-source licenses', 'FileText', 'textbtn')}`,
+  )
+}
+function shortcuts() {
+  modal(
+    'Keyboard shortcuts',
+    [
+      ['Show answer', 'Space'],
+      ['Check typed answer', 'Enter'],
+      ['Again / Hard / Good / Easy', '1  2  3  4'],
+      ['Try again / Got it in practice', '1  3'],
+      ['Get a hint', 'H'],
+      ['Toggle bookmark', 'B'],
+      ['Undo last rating', 'Z'],
+      ['Toggle focus mode', 'F'],
+      ['Close or leave focus', 'Esc'],
+    ]
+      .map(([text, key]) => `<div class="row key">${text}<kbd>${key}</kbd></div>`)
+      .join('') + '<small>Letter shortcuts pause while you type an answer.</small>',
+  )
+}
+function editGoal() {
+  modal(
+    'Daily goal',
+    field(
+      'Unique cards per day',
+      line('goal', db.goal, 'autofocus required type="number" min="1" max="9999"'),
+    ) +
+      '<p>Each card counts once a day, even if you review it several times. Practice rounds are separate.</p>' +
+      buttons(),
+    (f) => {
+      db.goal = Number(f.get('goal'))
+      done('Goal updated')
+    },
+  )
+}
+function editor(id) {
+  const d = deck(id)
+  modal(
+    d ? 'Edit deck' : 'New deck',
+    field(
+      'Deck name',
+      line('name', d?.name, 'required autofocus maxlength="90" placeholder="e.g. Organic chemistry"'),
+    ) +
+      `<div class="choices" role="group" aria-label="Deck icon">${deckStyles.map((style, i) => `<label title="${style}"><input type="radio" name="style" value="${style}" aria-label="${style}" ${style === (d?.style || deckStyles[db.decks.length % 8]) ? 'checked' : ''}>${badge(style)}</label>`).join('')}</div>` +
+      buttons(d ? 'Save' : 'Create deck'),
+    (f) => {
+      const name = f.get('name').trim(),
+        style = f.get('style')
+      if (!name) return err('Enter a deck name.')
+      if (db.decks.some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase()))
+        return err('Choose a different name for this deck.')
+      if (d) {
+        Object.assign(d, { name, style })
+        done('Deck updated')
+      } else {
+        const d = { id: uid(), name, style }
+        db.decks.push(d)
+        db.current = libID = d.id
+        query = filter = ''
+        start()
+        save(db)
+        render()
+        cardEditor(null, d.id)
+      }
+    },
+  )
+}
+function chooseDeckInput(initial, name = '') {
+  return (
+    field(
+      'Deck',
+      `<select id="dest" name="deck">${deckOptions(initial)}<option value=""${initial ? '' : ' selected'}>+ New deck</option></select>`,
+    ) +
+    `<div id="newname" ${initial ? 'hidden' : ''}>${field('New deck name', line('name', name, 'maxlength="90" placeholder="Deck name"'))}</div>`
+  )
+}
+function destination(f) {
+  const id = f.get('deck')
+  if (id) return deck(id)
+  const name = f.get('name').trim()
+  if (!name) throw Error('Enter a name for your new deck.')
+  if (db.decks.some((d) => d.name.toLowerCase() === name.toLowerCase()))
+    throw Error('That deck exists. Select it above.')
+  return { name, id: uid(), style: deckStyles[db.decks.length % 8] }
+}
+function cardEditor(id, initial, cl = false) {
+  const c = card(id),
+    selected = c?.deck ?? initial ?? ((section === 'Library' && libID) || db.current)
+  const mode = c
+    ? ''
+    : `<div class="switch form-switch">${btn('basic', 'Basic', null, '', `aria-pressed="${!cl}"`)}${btn('blank', 'Fill in the blank', null, '', `aria-pressed="${cl}"`)}</div>`
+  const form = `${mode}${chooseDeckInput(selected)}
+ ${field(cl ? 'Text' : 'Question', area('q', c?.q, cl ? 'The capital of Spain is {{c1::Madrid}}.' : 'Ask one clear question…', 'autofocus required'))}
+ ${cl ? `<small>Wrap each hidden answer in {{c1::…}}. Use c2, c3 and so on for separate cards.</small>${btn('wrap', 'Hide selected text', 'TextCursorInput', 'textbtn')}` : field('Answer', area('a', c?.a, 'What do you want to recall?', 'required'))}
+ <details ${c && (c.h || c.note) ? 'open' : ''}><summary>Hint &amp; explanation</summary>
+ ${cl ? '' : field('Hint', line('h', c?.h, 'placeholder="A clue without the answer"'))}
+ ${field('Explanation', area('note', c?.note, 'Why is the answer true?'))}</details>
+ ${c?.art ? '<label class="check"><input type="checkbox" name="art" checked> Keep illustration</label>' : ''}
+ ${!c ? '<label class="check"><input type="checkbox" name="again"> Add another after saving</label>' : ''}
+ ${buttons(c ? 'Save changes' : 'Save card', c ? btn('delete', 'Delete', 'Trash2', 'dangerbtn', `data-id="${c.id}"`) : btn('import', 'Import', 'Upload', 'textbtn'))}`
+  modal(c ? 'Edit card' : 'Add cards', form, (f) => {
+    const q = f.get('q').trim(),
+      a = f.get('a')?.trim(),
+      h = f.get('h')?.trim(),
+      note = f.get('note').trim()
+    const d = destination(f)
+    const values = cl ? cloze(q, note) : [{ q, a, h, note }]
+    if (!values.length || values.some((x) => !x.q || !x.a))
+      return err('Add a question and an answer' + (cl ? ' inside {{c1::…}}.' : '.'))
+    if (!deck(d.id)) db.decks.push(d)
+    if (c) {
+      if (c.a !== a) c.alt = []
+      if (!f.get('art')) c.art = ''
+      const moved = c.deck !== d.id
+      Object.assign(c, { q, a, h, note, deck: d.id })
+      if (moved) {
+        db.current = libID = d.id
+        start()
+      } else if (live()?.id === c.id) front()
+    } else {
+      db.cards.push(...values.map((v) => makeCard(d.id, v.q, v.a, v.h, v.note)))
+      db.current = libID = d.id
+      query = filter = ''
+      start()
+    }
+    done(c ? 'Changes saved' : count(values.length) + ' added')
+    if (f.get('again')) {
+      cardEditor(null, d.id, cl)
+      $('[name=again]').checked = true
+    }
+  })
+}
+function manage(id) {
+  const d = deck(id)
+  modal(
+    d.name,
+    btn('edit-deck', 'Edit deck', 'Pencil', 'secondary', `data-id="${id}"`) +
+      btn('practice', 'Practice all', 'Layers', 'secondary', `data-id="${id}"`) +
+      btn('csv', 'Export CSV', 'Download', 'secondary', `data-id="${id}"`) +
+      btn('delete-deck', 'Delete deck', 'Trash2', 'dangerbtn', `data-id="${id}"`),
+  )
+}
+function more(id) {
+  const c = card(id) || live()
+  modal(
+    'Card actions',
+    btn('edit', 'Edit card', 'Pencil', 'secondary', `data-id="${c.id}"`) +
+      btn('manage', 'Manage deck', 'Layers', 'secondary', `data-id="${c.deck}"`) +
+      btn('delete', 'Delete card', 'Trash2', 'dangerbtn', `data-id="${c.id}"`),
+  )
+}
+function remove(id, group) {
+  const warning = group
+    ? `Delete “${e(deck(id).name)}” and all ${count(inDeck(db, id).length)} inside it?`
+    : `Delete “${e(card(id).q)}”?`
+  modal(
+    group ? 'Delete deck?' : 'Delete card?',
+    `<p>${warning} This cannot be undone. Past review totals will be preserved.</p>${buttons('Delete')}`,
+    () => {
+      if (group) {
+        db.decks = db.decks.filter((d) => d.id !== id)
+        db.cards = db.cards.filter((c) => c.deck !== id)
+        if (db.current === id) db.current = db.decks[0]?.id || ''
+        if (libID === id) libID = ''
+      } else db.cards = db.cards.filter((c) => c.id !== id)
+      start()
+      done('Deleted')
+    },
+  )
+}
+
+function importer() {
+  modal(
+    'Import cards',
+    `<p>Choose a CSV, TSV, text file or Anki deck (.apkg). You can also paste rows below.</p>
+ <input aria-label="Import file" type="file" accept=".csv,.tsv,.txt,.apkg" id="source">
+ ${field('Or paste cards', area('paste', '', 'Question,Answer,Hint,Notes\nWhat is H₂O?,Water'))}
+ <small>Use commas or tabs. Hint and Notes are optional. For Anki, export basic notes with Front and Back first, or standard cloze notes. Media, formatting, extra fields and scheduling aren’t imported. Notes become new cards in one deck.</small>
+ ${buttons('Preview import')}`,
+    async (f) => {
+      const file = $('#source').files[0],
+        rev = revision
+      if (!file && !f.get('paste').trim()) return err('Choose a file or paste some cards.')
+      const result = await readCards(file, f.get('paste'))
+      if (!dialog.open || rev !== revision) return
+      reviewImport(result, file?.name.replace(/\.[^.]+$/, '') || '')
+    },
+  )
+}
+function uniqueRows(cards, did) {
+  const seen = new Set(inDeck(db, did).map((c) => JSON.stringify([c.q, c.a])))
+  return cards.filter((c) => {
+    const key = JSON.stringify([c.q, c.a])
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+function reviewImport({ cards, skipped }, name) {
+  modal(
+    'Preview import',
+    `<p>${count(cards.length)} found${skipped ? ' · ' + skipped + ' incomplete rows skipped' : ''}. Check the first few results.</p>
+ <div class="preview">${cards
+   .slice(0, 4)
+   .map((c) => `<div><b>${e(c.q)}</b><span>${e(c.a)}</span></div>`)
+   .join('')}</div>
+ ${chooseDeckInput('', name)}<small id="duplicates"></small>${buttons('Import cards', btn('import', 'Back', 'ArrowLeft'))}`,
+    (f) => {
+      const d = destination(f),
+        rows = uniqueRows(cards, d.id)
+      if (!rows.length) return err('All of these cards already exist in this deck.')
+      if (!deck(d.id)) db.decks.push(d)
+      db.cards.push(...rows.map((c) => makeCard(d.id, c.q, c.a, c.h, c.note)))
+      close()
+      go(d.id)
+      toast(count(rows.length) + ' imported')
+    },
+  )
+  const changes = () => {
+    const n = uniqueRows(cards, $('#dest').value).length
+    $('#duplicates').textContent = count(n) + ' to add · ' + (cards.length - n) + ' duplicates skipped'
+  }
+  changes()
+  $('#dest').addEventListener('change', changes)
+}
+function restore() {
+  modal(
+    'Restore a backup',
+    `<p>Choose a JSON backup exported from Flit. You can check the totals before replacing anything.</p>
+ <input id="backup" aria-label="Backup file" required type="file" accept=".json">
+ ${buttons('Check backup')}`,
+    async () => {
+      const file = $('#backup').files[0],
+        rev = revision
+      if (file.size > 64 * 1024 * 1024) throw Error('Backup is too large to read here.')
+      const backup = validate(JSON.parse(await file.text()))
+      if (!dialog.open || rev !== revision) return
+      modal(
+        'Replace this collection?',
+        `<p>This replaces your current cards, history and settings with ${count(backup.decks.length, 'deck')}, ${count(backup.cards.length)} and ${count(backup.logs.length, 'review')} from this backup.</p>${btn('export', 'Back up current collection', 'Download')}${buttons('Replace collection')}`,
+        () => {
+          db = backup
+          focus = false
+          close()
+          go(db.current)
+          toast('Backup restored')
+        },
+      )
+    },
+  )
+}
+dialog.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const form = event.target,
+    handler = formHandler,
+    rev = revision
+  if (!handler || form.dataset.busy) return
+  form.dataset.busy = 1
+  const button = form.querySelector('[type=submit]')
+  if (button) button.disabled = true
+  try {
+    await handler(new FormData(form))
+  } catch (ex) {
+    if (dialog.open && rev === revision) err(ex.message)
+  } finally {
+    delete form.dataset.busy
+    if (button) button.disabled = false
+  }
+})
+dialog.addEventListener('click', (ev) => {
+  if (ev.target === dialog) {
+    const r = dialog.getBoundingClientRect()
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom)
+      close()
+  }
+})
+document.addEventListener('input', (event) => {
+  if (event.target.id === 'typed') typed = event.target.value
+  if (event.target.id === 'search') {
+    query = event.target.value
+    limit = 60
+    $('#results').innerHTML = results()
+  }
+})
+document.addEventListener('change', (event) => {
+  const { id, value } = event.target
+  if (id === 'filter' || id === 'lib-deck') {
+    if (id === 'filter') filter = value
+    else libID = value
+    limit = 60
+    render()
+  }
+  if (id === 'dest') $('#newname').hidden = !!value
+})
+function action(act, id) {
+  const c = (id && card(id)) || live()
+  switch (act) {
+    case 'close':
+      close()
+      break
+    case 'deck':
+      close()
+      go(id)
+      break
+    case 'choose':
+      choose()
+      break
+    case 'mode':
+      db.mode = id
+      front()
+      save(db)
+      render()
+      break
+    case 'focus':
+      focus = !focus
+      render()
+      window.scrollTo(0, 0)
+      break
+    case 'settings':
+      settings()
+      break
+    case 'shortcuts':
+      shortcuts()
+      break
+    case 'licenses':
+      modal('Open-source licenses', '<pre>' + e($('#licenses').textContent) + '</pre>')
+      break
+    case 'goal':
+      editGoal()
+      break
+    case 'hint':
+      showHint()
+      break
+    case 'reveal':
+      reveal()
+      break
+    case 'score':
+      score(+id)
+      break
+    case 'skip-retry':
+      if (session.retry) advance()
+      break
+    case 'undo':
+      undo()
+      break
+    case 'bookmark':
+      if (c) {
+        c.star = !c.star
+        save(db)
+        if (section === 'Library') $('#results').innerHTML = results()
+        else render()
+        toast(c.star ? 'Bookmarked' : 'Bookmark removed')
+      }
+      break
+    case 'more':
+      more(id)
+      break
+    case 'edit':
+      cardEditor(id)
+      break
+    case 'delete':
+      remove(id, false)
+      break
+    case 'new-deck':
+      editor()
+      break
+    case 'manage':
+      manage(id)
+      break
+    case 'delete-deck':
+      remove(id, true)
+      break
+    case 'edit-deck':
+      editor(id)
+      break
+    case 'add':
+      cardEditor()
+      break
+    case 'blank':
+    case 'basic': {
+      const f = new FormData(dialog.querySelector('form'))
+      const text = f.get('q'),
+        note = f.get('note'),
+        deckid = f.get('deck')
+      cardEditor(null, deckid, act === 'blank')
+      $('[name=q]').value = text
+      $('[name=note]').value = note || ''
+      $('[name=name]').value = f.get('name')
+      if (note) $('details').open = true
+      break
+    }
+    case 'wrap': {
+      const el = $('[name=q]'),
+        a = el.selectionStart,
+        b = el.selectionEnd,
+        n = (el.value.match(/\{\{c\d+::/gi) || []).length + 1
+      const token = '{{c' + n + '::'
+      el.setRangeText(token + el.value.slice(a, b) + '}}', a, b, 'end')
+      el.focus()
+      el.setSelectionRange(a + token.length, b + token.length)
+      break
+    }
+    case 'load':
+      limit += 60
+      $('#results').innerHTML = results()
+      break
+    case 'practice': {
+      const all = inDeck(db, id || db.current)
+      if (!all.length) return cardEditor(null, id)
+      close()
+      practice(all, deck(id || db.current).name)
+      break
+    }
+    case 'retry':
+      practice(session.missed.map(card).filter(Boolean), 'Retry round')
+      break
+    case 'end-practice':
+    case 'next':
+      start()
+      render()
+      window.scrollTo(0, 0)
+      break
+    case 'practice-list':
+      practice(matches(), 'Library selection')
+      break
+    case 'weak':
+      practice(db.cards.filter(weak), 'Needs work')
+      break
+    case 'stars':
+      practice(
+        db.cards.filter((c) => c.star),
+        'Bookmarks',
+      )
+      break
+    case 'import':
+      importer()
+      break
+    case 'export':
+      download('Flit-backup-' + day() + '.json', JSON.stringify(db))
+      break
+    case 'csv':
+      download(deck(id).name + '.csv', csv(inDeck(db, id)), 'text/csv;charset=utf-8')
+      break
+    case 'restore':
+      restore()
+      break
+  }
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button')
+  if (!b || b.disabled) return
+  const { act, id, to } = b.dataset
+  if (act === 'nav') {
+    focus = false
+    if (to === 'Library' && section !== 'Library') {
+      libID = query = filter = ''
+      limit = 60
+    }
+    section = to
+    render()
+    window.scrollTo(0, 0)
+    return
+  }
+  if (act) action(act, id)
+})
+document.addEventListener('keydown', (ev) => {
+  if (
+    !db ||
+    ev.isComposing ||
+    ev.repeat ||
+    ev.metaKey ||
+    ev.ctrlKey ||
+    ev.altKey ||
+    dialog.open ||
+    section !== 'Study'
+  )
+    return
+  const key = ev.key.toLowerCase()
+  if (ev.target.id === 'typed' && key === 'enter') {
+    ev.preventDefault()
+    return reveal()
+  }
+  if (key === 'escape' && focus) {
+    ev.preventDefault()
+    action('focus')
+    return
+  }
+  if (ev.target.matches('input,select,textarea')) return
+  if (ev.target.matches('button:focus-visible') && (key === ' ' || key === 'enter')) return
+  if (key === ' ' && !revealed && live()) {
+    ev.preventDefault()
+    reveal()
+  } else if (/^[1234]$/.test(key) && revealed) {
+    ev.preventDefault()
+    score(+key)
+  } else if (['z', 'f', 'h', 'b', '?'].includes(key)) {
+    ev.preventDefault()
+    action({ z: 'undo', f: 'focus', h: 'hint', b: 'bookmark', '?': 'shortcuts' }[key])
+  }
+})
+// Keep due counts current when a review interval elapses in an open tab.
+let dueKey = ''
+function tick() {
+  if (!db || dialog.open) return
+  const next = day() + ':' + db.cards.filter((c) => due(c)).length
+  if (next !== dueKey) {
+    dueKey = next
+    if (section === 'Study') {
+      if (!live() && !session.practice) {
+        if (!session.pos && inDeck(db, db.current).some((c) => due(c))) start()
+        render()
+      } else if ($('aside')) $('aside').outerHTML = side()
+    }
+    if (section === 'Progress') render()
+    if (section === 'Library') $('#results').innerHTML = results()
+  }
+}
+setInterval(tick, 10000)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) tick()
+})
+open().then((data) => {
+  db = data
+  start()
+  render()
+})
