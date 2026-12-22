@@ -1,0 +1,350 @@
+.course-festival {
+  --sky: #eee8ff;
+  --tone: #543880;
+}
+.course-stack,
+.switch-list {
+  display: grid;
+  gap: 14px;
+}
+.course-stack h2 {
+  margin-bottom: 0;
+}
+.course-stack .tile,
+.switch-list .tile {
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  align-items: stretch;
+}
+.course-stack .tile-art,
+.switch-list .tile-art {
+  height: 100%;
+  min-height: 130px;
+  position: relative;
+  aspect-ratio: auto;
+}
+.course-stack .tile-art svg,
+.switch-list .tile-art svg {
+  position: absolute;
+  inset: 0;
+}
+.course-stack .tile-copy,
+.switch-list .tile-copy {
+  padding: 18px 16px;
+  justify-content: center;
+}
+.course-stack .tile-copy strong,
+.switch-list .tile-copy strong {
+  font-size: 18px;
+  letter-spacing: -0.035em;
+}
+.course-stack .tile-copy strong svg {
+  width: 16px;
+}
+.course-stack .tile-desc,
+.switch-list .tile-desc {
+  display: none;
+}
+.course-stack .tile-bottom,
+.switch-list .tile-bottom,
+.course-stack .due-label,
+.switch-list .due-label {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+.course-stack .tile-subject,
+.switch-list .tile-subject {
+  font-size: 12px;
+}
+.course-stack .tile-bottom {
+  font-size: 12px;
+  gap: 5px;
+}
+.switch-dialog {
+  max-width: min(560px, calc(100% - 26px));
+}
+.wheel-lab {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  width: 100%;
+  justify-content: center;
+}
+.spinner {
+  width: min(54%, 216px);
+}
+.spun {
+  transform: rotate(var(--end));
+}
+.spin-panel {
+  display: grid;
+  text-align: center;
+  gap: 6px;
+  justify-items: center;
+}
+.spin-panel > span,
+.spin-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--body);
+}
+.spin-panel strong {
+  font-size: 29px;
+  line-height: 1.27;
+  color: var(--violet);
+  margin-bottom: 6px;
+}
+.spin-panel .secondary {
+  width: 144px;
+  flex-direction: row-reverse;
+}
+.spin-label {
+  margin-top: 4px;
+}
+.spin-label.latest {
+  color: var(--violet);
+  font-weight: 710;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spun {
+    animation: fair-spin 1s cubic-bezier(0.23, 0.6, 0.22, 1) both;
+  }
+  .spin-label.latest {
+    animation: fair-result 1s both;
+  }
+}
+@keyframes fair-spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(var(--end));
+  }
+}
+@keyframes fair-result {
+  0%,
+  80% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.stub-grid,
+.pin-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  width: min(100%, 390px);
+}
+.stub-grid span {
+  min-height: 42px;
+  border: 1px dashed #bbc0d9;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  position: relative;
+}
+.stub-grid .on {
+  color: var(--violet);
+  background: #ebe6ff;
+  border: 1px solid #afa0ff;
+  font-weight: 720;
+}
+.stub-grid svg {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  stroke-width: 2.6;
+}
+.pin-board {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 435px;
+}
+.pin-board > div {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  background: white;
+  padding: 9px 1px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 570;
+}
+.pin-board .lit {
+  background: #efebff;
+  border-color: #907ef0;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #907ef0;
+}
+.pin-board > div:not(.lit) svg {
+  filter: grayscale(0.91);
+  opacity: 0.48;
+}
+.two-draws,
+.frequency-labels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+.two-draws > div {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  flex: 1;
+  max-width: 200px;
+}
+.two-draws b {
+  font-size: 15px;
+}
+.token-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  flex-wrap: nowrap;
+  gap: 1px;
+}
+.token-row svg {
+  max-width: 19%;
+}
+.two-draws span {
+  font-size: 15px;
+  color: var(--violet);
+  font-weight: 660;
+}
+.frequency {
+  width: min(100%, 460px);
+  font-weight: 580;
+}
+.frequency-labels {
+  gap: 12px;
+}
+.frequency-labels span {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--body);
+  background: #fff3df;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 118px;
+}
+.frequency-labels b {
+  font-size: 16px;
+  color: #93451b;
+}
+.frequency-labels span + span {
+  background: #efeaff;
+}
+.frequency-labels span + span b {
+  color: var(--violet);
+}
+@media (max-width: 900px) {
+  .course-stack .tile-copy {
+    padding: 14px;
+  }
+  .course-stack .tile {
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .course-stack .tile,
+  .switch-list .tile {
+    grid-template-columns: 32% minmax(0, 1fr);
+  }
+  .course-stack .tile-copy strong,
+  .switch-list .tile-copy strong {
+    font-size: 17px;
+  }
+  .course-stack .tile-copy strong svg,
+  .switch-list .tile-copy strong svg {
+    display: none;
+  }
+  .switch-list .tile-copy {
+    padding: 13px;
+  }
+  .course-stack .tile-art,
+  .switch-list .tile-art {
+    min-height: 125px;
+  }
+  .wheel-lab {
+    gap: 11px;
+  }
+  .spinner {
+    width: 50%;
+  }
+  .spin-panel {
+    gap: 3px;
+  }
+  .spin-panel strong {
+    font-size: 24px;
+    margin-bottom: 3px;
+  }
+  .spin-panel > span,
+  .spin-label {
+    font-size: 13px;
+  }
+  .spin-panel .secondary {
+    font-size: 13px;
+    width: auto;
+    gap: 6px;
+    padding: 9px 12px;
+    min-height: 40px;
+  }
+  .stub-grid span {
+    min-height: 39px;
+    font-size: 16px;
+  }
+  .stub-grid svg {
+    width: 10px;
+    top: 1px;
+    right: 2px;
+  }
+  .pin-board {
+    gap: 5px;
+  }
+  .pin-board > div {
+    font-size: 12px;
+    text-align: center;
+  }
+  .pin-board svg {
+    width: 36px;
+    height: 36px;
+  }
+  .two-draws {
+    gap: 5px;
+  }
+  .two-draws b,
+  .two-draws span {
+    font-size: 13px;
+    text-align: center;
+  }
+  .frequency text {
+    font-size: 19px;
+  }
+  .frequency-labels {
+    gap: 6px;
+  }
+  .frequency-labels span {
+    font-size: 13px;
+    min-width: 104px;
+    padding: 7px 6px;
+  }
+  .frequency-labels b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 425px) {
+  .frequency text {
+    font-size: 24px;
+  }
+}
