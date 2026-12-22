@@ -20,6 +20,8 @@
 - [x] Schedule fresh variants of learned problems. Explain each step and distinguish assisted practice from independent work.
 - [x] Offer a second math course on ratios and percentages after validating the first one.
 
+- [x] Connect finished lessons to personal decks with optional cloze, diagram and short-answer cards.
+
 ## 4. Review and release
 
 - [x] Verify math and explanations against independent examples and boundary cases.

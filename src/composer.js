@@ -1,7 +1,7 @@
 import { $, e, btn, count, iconBtn, line, area, field, buttons } from './ui.js'
 import { uid } from './engine.js'
 import { blanks, noteRows } from './notes.js'
-import { renderBlanks, maskStyle, sampleImage, plantNote } from './diagrams.js'
+import { renderBlanks, maskStyle, builtInImage, plantNote } from './diagrams.js'
 
 function clozeEditor(form) {
   const text = form.elements.text,
@@ -126,7 +126,7 @@ function imageEditor(form, n, source) {
     $('#drop-image').hidden = loaded
     bar.hidden = !loaded
     if (!loaded) return
-    const image = sample ? sampleImage : source
+    const image = sample ? builtInImage(sample) : source
     if (canvas.querySelector('img').getAttribute('src') !== image)
       canvas.querySelector('img').src = image
     $('#box-count').textContent = masks.length + (masks.length === 1 ? ' box' : ' boxes')

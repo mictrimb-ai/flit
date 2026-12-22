@@ -17,7 +17,7 @@ const main = js('src/main.js', { IMPORT_WORKER: JSON.stringify(worker) })
 const font = fs
   .readFileSync('node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2')
   .toString('base64')
-const css = ['style', 'composer', 'learn/course', 'learn/lesson', 'learn/market']
+const css = ['style', 'composer', 'learn/course', 'learn/lesson', 'learn/market', 'learn/keep']
   .map((name) => fs.readFileSync('src/' + name + '.css', 'utf8'))
   .join('\n')
   .replace('FONT_DATA', font)

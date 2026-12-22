@@ -1,3 +1,4 @@
+import { recallImage } from './learn/recall-art.js'
 import { e } from './ui.js'
 import { blanks } from './notes.js'
 import { icon } from './icons.js'
@@ -109,12 +110,13 @@ function plantSvg() {
 }
 
 export const sampleImage = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(plantSvg())
+export const builtInImage = (sample) => (sample === 'cell' ? sampleImage : recallImage(sample))
 export function maskStyle(m) {
   return `left:${m.x * 100}%;top:${m.y * 100}%;width:${m.w * 100}%;height:${m.h * 100}%`
 }
 export function diagram(db, c, revealed, large = false) {
   const n = db.notes[c.group]
-  const source = n.sample ? sampleImage : db.images[c.group]
+  const source = n.sample ? builtInImage(n.sample) : db.images[c.group]
   const boxes = n.masks
     .map((m, i) => {
       const active = c.member === m.key
