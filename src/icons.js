@@ -46,6 +46,8 @@ import {
   ArrowDownToLine,
   Eye,
   TextCursorInput,
+  Scan,
+  Leaf,
 } from 'lucide'
 const icons = {
   Layers,
@@ -95,6 +97,8 @@ const icons = {
   ArrowDownToLine,
   Eye,
   TextCursorInput,
+  Scan,
+  Leaf,
 }
 export function icon(name, s = 18, fill = false) {
   return (

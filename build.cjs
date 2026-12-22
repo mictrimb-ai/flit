@@ -17,7 +17,10 @@ const main = js('src/main.js', { IMPORT_WORKER: JSON.stringify(worker) })
 const font = fs
   .readFileSync('node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2')
   .toString('base64')
-const css = fs.readFileSync('src/style.css', 'utf-8').replace('FONT_DATA', font)
+const css = ['style', 'composer']
+  .map((name) => fs.readFileSync('src/' + name + '.css', 'utf8'))
+  .join('\n')
+  .replace('FONT_DATA', font)
 const licenses = [
   'ts-fsrs',
   '@open-spaced-repetition/srs-kit',

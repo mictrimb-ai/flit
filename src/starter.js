@@ -1,3 +1,5 @@
+import { upsertNote } from './notes.js'
+import { plantNote } from './diagrams.js'
 import { makeCard, uid } from './engine.js'
 const sets = [
   [
@@ -351,6 +353,20 @@ export function starter() {
       })),
     )
   }
+  upsertNote(db, db.decks[2].id, uid(), plantNote(), null, makeCard)
+  upsertNote(
+    db,
+    db.decks[2].id,
+    uid(),
+    {
+      type: 'cloze',
+      text: 'In photosynthesis, plants take in {{c1::carbon dioxide::which gas?}} and release {{c2::oxygen::which gas?}}.',
+      note: 'Carbon dioxide supplies the carbon in sugars. The oxygen released comes from splitting water.',
+      together: true,
+    },
+    null,
+    makeCard,
+  )
   db.current = db.decks[0].id
   return db
 }

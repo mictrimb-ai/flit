@@ -1,3 +1,7 @@
+import { composerFields, activateComposer } from './composer.js'
+import { upsertNote, removeOrphans, noteRows } from './notes.js'
+import { diagram, renderBlanks } from './diagrams.js'
+import { $, e, count, btn, iconBtn, select, buttons, area, line, field } from './ui.js'
 import {
   schedule,
   delayText,
@@ -10,30 +14,17 @@ import {
   weak,
   compare,
   makeCard,
-  cloze,
   deckStyles,
   validate,
 } from './engine.js'
 import { open, save } from './store.js'
 import { icon as I, fire } from './icons.js'
 import { badge, bird, landscape } from './art.js'
-import { download, csv, readCards } from './files.js'
+import { download, csv, readCards, appendRows } from './files.js'
 
-const $ = (s) => document.querySelector(s)
 const app = $('#app'),
   dialog = $('#dialog')
-const e = (str) =>
-  String(str ?? '').replace(
-    /[&<>"']/g,
-    (v) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[v],
-  )
-const count = (n, noun = 'card') => n + ' ' + noun + (n === 1 ? '' : 's')
 const labels = ['Again', 'Hard', 'Good', 'Easy']
-const iconBtn = (act, icon, title, extra = '', size = 19) =>
-  `<button type="button" class="icon" data-act="${act}" title="${title}" aria-label="${title}" ${extra}>${I(icon, size)}</button>`
-const btn = (act, title, icon, cls = 'secondary', extra = '') =>
-  `<button type="button" data-act="${act}" class="${cls}" ${extra}>${icon ? I(icon, 17) : ''}${title}</button>`
-const select = (s, v) => (s === v ? ' selected' : '')
 let db,
   section = 'Study',
   focus = false,
@@ -165,6 +156,9 @@ function question(c) {
   const s = session
   const picture = ['fuji', 'river', 'coast', 'desert'].includes(c.art)
   const useType = db.mode === 'type'
+  const note = c.group ? db.notes[c.group] : null,
+    occluded = note?.type === 'image'
+  const frontText = note?.type === 'cloze' ? renderBlanks(note, c.member, revealed) : e(c.q)
   const match = typed.trim() ? compare(typed, c) : ''
   const ans = `<div class="answer">
  <strong>${e(c.a)}</strong>
@@ -179,9 +173,9 @@ function question(c) {
  <button class="icon ${c.star ? 'starred' : ''}" title="${c.star ? 'Remove bookmark' : 'Bookmark'}" aria-label="Bookmark" aria-pressed="${c.star}" data-act="bookmark">${I('Bookmark', 19, c.star)}</button>
  ${iconBtn('more', 'Ellipsis', 'Card actions', '', 21)}</div>
  </div>
- <div class="question ${picture ? 'picture' : 'plain'} ${c.q.length > 90 ? 'long' : ''}">
- ${picture ? landscape(c.art) : `<div class="symbol">${badge(deck(c.deck).style)}</div>`}
- <div class="prompt"><h2 tabindex="-1">${e(c.q)}</h2>${revealed ? ans : input}</div>
+ <div class="question ${occluded ? 'occluded' : picture ? 'picture' : 'plain'} ${c.q.length > 90 ? 'long' : ''}">
+ ${occluded ? diagram(db, c, revealed) : picture ? landscape(c.art) : `<div class="symbol">${badge(deck(c.deck).style)}</div>`}
+ <div class="prompt"><h2 tabindex="-1">${frontText}</h2>${revealed ? ans : input}</div>
  </div>
  ${revealed ? grades(c) : `<button class="primary reveal" data-act="reveal">${useType ? 'Check answer' : 'Show answer'} <kbd>${useType ? 'Enter' : 'Space'}</kbd></button>`}
  </article>`
@@ -325,6 +319,8 @@ function library() {
    ['due', 'Due now'],
    ['weak', 'Needs work'],
    ['star', 'Bookmarked'],
+   ['cloze', 'Cloze'],
+   ['image', 'Image occlusion'],
    ['new', 'New'],
    ['learned', 'Reviewed'],
  ]
@@ -339,7 +335,16 @@ function matches() {
     (c) =>
       (!libID || libID === c.deck) &&
       (!q || [c.q, c.a, c.note, c.h].some((t) => t.toLowerCase().includes(q))) &&
-      (!filter || { due: due(c), weak: weak(c), star: c.star, new: !c.s, learned: !!c.s }[filter]),
+      (!filter ||
+        {
+          cloze: db.notes?.[c.group]?.type === 'cloze',
+          image: db.notes?.[c.group]?.type === 'image',
+          due: due(c),
+          weak: weak(c),
+          star: c.star,
+          new: !c.s,
+          learned: !!c.s,
+        }[filter]),
   )
 }
 let limit = 60
@@ -396,6 +401,7 @@ function progress() {
  }</section></main>`
 }
 function modal(title, body, handler) {
+  dialog.className = ''
   revision++
   formHandler = handler
   dialog.innerHTML = `<div class="row modalhead"><h2 id="modal-name">${e(title)}</h2>${iconBtn('close', 'X', 'Close')}</div><form><div class="formbody">${body}</div><p id="error" role="alert"></p></form>`
@@ -404,13 +410,6 @@ function modal(title, body, handler) {
   dialog.scrollTop = 0
   dialog.querySelector('[autofocus]')?.focus()
 }
-const submit = (label = 'Save') => `<button class="primary" type="submit">${label}</button>`
-const buttons = (label = 'Save', before = btn('close', 'Cancel')) =>
-  `<div class="formfoot">${before}${submit(label)}</div>`
-const field = (label, content) => `<label class="field"><span>${label}</span>${content}</label>`
-const line = (name, value = '', extra = '') => `<input name="${name}" value="${e(value)}" ${extra}>`
-const area = (name, value = '', placeholder = '', extra = '') =>
-  `<textarea name="${name}" rows="2" placeholder="${e(placeholder)}" ${extra}>${e(value)}</textarea>`
 function close() {
   revision++
   dialog.close()
@@ -527,52 +526,54 @@ function destination(f) {
     throw Error('That deck exists. Select it above.')
   return { name, id: uid(), style: deckStyles[db.decks.length % 8] }
 }
-function cardEditor(id, initial, cl = false) {
+function cardEditor(id, initial, mode = 'basic') {
   const c = card(id),
-    selected = c?.deck ?? initial ?? ((section === 'Library' && libID) || db.current)
-  const mode = c
-    ? ''
-    : `<div class="switch form-switch">${btn('basic', 'Basic', null, '', `aria-pressed="${!cl}"`)}${btn('blank', 'Fill in the blank', null, '', `aria-pressed="${cl}"`)}</div>`
-  const form = `${mode}${chooseDeckInput(selected)}
- ${field(cl ? 'Text' : 'Question', area('q', c?.q, cl ? 'The capital of Spain is {{c1::Madrid}}.' : 'Ask one clear question…', 'autofocus required'))}
- ${cl ? `<small>Wrap each hidden answer in {{c1::…}}. Use c2, c3 and so on for separate cards.</small>${btn('wrap', 'Hide selected text', 'TextCursorInput', 'textbtn')}` : field('Answer', area('a', c?.a, 'What do you want to recall?', 'required'))}
- <details ${c && (c.h || c.note) ? 'open' : ''}><summary>Hint &amp; explanation</summary>
- ${cl ? '' : field('Hint', line('h', c?.h, 'placeholder="A clue without the answer"'))}
- ${field('Explanation', area('note', c?.note, 'Why is the answer true?'))}</details>
- ${c?.art ? '<label class="check"><input type="checkbox" name="art" checked> Keep illustration</label>' : ''}
- ${!c ? '<label class="check"><input type="checkbox" name="again"> Add another after saving</label>' : ''}
- ${buttons(c ? 'Save changes' : 'Save card', c ? btn('delete', 'Delete', 'Trash2', 'dangerbtn', `data-id="${c.id}"`) : btn('import', 'Import', 'Upload', 'textbtn'))}`
-  modal(c ? 'Edit card' : 'Add cards', form, (f) => {
-    const q = f.get('q').trim(),
-      a = f.get('a')?.trim(),
-      h = f.get('h')?.trim(),
-      note = f.get('note').trim()
+    n = c?.group ? db.notes[c.group] : null
+  const selected = c?.deck ?? initial ?? ((section === 'Library' && libID) || db.current)
+  const form = composerFields(c, n, chooseDeckInput(selected))
+  let read
+  modal(c ? (n ? 'Edit linked cards' : 'Edit card') : 'Add cards', form, (f) => {
     const d = destination(f)
-    const values = cl ? cloze(q, note) : [{ q, a, h, note }]
-    if (!values.length || values.some((x) => !x.q || !x.a))
-      return err('Add a question and an answer' + (cl ? ' inside {{c1::…}}.' : '.'))
-    if (!deck(d.id)) db.decks.push(d)
-    if (c) {
-      if (c.a !== a) c.alt = []
-      if (!f.get('art')) c.art = ''
-      const moved = c.deck !== d.id
-      Object.assign(c, { q, a, h, note, deck: d.id })
-      if (moved) {
-        db.current = libID = d.id
-        start()
-      } else if (live()?.id === c.id) front()
+    const values = read(f)
+    let added = 1
+    if (values.type === 'basic') {
+      const { q, a, h, note } = values
+      if (!q || !a) return err('Both a question and an answer are required.')
+      if (c) {
+        if (c.a !== a) c.alt = []
+        if (!f.get('art')) c.art = ''
+        const moved = c.deck !== d.id
+        Object.assign(c, { q, a, h, note, deck: d.id })
+        if (moved) {
+          db.current = libID = d.id
+          start()
+        } else if (live()?.id === c.id) front()
+      } else db.cards.push(makeCard(d.id, q, a, h, note))
     } else {
-      db.cards.push(...values.map((v) => makeCard(d.id, v.q, v.a, v.h, v.note)))
+      const key = c?.group || uid()
+      const rows = noteRows(values.note)
+      if (c) {
+        const removed = db.cards.filter(
+          (other) => other.group === key && !rows.some((r) => r.member === other.member),
+        ).length
+        if (removed && !confirm('This removes ' + count(removed) + ' and their schedules. Continue?'))
+          return
+      }
+      added = upsertNote(db, d.id, key, values.note, values.source, makeCard).length
+    }
+    if (!deck(d.id)) db.decks.push(d)
+    if (!c || n) {
       db.current = libID = d.id
-      query = filter = ''
+      filter = query = ''
       start()
     }
-    done(c ? 'Changes saved' : count(values.length) + ' added')
+    done(c ? 'Changes saved' : count(added) + ' added')
     if (f.get('again')) {
-      cardEditor(null, d.id, cl)
+      cardEditor(null, d.id, values.type)
       $('[name=again]').checked = true
     }
   })
+  read = activateComposer(dialog, c, n, c?.group ? db.images?.[c.group] : null, mode)
 }
 function manage(id) {
   const d = deck(id)
@@ -590,15 +591,18 @@ function more(id) {
     'Card actions',
     btn('edit', 'Edit card', 'Pencil', 'secondary', `data-id="${c.id}"`) +
       btn('manage', 'Manage deck', 'Layers', 'secondary', `data-id="${c.deck}"`) +
-      btn('delete', 'Delete card', 'Trash2', 'dangerbtn', `data-id="${c.id}"`),
+      btn('delete', c.group ? 'Delete note' : 'Delete card', 'Trash2', 'dangerbtn', `data-id="${c.id}"`),
   )
 }
 function remove(id, group) {
+  const gid = group ? null : card(id).group
   const warning = group
     ? `Delete “${e(deck(id).name)}” and all ${count(inDeck(db, id).length)} inside it?`
-    : `Delete “${e(card(id).q)}”?`
+    : gid
+      ? `Delete this note and its ${count(db.cards.filter((c) => c.group === gid).length)}?`
+      : `Delete “${e(card(id).q)}”?`
   modal(
-    group ? 'Delete deck?' : 'Delete card?',
+    group ? 'Delete deck?' : gid ? 'Delete linked cards?' : 'Delete card?',
     `<p>${warning} This cannot be undone. Past review totals will be preserved.</p>${buttons('Delete')}`,
     () => {
       if (group) {
@@ -606,7 +610,8 @@ function remove(id, group) {
         db.cards = db.cards.filter((c) => c.deck !== id)
         if (db.current === id) db.current = db.decks[0]?.id || ''
         if (libID === id) libID = ''
-      } else db.cards = db.cards.filter((c) => c.id !== id)
+      } else db.cards = db.cards.filter((c) => (gid ? c.group !== gid : c.id !== id))
+      removeOrphans(db)
       start()
       done('Deleted')
     },
@@ -654,7 +659,7 @@ function reviewImport({ cards, skipped }, name) {
         rows = uniqueRows(cards, d.id)
       if (!rows.length) return err('All of these cards already exist in this deck.')
       if (!deck(d.id)) db.decks.push(d)
-      db.cards.push(...rows.map((c) => makeCard(d.id, c.q, c.a, c.h, c.note)))
+      appendRows(db, d.id, rows)
       close()
       go(d.id)
       toast(count(rows.length) + ' imported')
@@ -820,30 +825,12 @@ function action(act, id) {
     case 'add':
       cardEditor()
       break
-    case 'blank':
-    case 'basic': {
-      const f = new FormData(dialog.querySelector('form'))
-      const text = f.get('q'),
-        note = f.get('note'),
-        deckid = f.get('deck')
-      cardEditor(null, deckid, act === 'blank')
-      $('[name=q]').value = text
-      $('[name=note]').value = note || ''
-      $('[name=name]').value = f.get('name')
-      if (note) $('details').open = true
+    case 'zoom':
+      if (c?.group && db.notes?.[c.group].type === 'image') {
+        modal('Study diagram', diagram(db, c, revealed, true))
+        dialog.className = 'big-image'
+      }
       break
-    }
-    case 'wrap': {
-      const el = $('[name=q]'),
-        a = el.selectionStart,
-        b = el.selectionEnd,
-        n = (el.value.match(/\{\{c\d+::/gi) || []).length + 1
-      const token = '{{c' + n + '::'
-      el.setRangeText(token + el.value.slice(a, b) + '}}', a, b, 'end')
-      el.focus()
-      el.setSelectionRange(a + token.length, b + token.length)
-      break
-    }
     case 'load':
       limit += 60
       $('#results').innerHTML = results()

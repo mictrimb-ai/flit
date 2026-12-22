@@ -1,5 +1,28 @@
 import Papa from 'papaparse'
-import { cloze } from './engine.js'
+import { makeCard, uid } from './engine.js'
+import { noteRows } from './notes.js'
+// Import only complete groups as linked notes. A skipped duplicate must not
+// reappear when the learner edits a remaining card.
+export function appendRows(db, deck, rows) {
+  const groups = new Map()
+  for (const r of rows)
+    if (r.source) {
+      const g = groups.get(r.source) || { id: uid(), count: 0 }
+      g.count++
+      groups.set(r.source, g)
+    }
+  db.notes ??= {}
+  for (const r of rows) {
+    const c = makeCard(deck, r.q, r.a, r.h, r.note)
+    const g = groups.get(r.source)
+    if (g && g.count === r.siblings) {
+      db.notes[g.id] = r.source
+      c.group = g.id
+      c.member = r.member
+    }
+    db.cards.push(c)
+  }
+}
 export function download(name, data, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([data], { type }))
   const link = document.createElement('a')
@@ -76,17 +99,20 @@ export async function readCards(file, text) {
   let skipped = 0
   for (const row of rows) {
     const [q = '', a = '', h = '', note = ''] = row.slice(0, 4).map((t) => (html ? strip(t) : t.trim()))
-    const gaps = cloze(q, a)
-    if (gaps.length) {
-      for (const g of gaps)
-        if (g.a) cards.push(g)
-        else skipped++
+    if (/\{\{c\d+::/i.test(q)) {
+      const source = { type: 'cloze', text: q, note: a, together: false }
+      try {
+        const gaps = noteRows(source)
+        for (const g of gaps) cards.push({ ...g, source, siblings: gaps.length })
+      } catch {
+        skipped++
+      }
     } else if (q && a) cards.push({ q, a, h: anki ? '' : h, note: anki ? '' : note })
     else skipped++
+    if (cards.length > 10000)
+      throw Error('Too many cards after expanding blanks. Split this collection first.')
   }
   if (!cards.length)
     throw Error('No cards found. Separate each question from its answer with a tab or comma.')
-  if (cards.length > 10000)
-    throw Error('Too many cards after expanding blanks. Split this collection first.')
   return { cards, skipped }
 }

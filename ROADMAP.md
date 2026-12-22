@@ -9,9 +9,9 @@
 
 ## 2. Card authoring
 
-- [ ] Preview, group and edit cloze deletions without losing related cards.
-- [ ] Cover parts of a personal image and generate individual recall prompts.
-- [ ] Keep uploaded images private and include them in backups.
+- [x] Preview, group and edit cloze deletions without losing related cards.
+- [x] Cover parts of a personal image and generate individual recall prompts.
+- [x] Keep uploaded images private and include them in backups.
 
 ## 3. Learning journeys
 
