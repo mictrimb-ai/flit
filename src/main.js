@@ -2,6 +2,8 @@ import { composerFields, activateComposer } from './composer.js'
 import { courseView, courseActive, connectLearning, resetCourses } from './learn/controller.js'
 import { chooseLessonCards } from './learn/keep.js'
 import { progressPanel, dueTotal, selected as currentCourse } from './learn/home.js'
+import { sessionPlan } from './learn/quick.js'
+import { quickPlanDialog, quickFinish } from './learn/quick-ui.js'
 import { tripProgress } from './learn/trips.js'
 import { weeklyResults } from './learn/evidence.js'
 import { validateLearning } from './learn/state.js'
@@ -62,11 +64,12 @@ function front() {
   revealed = hint = false
   typed = ''
 }
-function start(ids = null, title = '') {
+function start(ids = null, title = '', quick = false) {
   session = {
     ids: ids ?? queue(inDeck(db, db.current)),
     title,
-    practice: !!ids,
+    practice: !!ids && !quick,
+    quick,
     pos: 0,
     missed: [],
     results: [],
@@ -132,7 +135,7 @@ function deckButtons() {
     db.decks
       .map((d) => {
         const n = inDeck(db, d.id).filter((c) => due(c)).length
-        return `<button class="deckrow ${d.id === db.current && !session.practice ? 'active' : ''}" data-act="deck" data-id="${d.id}">${badge(d.style)}<span>${e(d.name)}</span><b title="${n} due" aria-label="${n} due">${n || I('Check', 14)}</b></button>`
+        return `<button class="deckrow ${d.id === (session.quick ? live()?.deck : db.current) && !session.practice ? 'active' : ''}" data-act="deck" data-id="${d.id}">${badge(d.style)}<span>${e(d.name)}</span><b title="${n} due" aria-label="${n} due">${n || I('Check', 14)}</b></button>`
       })
       .join('') || '<p class="sub">Create a deck to get started.</p>'
   )
@@ -141,7 +144,7 @@ function study() {
   const c = live(),
     s = session
   return `<main class="wrapper grid ${focus ? 'focused' : ''}"><div class="work">
- <div class="row heading"><h1>${s.practice ? 'Practice' : 'Study session'}</h1>
+ <div class="row heading"><h1>${s.quick ? 'Quick session' : s.practice ? 'Practice' : 'Study session'}</h1>
  <div class="actions"><div class="switch">${[
    ['flip', 'Flip', 'Layers2'],
    ['type', 'Type', 'Keyboard'],
@@ -153,6 +156,7 @@ function study() {
    .join(
      '',
    )}</div>${iconBtn('focus', focus ? 'Shrink' : 'Expand', focus ? 'Exit focus mode' : 'Focus mode', '', 20)}</div></div>
+ ${s.quick && c ? `<div class="practicebar"><span>Scheduled cards · ratings saved</span>${btn('quick-close', 'Save & exit', null, 'textbtn')}</div>` : ''}
  ${s.practice ? `<div class="practicebar"><span>${e(s.title)} · Schedule unchanged</span>${btn('end-practice', 'Exit', null, 'textbtn')}</div>` : ''}
  ${s.retry ? `<div class="practicebar"><span>Try it from memory. Your first rating is saved.</span>${btn('skip-retry', 'Skip retry', null, 'textbtn')}</div>` : ''}
  <div class="stack" aria-live="polite" aria-atomic="true">${c ? question(c) : finish()}</div>
@@ -201,6 +205,7 @@ function grades(c) {
 }
 function finish() {
   const s = session
+  if (s.quick && db.quick) return quickFinish(db)
   const cards = inDeck(db, db.current)
   const next = cards.filter((c) => !due(c)).sort((a, b) => a.s.due - b.s.due)[0]
   const more = cards.filter((c) => due(c)).length
@@ -777,9 +782,52 @@ document.addEventListener('change', (event) => {
   }
   if (id === 'dest') $('#newname').hidden = !!value
 })
+function leaveQuick() {
+  close()
+  if (session.quick) start()
+  lastAction = null
+  focus = false
+  section = 'Courses'
+  resetCourses()
+  render()
+  window.scrollTo(0, 0)
+}
+function launchQuick() {
+  const state = sessionPlan(db)
+  if (!state?.next) return leaveQuick()
+  if (!state.saved) db.quick = state.plan
+  if (state.next.kind !== 'card') {
+    if (session.quick) start()
+    return launchQuickProblem()
+  }
+  const ids = state.remaining.filter((r) => r.kind === 'card').map((r) => r.key)
+  section = 'Study'
+  focus = false
+  resetCourses()
+  start(ids, 'Quick session', true)
+  save(db)
+  render()
+  window.scrollTo(0, 0)
+}
 function action(act, id) {
   const c = (id && card(id)) || live()
   switch (act) {
+    case 'quick-next':
+      launchQuick()
+      break
+    case 'quick-plan':
+    case 'quick-summary':
+      quickPlanDialog({ db, modal, close, launch: launchQuick, summary: act === 'quick-summary' })
+      break
+    case 'quick-stop':
+      delete db.quick
+      save(db)
+      leaveQuick()
+      toast('Session ended. Your answers are saved.')
+      break
+    case 'quick-close':
+      leaveQuick()
+      break
     case 'lesson-cards':
       chooseLessonCards({
         db,
@@ -936,6 +984,7 @@ document.addEventListener('click', (ev) => {
   if (act === 'nav') {
     focus = false
     if (to === 'Courses') {
+      if (session.quick) start()
       resetCourses()
       lastAction = null
     }
@@ -994,7 +1043,7 @@ function tick() {
     dueKey = next
     if (section === 'Study') {
       if (!live() && !session.practice) {
-        if (!session.pos && inDeck(db, db.current).some((c) => due(c))) start()
+        if (!session.quick && !session.pos && inDeck(db, db.current).some((c) => due(c))) start()
         render()
       } else if ($('aside')) $('aside').outerHTML = side()
     }
@@ -1007,7 +1056,7 @@ setInterval(tick, 10000)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) tick()
 })
-connectLearning({
+const launchQuickProblem = connectLearning({
   getDB: () => db,
   save,
   modal,

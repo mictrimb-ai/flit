@@ -1,6 +1,7 @@
 import { icon as I } from '../icons.js'
 import { e, count, btn } from '../ui.js'
 import { availableNotes } from './recall.js'
+import { quickContinue } from './quick-ui.js'
 import { tripReport, tripAside, methodNote, tripInvitation } from './trips.js'
 import { courseSummary, evidence } from './evidence.js'
 import { cover } from './posters.js'
@@ -127,6 +128,7 @@ function report(c, t, lesson, db) {
  <div class="outcomes">${outcomes.map((o) => `<div><b>${e(c.skills[o.key].title)}</b><span class="grade-${o.rating}">${['', 'Revisit', 'With help', 'Independent'][o.rating]}</span></div>`).join('')}</div>
  <p class="report-note">${passed ? count(passed, 'skill') + ' scheduled for review. The examples will change when you return.' : 'Extra practice doesn’t change the scheduled review dates.'}</p>
  ${notes.length ? `<div class="report-cards"><span>${I('Layers2', 21)}<b>${nCards ? count(nCards) + ' to keep' : 'Lesson cards saved'}</b></span>${btn('lesson-cards', nCards ? 'Choose cards' : 'View cards', undefined, 'link-button', `data-id="${lesson.id}"`)}</div>` : ''}
+ ${quickContinue(db, t.run)}
  ${finished ? '' : actions}
  ${kind === 'lesson' ? tripInvitation(db, c, lesson) : ''}
  </section></main>`

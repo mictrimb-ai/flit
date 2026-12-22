@@ -1,5 +1,6 @@
 import { day, schedule } from '../engine.js'
 import { trips, readyFor } from './trip-problems.js'
+import { validateQuick } from './quick.js'
 import { check } from './answers.js'
 
 // Lessons, reviews and optional drills run through the same feedback loop.
@@ -174,6 +175,7 @@ const bounds = {
   recap: [0, 3],
 }
 export function validateLearning(db, catalog) {
+  validateQuick(db)
   const learning = db.learning
   if (learning === undefined) return
   const bad = () => {
@@ -269,6 +271,8 @@ export function validateLearning(db, catalog) {
         r.items.length > Object.keys(c.skills).length ||
         new Set(r.items).size !== r.items.length ||
         !natural(r.started) ||
+        (r.quick !== undefined &&
+          (!natural(r.quick) || r.items.length !== 1 || !['review', 'trip'].includes(r.kind))) ||
         (r.scratch !== undefined && (typeof r.scratch !== 'string' || r.scratch.length > 4000))
       )
         bad()

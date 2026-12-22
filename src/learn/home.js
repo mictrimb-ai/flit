@@ -3,6 +3,7 @@ import { count, e } from '../ui.js'
 import { delayText } from '../engine.js'
 import { track, earned, knownSkills, dueSkills, needsWork, nextLesson, lessonById } from './state.js'
 import { recallPanel } from './keep.js'
+import { quickBanner } from './quick-ui.js'
 import { evidence, skillDetails } from './evidence.js'
 import { trips } from './trip-problems.js'
 import { cover } from './posters.js'
@@ -121,6 +122,7 @@ export function home(db, detail, subject) {
   const subjects = [...new Set(catalog.map((s) => s.subject))]
   const ready = dueTotal(db)
   return `<main class="wrapper course-home">
+ ${detail ? '' : quickBanner(db)}
  ${!only && detail ? `<button class="back-link" data-learn="back">${I('ArrowLeft', 17)}All courses</button>` : ''}
  ${feature(c, t, detail || only || paired, paired, db)}
  ${
