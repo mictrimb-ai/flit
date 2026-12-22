@@ -23,7 +23,7 @@ The learner makes a prediction. They can change the ride count and watch each ti
 
 **Prompt**
 
-One bike rental costs $6 plus $5 per hour. A second costs $18 plus $3 per hour. Rentals are billed in whole hours. Write both costs, then find the first number of hours for which the second rental is cheaper. Explain how you know.
+One bike rental costs $6 plus $5 per hour. A second costs $21 plus $3 per hour. Rentals are billed in whole hours. Write both costs, then find the first number of hours for which the second rental is cheaper. Explain how you know.
 
 **Optional hint**
 
@@ -31,11 +31,11 @@ What happens exactly at the point where both costs match?
 
 **Answer**
 
-Seven hours. With hours h, the costs are 6 + 5h and 18 + 3h.
+Eight hours. With hours h, the costs are 6 + 5h and 21 + 3h.
 
 **Why it works**
 
-The second rental starts $12 behind and saves $2 each hour. It needs six hours just to catch up. Subtract 3h from both sides of 6 + 5h = 18 + 3h to get 6 + 2h = 18. Subtract 6 to get 2h = 12. Divide by 2 to get h = 6. The graph crosses at (6, 36). At hour seven, the second costs $39 and the first costs $41. A correct calculation of six answers the question about a tie.
+The second rental starts $15 behind and saves $2 each hour. It needs seven and a half hours just to catch up. Subtract 3h from both sides of 6 + 5h = 21 + 3h to get 6 + 2h = 21. Subtract 6 to get 2h = 15. Divide by 2 to get h = 7.5. The lines cross at (7.5, 43.5). At seven hours the second costs $42 and the first costs $41. At eight hours the second costs $45 and the first costs $46.
 
 **Retry and review**
 
