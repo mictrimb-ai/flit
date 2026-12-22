@@ -30,6 +30,14 @@ In **Probability**, design a prize booth at a lantern fair. Spin a wheel, count 
 - An independent answer, a solution with help and a miss are recorded separately. A retry keeps the original result. **Review later** ends that problem as a miss. A completed course means you have worked through its lessons. It does not certify mastery.
 - **Spaced review** revisits skills when due with changing examples. **Practice tricky skills** and **Mix learned skills** offer extra practice. These rounds update what you most recently solved independently and leave FSRS review dates alone.
 
+## Field trips
+
+Try a decision in a new setting at the bottom of a lesson report. Or open **Courses → Field trips** to visit the observatory, the lighthouse or an outdoor concert. Each lesson opens one related decision. To start from a destination, expand **Choose a lesson** and select the lesson you want.
+
+A round gives you up to three decisions that mix methods as more lessons become available. The source lesson appears after you answer. Each trip keeps its own scratchpad and place, so you can leave an unfinished course intact. A retry changes the numbers and preserves the original result. The first encounter and the latest attempt appear separately in **Progress**. Field trips count as extra practice. They leave card and skill schedules and daily goals unchanged.
+
+![Three illustrated field trips with all lessons available](docs/field-trips.png)
+
 ## Read your progress
 
 Open **Skill breakdown** under a course path to revisit one skill. The play button gives you a fresh problem and keeps your scheduled review date. The final lesson report summarizes the whole course above the results for that lesson.

@@ -1,10 +1,12 @@
 import { day, schedule } from '../engine.js'
+import { trips, readyFor } from './trip-problems.js'
 import { check } from './answers.js'
 
 // Lessons, reviews and optional drills run through the same feedback loop.
 // The first unaided attempt is kept distinct from all work after a reveal.
 export const EMPTY = { done: {}, skills: {}, attempts: 0, completions: 0, run: null }
-export const track = (db, course) => db.learning?.tracks?.[course.id] ?? EMPTY
+export const track = (db, course) =>
+  (course.trip ? db.learning?.trips : db.learning?.tracks)?.[course.id] ?? EMPTY
 export const dueSkills = (t, now = Date.now()) =>
   Object.entries(t.skills)
     .filter(([, v]) => v.s && v.s.due <= now)
@@ -17,6 +19,10 @@ export const lessonById = (c, id) => c.lessons.find((l) => l.id === id)
 export const skillId = (course, key) => 'skill-' + course.id + '-' + key
 export function progress(db, course) {
   db.learning ??= { tracks: {} }
+  if (course.trip) {
+    db.learning.trips ??= {}
+    return (db.learning.trips[course.id] ??= structuredClone(EMPTY))
+  }
   db.learning.selected = course.id
   return (db.learning.tracks[course.id] ??= structuredClone(EMPTY))
 }
@@ -38,6 +44,14 @@ function newRun(kind, lesson, items) {
   }
 }
 export function begin(db, c, index, kind = 'lesson', keys = []) {
+  if (!!c.trip !== (kind === 'trip')) throw Error('Choose the right activity.')
+  if (
+    c.trip &&
+    (keys.length > 3 ||
+      new Set(keys).size !== keys.length ||
+      keys.some((k) => !Object.hasOwn(c.skills, k) || !readyFor(db, c.skills[k])))
+  )
+    throw Error('Complete the related lesson first.')
   const t = progress(db, c)
   const l = c.lessons[index]
   if (kind === 'lesson' && !l) throw Error('Lesson not found.')
@@ -107,7 +121,8 @@ function record(db, c, rating, now) {
     r = t.run,
     key = r.items[r.pos]
   const v = (t.skills[key] ??= { s: null, last: 0, seen: 0, independent: 0 })
-  const counted = r.kind !== 'practice' && (!v.s || v.s.due <= now)
+  if (c.trip && !v.seen) v.debut = rating
+  const counted = !c.trip && r.kind !== 'practice' && (!v.s || v.s.due <= now)
   if (counted) {
     v.s = schedule(v, now)[rating - 1]
     db.logs.push({ id: skillId(c, key), day: day(new Date(now)), time: now, rating })
@@ -170,107 +185,119 @@ export function validateLearning(db, catalog) {
     (learning.selected && !catalog.some((c) => c.id === learning.selected))
   )
     bad()
-  for (const [id, t] of Object.entries(learning.tracks)) {
-    const c = catalog.find((c) => c.id === id)
-    if (
-      !c ||
-      !safeMap(t) ||
-      !safeMap(t.skills) ||
-      !safeMap(t.done) ||
-      !natural(t.attempts) ||
-      !natural(t.completions)
-    )
-      bad()
-    for (const [id, d] of Object.entries(t.done)) {
-      if (!lessonById(c, id) || !d || !natural(d.independent) || !natural(d.total) || !natural(d.at))
-        bad()
-    }
-    for (const [k, v] of Object.entries(t.skills)) {
+  if (learning.trips !== undefined && !safeMap(learning.trips)) bad()
+  const groups = [
+    [learning.tracks, catalog],
+    [learning.trips ?? {}, trips],
+  ]
+  for (const [tracks, courses] of groups)
+    for (const [id, t] of Object.entries(tracks)) {
+      const c = courses.find((c) => c.id === id)
       if (
-        !Object.hasOwn(c.skills, k) ||
-        !v ||
-        !natural(v.seen) ||
-        v.seen > 1e8 ||
-        !natural(v.independent) ||
-        (v.at !== undefined && !natural(v.at)) ||
-        (v.repeated !== undefined &&
-          (typeof v.repeated !== 'boolean' || (v.repeated && (v.last !== 3 || v.independent < 2)))) ||
-        (v.selfCheck !== undefined && typeof v.selfCheck !== 'boolean') ||
-        ![1, 2, 3].includes(v.last)
+        !c ||
+        !safeMap(t) ||
+        !safeMap(t.skills) ||
+        !safeMap(t.done) ||
+        !natural(t.attempts) ||
+        !natural(t.completions)
+      )
+        bad()
+      for (const [id, d] of Object.entries(t.done)) {
+        if (!lessonById(c, id) || !d || !natural(d.independent) || !natural(d.total) || !natural(d.at))
+          bad()
+      }
+      for (const [k, v] of Object.entries(t.skills)) {
+        if (
+          !Object.hasOwn(c.skills, k) ||
+          !v ||
+          (c.trip &&
+            (v.s !== null || ![1, 2, 3].includes(v.debut) || !v.seen || !readyFor(db, c.skills[k]))) ||
+          !natural(v.seen) ||
+          v.seen > 1e8 ||
+          !natural(v.independent) ||
+          (v.at !== undefined && !natural(v.at)) ||
+          (v.repeated !== undefined &&
+            (typeof v.repeated !== 'boolean' || (v.repeated && (v.last !== 3 || v.independent < 2)))) ||
+          (v.selfCheck !== undefined && typeof v.selfCheck !== 'boolean') ||
+          ![1, 2, 3].includes(v.last)
+        )
+          bad()
+        if (
+          v.s &&
+          (![
+            'due',
+            'stability',
+            'difficulty',
+            'scheduled_days',
+            'reps',
+            'lapses',
+            'learning_steps',
+            'last_review',
+          ].every((prop) => Number.isFinite(v.s[prop]) && v.s[prop] >= 0) ||
+            ![1, 2, 3].includes(v.s.state) ||
+            v.s.difficulty > 10 ||
+            v.s.stability <= 0 ||
+            v.s.stability > 1e6)
+        )
+          bad()
+      }
+      const r = t.run
+      if (!r) continue
+      if (
+        !(c.trip ? ['trip'] : ['lesson', 'practice', 'review']).includes(r.kind) ||
+        !['model', 'question', 'feedback', 'report'].includes(r.stage) ||
+        !strings(r.items) ||
+        !r.items.length ||
+        r.items.some((k) => !Object.hasOwn(c.skills, k)) ||
+        !natural(r.pos) ||
+        !strings(r.draft) ||
+        !strings(r.answers) ||
+        !safeMap(r.model) ||
+        !Array.isArray(r.outcomes) ||
+        r.outcomes.length !== r.pos ||
+        r.outcomes.some((o, i) => !o || o.key !== r.items[i] || ![1, 2, 3].includes(o.rating)) ||
+        ![0, 1].includes(r.first) ||
+        typeof r.hint !== 'boolean'
       )
         bad()
       if (
-        v.s &&
-        (![
-          'due',
-          'stability',
-          'difficulty',
-          'scheduled_days',
-          'reps',
-          'lapses',
-          'learning_steps',
-          'last_review',
-        ].every((prop) => Number.isFinite(v.s[prop]) && v.s[prop] >= 0) ||
-          ![1, 2, 3].includes(v.s.state) ||
-          v.s.difficulty > 10 ||
-          v.s.stability <= 0 ||
-          v.s.stability > 1e6)
+        (r.stage === 'report' ? r.pos !== r.items.length : r.pos >= r.items.length) ||
+        ((r.kind === 'lesson' || r.stage === 'model') && !lessonById(c, r.lesson))
       )
         bad()
-    }
-    const r = t.run
-    if (!r) continue
-    if (
-      !['lesson', 'practice', 'review'].includes(r.kind) ||
-      !['model', 'question', 'feedback', 'report'].includes(r.stage) ||
-      !strings(r.items) ||
-      !r.items.length ||
-      r.items.some((k) => !Object.hasOwn(c.skills, k)) ||
-      !natural(r.pos) ||
-      !strings(r.draft) ||
-      !strings(r.answers) ||
-      !safeMap(r.model) ||
-      !Array.isArray(r.outcomes) ||
-      r.outcomes.length !== r.pos ||
-      r.outcomes.some((o, i) => !o || o.key !== r.items[i] || ![1, 2, 3].includes(o.rating)) ||
-      ![0, 1].includes(r.first) ||
-      typeof r.hint !== 'boolean'
-    )
-      bad()
-    if (
-      (r.stage === 'report' ? r.pos !== r.items.length : r.pos >= r.items.length) ||
-      ((r.kind === 'lesson' || r.stage === 'model') && !lessonById(c, r.lesson))
-    )
-      bad()
-    if (
-      r.items.length > Object.keys(c.skills).length ||
-      new Set(r.items).size !== r.items.length ||
-      !natural(r.started) ||
-      (r.scratch !== undefined && (typeof r.scratch !== 'string' || r.scratch.length > 4000))
-    )
-      bad()
-    const lesson = lessonById(c, r.lesson)
-    if (
-      r.kind === 'lesson' &&
-      (lesson.skills.length !== r.items.length || r.items.some((key, i) => key !== lesson.skills[i]))
-    )
-      bad()
-    if (
-      r.kind !== 'lesson' &&
-      (r.lesson !== '' || r.stage === 'model' || r.items.some((key) => !t.skills[key]))
-    )
-      bad()
-    if (Object.keys(r.model).some((key) => key !== 'v' && key !== 'results')) bad()
-    if (r.model.results !== undefined) {
-      const format =
-        lesson?.model === 'spinner' ? /^[0-9]$/ : lesson?.model === 'trials' ? /^[01]{1000}$/ : null
-      if (!format || typeof r.model.results !== 'string' || !format.test(r.model.results)) bad()
-    }
-    if (r.model.v !== undefined) {
-      const limits = bounds[lesson?.model] ?? lesson?.range
-      if (!limits || !Number.isInteger(r.model.v) || r.model.v < limits[0] || r.model.v > limits[1])
+      if (
+        r.items.length > Object.keys(c.skills).length ||
+        new Set(r.items).size !== r.items.length ||
+        !natural(r.started) ||
+        (r.scratch !== undefined && (typeof r.scratch !== 'string' || r.scratch.length > 4000))
+      )
         bad()
+      const lesson = lessonById(c, r.lesson)
+      if (
+        r.kind === 'lesson' &&
+        (lesson.skills.length !== r.items.length || r.items.some((key, i) => key !== lesson.skills[i]))
+      )
+        bad()
+      if (
+        r.kind !== 'lesson' &&
+        (r.lesson !== '' ||
+          r.stage === 'model' ||
+          (c.trip
+            ? r.items.length > 3 || r.items.some((k) => !readyFor(db, c.skills[k]))
+            : r.items.some((key) => !t.skills[key])))
+      )
+        bad()
+      if (Object.keys(r.model).some((key) => key !== 'v' && key !== 'results')) bad()
+      if (r.model.results !== undefined) {
+        const format =
+          lesson?.model === 'spinner' ? /^[0-9]$/ : lesson?.model === 'trials' ? /^[01]{1000}$/ : null
+        if (!format || typeof r.model.results !== 'string' || !format.test(r.model.results)) bad()
+      }
+      if (r.model.v !== undefined) {
+        const limits = bounds[lesson?.model] ?? lesson?.range
+        if (!limits || !Number.isInteger(r.model.v) || r.model.v < limits[0] || r.model.v > limits[1])
+          bad()
+      }
+      if (r.stage === 'feedback' && currentTask(t, c).fields.length !== r.answers.length) bad()
     }
-    if (r.stage === 'feedback' && currentTask(t, c).fields.length !== r.answers.length) bad()
-  }
 }

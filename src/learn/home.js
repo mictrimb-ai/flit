@@ -4,6 +4,7 @@ import { delayText } from '../engine.js'
 import { track, earned, knownSkills, dueSkills, needsWork, nextLesson, lessonById } from './state.js'
 import { recallPanel } from './keep.js'
 import { evidence, skillDetails } from './evidence.js'
+import { trips } from './trip-problems.js'
 import { cover } from './posters.js'
 import { catalog } from './catalog.js'
 export const jump = (cmd, title, style = 'primary', icon = 'ArrowRight', id = '') =>
@@ -26,7 +27,14 @@ function mainAction(t, c) {
   }
   return jump('lesson', next ? 'Continue learning' : 'Start course', 'primary', 'ArrowRight', next)
 }
-function feature(c, t, detail, alternative) {
+function feature(c, t, detail, alternative, db) {
+  const activeTrip = trips.find((trip) => {
+    const run = track(db, trip).run
+    return run && run.stage !== 'report'
+  })
+  const fieldButton = activeTrip
+    ? jump('start-trip', 'Resume trip', 'link-button', 'Compass', activeTrip.id)
+    : jump('trips', 'Field trips', 'link-button', 'Compass')
   const done = earned(t, c),
     total = c.lessons.length
   return `<div class="feature course-${c.id}">
@@ -36,7 +44,7 @@ function feature(c, t, detail, alternative) {
  <h1>${c.title}</h1>
  <p>${c.description}</p>
  <div class="meta"><span>${I('BookOpen', 16)}${total} lessons</span><span>${I('Clock', 16)}About ${c.time} min</span>${done ? `<span>${I('CheckCircle', 16)}${done} finished</span>` : ''}</div>
- <div class="feature-cta">${mainAction(t, c)}${alternative ? jump('browse', 'Switch course', 'link-button', '') : !detail ? jump('outline', 'View lessons', 'link-button', '', '') : ''}</div>
+ <div class="feature-cta">${mainAction(t, c)}${alternative ? jump('browse', 'Switch course', 'link-button', '') : !detail ? jump('outline', 'View lessons', 'link-button', '', '') : ''}${fieldButton}</div>
  </div></div>`
 }
 function path(db, c, t, suggestion = '') {
@@ -114,7 +122,7 @@ export function home(db, detail, subject) {
   const ready = dueTotal(db)
   return `<main class="wrapper course-home">
  ${!only && detail ? `<button class="back-link" data-learn="back">${I('ArrowLeft', 17)}All courses</button>` : ''}
- ${feature(c, t, detail || only || paired, paired)}
+ ${feature(c, t, detail || only || paired, paired, db)}
  ${
    detail || only || paired
      ? path(
