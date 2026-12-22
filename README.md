@@ -22,6 +22,15 @@ Optional local server settings live in [`.env.example`](.env.example). Copy it t
 - **Progress** summarizes the last seven days and lets you retry difficult or bookmarked cards. A card counts once toward your daily goal even if you need several attempts.
 - **Settings** includes keyboard shortcuts, backup, restore and import.
 
+## Build a linked note
+
+Choose **Add cards** and select a type. The editor previews what each prompt will hide.
+
+- **Cloze** turns one sentence into several retrieval prompts. Highlight a phrase and select **Hide selection**. Use **Same group** to recall another phrase with it. For example, `{{c1::Paris::city}} is in {{c2::France::country}}` generates two prompts, or three with the combined test enabled.
+- **Image occlusion** lets you paste, drop or choose a PNG, JPEG or WebP. Draw a rectangle for each hidden answer. Drag boxes to move them or use the corner handle to resize. The arrow keys move a focused box and Shift with an arrow resizes it. Set a hint or explanation for individual boxes. Try the built-in plant cell diagram for an example.
+
+Each prompt has an independent schedule. Editing the source updates the whole group, and removing a blank or box removes its corresponding card. **Delete note** removes the entire group. Flit resizes uploaded images for study. Keep your originals, and use JSON backups to transfer them with your notes.
+
 ## Bring your own cards
 
 Paste tab-separated rows or import CSV with columns `Front,Back,Hint,Notes`. Only the first two are required. Quote fields that include commas or line breaks. Flit also reads basic and standard cloze notes from Anki text exports and common `.apkg` files. Preview the extracted fields before saving. Keep the original collection. Media, custom templates, formatting and review histories from Anki are outside this importer.

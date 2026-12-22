@@ -1,3 +1,5 @@
+import { validateNotes, idString } from './notes.js'
+export { cloze } from './notes.js'
 import { fsrs, createEmptyCard } from 'ts-fsrs'
 const scheduler = fsrs({
   enable_fuzz: false,
@@ -62,27 +64,13 @@ export function compare(text, c) {
 export function makeCard(deck, q, a, h = '', note = '', art = '') {
   return { id: uid(), deck, q, a, h, note, art, star: false, s: null, last: 0 }
 }
-export function cloze(text, extra = '') {
-  const rex = /\{\{c(\d+)::(.*?)\}\}/gis
-  const indexes = new Set([...text.matchAll(rex)].map((m) => m[1]))
-  return [...indexes].map((n) => {
-    const answers = []
-    const q = text.replace(rex, (_, id, part) => {
-      const [answer, hint] = part.split('::')
-      if (n !== id) return answer
-      answers.push(answer.trim())
-      return '[' + (hint || '…') + ']'
-    })
-    return { q, a: answers.join(' · '), h: '', note: extra }
-  })
-}
 export const deckStyles = ['globe', 'sun', 'leaf', 'palette', 'moon', 'star', 'book', 'music']
 export function validate(db) {
   const fail = () => {
     throw Error('Invalid or incomplete Flit backup. Your current collection has been kept.')
   }
   const str = (s) => typeof s === 'string',
-    id = (s) => str(s) && /^[A-Za-z0-9_-]{1,120}$/.test(s)
+    id = idString
   if (
     !db ||
     db.version !== 1 ||
@@ -107,7 +95,7 @@ export function validate(db) {
       fail()
     decks.add(d.id)
   }
-  if (db.decks.length && !decks.has(db.current)) fail()
+  if (db.decks.length ? !decks.has(db.current) : db.current) fail()
   for (const c of db.cards) {
     if (
       !c ||
@@ -160,5 +148,6 @@ export function validate(db) {
       ![1, 2, 3, 4].includes(l.rating)
     )
       fail()
+  validateNotes(db)
   return db
 }
