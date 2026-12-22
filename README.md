@@ -38,6 +38,16 @@ A round gives you up to three decisions that mix methods as more lessons become 
 
 ![Three illustrated field trips with all lessons available](docs/field-trips.png)
 
+## A quick return visit
+
+On **Courses**, look for **Quick session** once there is something to revisit. **View plan** lets you choose activities. Start with a field decision, then solve one due course problem and rate up to three cards. The selection shrinks when there is less to do.
+
+- An unfamiliar decision comes first so later prompts cannot give it away. Once tried, a decision waits at least 24 hours before it can appear in a new plan.
+- Due reviews come before new cards you explicitly saved from a lesson. A plan includes at most one prompt from each linked note. Your other new cards stay in their decks.
+- You can leave and return from **Courses**. A rating changes your review schedule once, even if you retry. If you finish an item elsewhere, it counts here too. Ending a session removes the plan and keeps your saved work.
+
+Completed plans stay visible for the rest of the local day. Regular lessons and decks remain available throughout.
+
 ## Read your progress
 
 Open **Skill breakdown** under a course path to revisit one skill. The play button gives you a fresh problem and keeps your scheduled review date. The final lesson report summarizes the whole course above the results for that lesson.

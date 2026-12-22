@@ -3,6 +3,7 @@ import { icon as I } from '../icons.js'
 import { catalog } from './catalog.js'
 import { track, lessonById } from './state.js'
 import { trips, decisions, route, readyFor } from './trip-problems.js'
+import { quickContinue } from './quick-ui.js'
 import { scene } from './trip-art.js'
 
 const action = (cmd, id, label, style = 'primary', icon = 'ArrowRight') =>
@@ -114,6 +115,7 @@ export function tripReport(c, t, db) {
    })
    .join('')}</div>
  <p class="report-note">First encounters · ${first} of ${seen} independent. Replaying a decision keeps that first result.</p>
+ ${quickContinue(db, r)}
  <div class="finish-actions">
  ${missed.length ? action('trip-retry', c.id, 'Retry with new numbers', 'primary', 'RotateCcw') : action('trip-new', c.id, 'Another round')}
  ${action('trip-done', c.id, 'Field trips', 'secondary', 'Map')}

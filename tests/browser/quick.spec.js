@@ -1,0 +1,93 @@
+import { test, expect, dialog, go, snapshot, act, restoreFixture } from './helpers.js'
+import { sample } from '../quick-fixture.js'
+import { catalog } from '../../src/learn/catalog.js'
+import { trips } from '../../src/learn/trip-problems.js'
+import { pretty } from '../../src/learn/answers.js'
+
+async function answer(p, task) {
+  for (const [i, f] of task.fields.entries()) await p.locator('#field-' + i).fill(pretty(f))
+  await p.locator('#answer-form button[type=submit]').click()
+  await expect(p.locator('.verdict')).not.toHaveClass(/wrong/)
+  await p.locator('[data-learn=accept]').click()
+}
+async function grade(p, n = 3) {
+  await act(p, 'reveal').click()
+  await p.keyboard.press(String(n))
+}
+
+test('a five-item plan resumes at a draft, schedules exactly once, and can undo and reload between cards', async ({
+  app: p,
+}) => {
+  test.setTimeout(60000)
+  const db = sample()
+  await expect(p.locator('.quick-banner')).toHaveCount(0)
+  await restoreFixture(p, db)
+  await p.setViewportSize({ width: 360, height: 790 })
+  await expect(p.locator('.quick-banner')).toContainText('1 field decision · 1 course review · 3 cards')
+  await act(p, 'quick-next').click()
+  await p.locator('#field-0').fill('101')
+  await p.locator('[data-learn=trips]').first().click()
+  await p.reload()
+  await act(p, 'quick-next').click()
+  await expect(p.locator('#field-0')).toHaveValue('101')
+  await answer(p, trips[0].skills.dome.make(0))
+  await expect(p.locator('.quick-continue')).toContainText('1 of 5 done')
+  await act(p, 'quick-next').click()
+  await answer(p, catalog[0].skills.fixed.make(1))
+  await expect(p.locator('.quick-continue')).toContainText('2 of 5 done')
+  await act(p, 'quick-next').click()
+  await expect(p.locator('.position')).toHaveText('1 of 3')
+  await grade(p, 1)
+  await expect(act(p, 'skip-retry')).toBeVisible()
+  await grade(p)
+  await expect(p.locator('.position')).toHaveText('2 of 3')
+  await p.keyboard.press('z')
+  await expect(p.locator('.position')).toHaveText('1 of 3')
+  await p.keyboard.press('3')
+  await act(p, 'quick-close').click()
+  await p.reload()
+  await expect(p.locator('.quick-banner')).toContainText('3 of 5 done')
+  await act(p, 'quick-next').click()
+  await expect(p.locator('.position')).toHaveText('1 of 2')
+  await grade(p)
+  await grade(p)
+  await expect(p.locator('.quick-finish')).toContainText('5 of 5')
+  await act(p, 'quick-summary').click()
+  await expect(dialog(p)).toContainText('3 · Done')
+  await dialog(p).locator('[data-act=quick-close]').click()
+  await expect(p.locator('.quick-banner')).toContainText('Session complete')
+  const end = await snapshot(p)
+  expect(end.logs.length).toEqual(db.logs.length + 4)
+  expect(end.logs.slice(-4).map((l) => l.rating)).toEqual([3, 3, 3, 3])
+  expect(end.current).toBe(db.current)
+  expect(end.learning.trips.dome.skills.dome.seen).toBe(1)
+  expect(end.learning.tracks.rail.skills.fixed.s.reps).toBe(2)
+  await go(p, 'Study')
+  await expect(p.locator('h1')).toHaveText('Study session')
+})
+test('learners can choose a subset and end it without undoing ratings or starting another course', async ({
+  app: p,
+}) => {
+  const db = sample()
+  await restoreFixture(p, db)
+  await act(p, 'quick-plan').click()
+  for (const name of ['trip', 'skill', 'card'])
+    await dialog(p)
+      .locator('[value=' + name + ']')
+      .uncheck()
+  await dialog(p).locator('button[type=submit]').click()
+  await expect(dialog(p)).toContainText('Choose at least one')
+  await dialog(p).locator('[value=card]').check()
+  await dialog(p).locator('button[type=submit]').click()
+  await grade(p)
+  await go(p, 'Courses')
+  await expect(p.locator('.quick-banner')).toContainText('1 of 3 done')
+  await act(p, 'quick-plan').click()
+  await act(p, 'quick-stop').click()
+  await expect(p.locator('.quick-banner')).toContainText('1 field decision')
+  await expect(p.locator('.quick-banner')).toContainText('2 cards')
+  const end = await snapshot(p)
+  expect(end.quick).toBeUndefined()
+  expect(end.logs.length).toEqual(db.logs.length + 1)
+  expect(end.learning).toEqual(db.learning)
+})

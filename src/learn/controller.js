@@ -1,4 +1,5 @@
 import { trips, route } from './trip-problems.js'
+import { readPlan } from './quick.js'
 import { tripPage } from './trips.js'
 import { runExperiment } from './festival-models.js'
 import { $, e, buttons, count } from '../ui.js'
@@ -325,4 +326,20 @@ export function connectLearning({ getDB, save, show, modal, close }) {
         return view()
     }
   })
+  // Quick sessions launch the same resumable rounds as an ordinary course or trip.
+  return function launchQuickProblem() {
+    const db = getDB()
+    const item = readPlan(db, db.quick)?.next
+    if (!item || item.kind === 'card') return
+    const trip = item.kind === 'trip'
+    const course = (trip ? trips : catalog).find((c) => c.id === item.owner)
+    if (item.status === 'resume') {
+      progress(db, course)
+    } else {
+      const r = begin(db, course, -1, trip ? 'trip' : 'review', [item.key])
+      r.quick = db.quick.at
+    }
+    destination = trip ? course : null
+    view('player')
+  }
 }

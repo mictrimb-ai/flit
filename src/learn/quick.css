@@ -1,0 +1,138 @@
+.quick-banner,
+.quick-continue,
+.quick-actions,
+.quick-mark,
+.quick-choice {
+  display: flex;
+  align-items: center;
+}
+.quick-banner {
+  padding: 18px 22px;
+  gap: 15px;
+  margin-bottom: 19px;
+}
+.quick-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--wash);
+  color: var(--violet);
+  justify-content: center;
+  flex-shrink: 0;
+}
+.quick-copy {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.quick-copy b {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+.quick-copy > span {
+  color: var(--body);
+  font-size: 14px;
+}
+.quick-actions {
+  gap: 20px;
+}
+.quick-actions .primary,
+.quick-continue .primary {
+  flex-direction: row-reverse;
+}
+.quick-continue {
+  padding: 16px 18px;
+  border-radius: 14px;
+  justify-content: space-between;
+  background: var(--wash);
+  color: var(--ink);
+  gap: 14px;
+  text-align: left;
+  margin: 22px 0;
+}
+.quick-continue small {
+  display: block;
+  color: var(--body);
+}
+.quick-options {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 0 16px;
+}
+.quick-choice {
+  padding: 14px 0;
+  gap: 14px;
+  color: var(--violet);
+}
+.quick-choice + .quick-choice {
+  border-top: 1px solid var(--line);
+}
+.quick-choice input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.quick-choice svg {
+  flex-shrink: 0;
+}
+.quick-choice > span {
+  display: grid;
+  gap: 3px;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+.quick-choice > span > span {
+  font-size: 14px;
+}
+.quick-choice strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+.quick-finish > svg {
+  color: var(--green);
+}
+@media (max-width: 850px) {
+  .quick-banner {
+    padding: 15px;
+    gap: 12px;
+  }
+  .quick-copy > span {
+    font-size: 13px;
+  }
+  .quick-actions {
+    gap: 12px;
+  }
+  .quick-banner .primary {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 680px) {
+  .quick-banner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-bottom: 14px;
+  }
+  .quick-copy b {
+    font-size: 17px;
+  }
+  .quick-actions {
+    grid-column: 1/-1;
+    justify-content: flex-end;
+  }
+  .quick-actions:has(.primary) {
+    justify-content: space-between;
+  }
+  .quick-banner .primary {
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .quick-mark {
+    width: 40px;
+    height: 40px;
+  }
+  .quick-continue {
+    flex-direction: column;
+    text-align: center;
+  }
+}
