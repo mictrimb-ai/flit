@@ -32,7 +32,7 @@
 
 - [x] Separate scheduled course results and self-rated card recall. Offer a single fresh problem from the skill breakdown.
 - [x] Show independent attempts across a course and distinguish later independent solves from immediate retries.
-- [ ] Ask learners to identify a method in unfamiliar settings without giving it away in the heading.
+- [x] Ask learners to identify a method in unfamiliar settings without giving it away in the heading.
 - [ ] Make it easy to start a short return visit, resume it or choose a different activity.
 - [ ] Check collection recovery with a disposable profile before encouraging migration.
 

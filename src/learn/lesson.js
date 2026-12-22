@@ -1,6 +1,7 @@
 import { icon as I } from '../icons.js'
 import { e, count, btn } from '../ui.js'
 import { availableNotes } from './recall.js'
+import { tripReport, tripAside, methodNote, tripInvitation } from './trips.js'
 import { courseSummary, evidence } from './evidence.js'
 import { cover } from './posters.js'
 import { jump, line } from './home.js'
@@ -87,6 +88,7 @@ function feedback(t, c, task) {
    })
    .join('')}</div>
  ${why(task, !correct || self || !!r.hint)}
+ ${c.trip ? methodNote(c.skills[task.key]) : ''}
  ${self ? '<small>Compare the meaning in your own words. Did you cover the key idea?</small>' : ''}
  <div class="end-row">${self ? jump('retry', 'Try again', 'link-button', 'RotateCcw') + jump('accept', 'My reasoning fits', 'primary', 'Check') : correct ? jump('accept', r.pos + 1 === r.items.length ? 'See results' : 'Continue') : jump('skip', 'Review later', 'link-button', '') + jump('retry', 'Try from memory', 'primary', 'RotateCcw')}</div>`
 }
@@ -126,22 +128,24 @@ function report(c, t, lesson, db) {
  <p class="report-note">${passed ? count(passed, 'skill') + ' scheduled for review. The examples will change when you return.' : 'Extra practice doesn’t change the scheduled review dates.'}</p>
  ${notes.length ? `<div class="report-cards"><span>${I('Layers2', 21)}<b>${nCards ? count(nCards) + ' to keep' : 'Lesson cards saved'}</b></span>${btn('lesson-cards', nCards ? 'Choose cards' : 'View cards', undefined, 'link-button', `data-id="${lesson.id}"`)}</div>` : ''}
  ${finished ? '' : actions}
+ ${kind === 'lesson' ? tripInvitation(db, c, lesson) : ''}
  </section></main>`
 }
 export function player(c, t, db) {
   const r = t.run,
     lesson = lessonById(c, r.lesson)
-  if (r.stage === 'report') return report(c, t, lesson, db)
+  if (r.stage === 'report') return c.trip ? tripReport(c, t, db) : report(c, t, lesson, db)
   const model = r.stage === 'model',
     task = currentTask(t, c)
   const num = c.lessons.indexOf(lesson) + 1
-  const title =
-    r.kind === 'lesson'
+  const title = c.trip
+    ? c.title
+    : r.kind === 'lesson'
       ? `Lesson ${num} of ${c.lessons.length}`
       : r.kind === 'review'
         ? 'Spaced review'
         : 'Extra practice'
-  const part = model ? 'Explore' : `Problem ${r.pos + 1} of ${r.items.length}`
+  const part = model ? 'Explore' : `${c.trip ? 'Decision' : 'Problem'} ${r.pos + 1} of ${r.items.length}`
   const heading = model ? lesson.title : task.title
   const content = model
     ? lessonIntro(lesson, r) + `<div class="end-row">${jump('try', 'Try it yourself')}</div>`
@@ -150,14 +154,14 @@ export function player(c, t, db) {
       : feedback(t, c, task)
   return `<main class="wrapper lesson-wrap">
  <div class="row trail">
- <button class="back-link" data-learn="outline">${I('ChevronLeft', 18)}${e(c.title)}</button>
- ${line(r.pos + (model ? 0 : 1), r.items.length + 1)}
- ${jump('outline', 'Save & exit', 'secondary', 'Pause')}
+ <button class="back-link" data-learn="${c.trip ? 'trips' : 'outline'}">${I('ChevronLeft', 18)}${c.trip ? 'Field trips' : e(c.title)}</button>
+ ${line(r.pos + (model ? 0 : 1), r.items.length + (r.kind === 'lesson' ? 1 : 0))}
+ ${jump(c.trip ? 'trips' : 'outline', 'Save & exit', 'secondary', 'Pause')}
  </div><div class="lesson-layout">
  <section class="panel lesson-card">
  <div class="kicker">${title} <span>·</span> ${part}</div><h1 tabindex="-1">${e(heading)}</h1>
  ${content}</section>
- <aside class="lesson-side">${stepIndicator(c, r)}
+ <aside class="lesson-side">${c.trip ? tripAside(c, r) : stepIndicator(c, r)}
  <details class="panel scratch" ${r.scratch ? 'open' : ''}><summary>${I('NotebookPen', 18)}Scratchpad ${I('ChevronDown', 17)}</summary>
  <textarea rows="5" aria-label="Scratchpad" id="scratch" placeholder="Work through the steps…" maxlength="4000">${e(r.scratch)}</textarea>
  <small>Saved until the end of this ${r.kind === 'lesson' ? 'lesson' : 'round'}.</small></details>

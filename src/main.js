@@ -2,6 +2,7 @@ import { composerFields, activateComposer } from './composer.js'
 import { courseView, courseActive, connectLearning, resetCourses } from './learn/controller.js'
 import { chooseLessonCards } from './learn/keep.js'
 import { progressPanel, dueTotal, selected as currentCourse } from './learn/home.js'
+import { tripProgress } from './learn/trips.js'
 import { weeklyResults } from './learn/evidence.js'
 import { validateLearning } from './learn/state.js'
 import { catalog } from './learn/catalog.js'
@@ -414,7 +415,7 @@ function progress() {
      'Due across decks and courses',
    )
  }</div>
- ${progressPanel(db)}
+ ${progressPanel(db)}${tripProgress(db)}
  <div class="pair"><section class="panel block"><h2>Last 7 days</h2><p>Unique cards and skills reviewed each day</p>
  <div class="chart">${days.map((d, i) => `<div><b>${amounts[i]}</b><div class="column" style="height:${Math.max(3, (134 * amounts[i]) / max)}px"></div><span>${i === 6 ? 'Today' : d.toLocaleDateString('en', { weekday: 'short' })}</span></div>`).join('')}</div>
  </section>

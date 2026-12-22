@@ -1,3 +1,5 @@
+import { trips, route } from './trip-problems.js'
+import { tripPage } from './trips.js'
 import { runExperiment } from './festival-models.js'
 import { $, e, buttons, count } from '../ui.js'
 import { catalog } from './catalog.js'
@@ -16,15 +18,19 @@ import {
   skipAttempt,
 } from './state.js'
 
+let destination = null
 let screen = 'home',
   subject = ''
 export function resetCourses() {
+  destination = null
   screen = 'home'
   subject = ''
 }
-export const courseActive = (db) => screen === 'player' && !!track(db, selected(db)).run
+const context = (db) => (screen === 'player' && destination ? destination : selected(db))
+export const courseActive = (db) => screen === 'player' && !!track(db, context(db)).run
 export function courseView(db) {
-  const c = selected(db)
+  if (screen === 'trips') return tripPage(db)
+  const c = context(db)
   return courseActive(db) ? player(c, track(db, c), db) : home(db, screen === 'outline', subject)
 }
 function mixed(keys) {
@@ -97,9 +103,10 @@ export function connectLearning({ getDB, save, show, modal, close }) {
       dirty = true
       flush()
     }
+    if (next !== 'player') destination = null
     screen = next
     show()
-    if (screen === 'player') {
+    if (screen === 'player' || screen === 'trips') {
       const heading = $('main h1')
       if (heading) {
         heading.tabIndex = -1
@@ -117,7 +124,7 @@ export function connectLearning({ getDB, save, show, modal, close }) {
     const input = ev.target
     if (!input.matches('#scratch, #answer-form input, #answer-form textarea, [data-model-input]')) return
     const db = getDB(),
-      c = selected(db),
+      c = context(db),
       r = track(db, c).run
     if (!r) return
     if (input.matches('[data-model-input]')) changeModel(input, +input.value, r, lessonById(c, r.lesson))
@@ -134,7 +141,7 @@ export function connectLearning({ getDB, save, show, modal, close }) {
     const form = $('#answer-form')
     if (!form) return
     const db = getDB(),
-      c = selected(db),
+      c = context(db),
       t = track(db, c)
     const fail = mark(t, c, [...new FormData(form).values()], reveal)
     if (fail) {
@@ -154,7 +161,7 @@ export function connectLearning({ getDB, save, show, modal, close }) {
     if (!b || b.disabled) return
     const { learn: key, key: id, move } = b.dataset
     const db = getDB(),
-      c = selected(db),
+      c = context(db),
       t = track(db, c),
       r = t.run
     if (move !== undefined) {
@@ -163,17 +170,25 @@ export function connectLearning({ getDB, save, show, modal, close }) {
       flush()
       return
     }
-    function start(index, kind, keys) {
+    function start(index, kind, keys, course = c) {
+      const existing = track(db, course).run
       const launch = () => {
-        begin(db, c, index, kind, keys)
+        destination = null
+        begin(db, course, index, kind, keys)
         view('player')
       }
-      if (r && r.stage !== 'report') {
-        if (kind === 'lesson' && r.lesson === c.lessons[index]?.id) return view('player')
-        if (r.kind === kind && kind === 'review') return view('player')
+      if (existing && existing.stage !== 'report') {
+        if (
+          (kind === 'lesson' && existing.lesson === course.lessons[index]?.id) ||
+          (existing.kind === kind && kind === 'review')
+        ) {
+          destination = null
+          progress(db, course)
+          return view('player')
+        }
         modal(
           'Start a different activity?',
-          `<p>This ends the unfinished round in ${e(c.title)}. Your completed answers and review dates stay saved. Any unfinished answer and scratchpad notes will be cleared.</p>${buttons('Start new activity')}`,
+          `<p>This ends the unfinished round in ${e(course.title)}. Your completed answers and review dates stay saved. Any unfinished answer and scratchpad notes will be cleared.</p>${buttons('Start new activity')}`,
           () => {
             close()
             launch()
@@ -182,6 +197,45 @@ export function connectLearning({ getDB, save, show, modal, close }) {
       } else launch()
     }
     switch (key) {
+      case 'trip-lesson': {
+        const [courseId, lessonId] = id.split('/')
+        const course = catalog.find((c) => c.id === courseId)
+        const index = course?.lessons.findIndex((l) => l.id === lessonId)
+        if (index >= 0) return start(index, 'lesson', [], course)
+        return
+      }
+      case 'trips':
+        return view('trips')
+      case 'trip-done':
+        if (!c.trip || r?.stage !== 'report') return
+        t.run = null
+        return view('trips')
+      case 'trip-one': {
+        const trip = trips.find((candidate) => Object.hasOwn(candidate.skills, id))
+        if (!trip) return
+        const current = track(db, trip).run
+        if (!current || current.stage === 'report') begin(db, trip, -1, 'trip', [id])
+        destination = trip
+        return view('player')
+      }
+      case 'start-trip':
+      case 'trip-new':
+      case 'trip-retry': {
+        const trip = trips.find((candidate) => candidate.id === id)
+        if (!trip) return
+        const current = track(db, trip).run
+        if (key !== 'start-trip' && current?.stage !== 'report') return
+        if (!current || key !== 'start-trip') {
+          const items =
+            key === 'trip-retry'
+              ? current.outcomes.filter((o) => o.rating !== 3).map((o) => o.key)
+              : route(db, trip).items
+          if (!items.length) return
+          begin(db, trip, -1, 'trip', items)
+        }
+        destination = trip
+        return view('player')
+      }
       case 'browse': {
         const list = catalog.filter((course) => course.id !== c.id)
         modal(
