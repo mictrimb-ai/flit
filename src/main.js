@@ -1,4 +1,8 @@
 import { composerFields, activateComposer } from './composer.js'
+import { courseView, courseActive, connectLearning, resetCourses } from './learn/controller.js'
+import { progressPanel, dueTotal } from './learn/home.js'
+import { validateLearning } from './learn/state.js'
+import { catalog } from './learn/catalog.js'
 import { upsertNote, removeOrphans, noteRows } from './notes.js'
 import { diagram, renderBlanks } from './diagrams.js'
 import { $, e, count, btn, iconBtn, select, buttons, area, line, field } from './ui.js'
@@ -26,7 +30,7 @@ const app = $('#app'),
   dialog = $('#dialog')
 const labels = ['Again', 'Hard', 'Good', 'Easy']
 let db,
-  section = 'Study',
+  section = 'Courses',
   focus = false,
   session,
   revealed = false,
@@ -90,8 +94,9 @@ function practice(cards, title) {
 }
 function header() {
   return `<header><div class="wrapper bar">
- <button class="brand" data-act="nav" data-to="Study" aria-label="Flit home">${bird}Flit</button>
+ <button class="brand" data-act="nav" data-to="Courses" aria-label="Flit home">${bird}Flit</button>
  <nav aria-label="Main">${[
+   ['Courses', 'BookOpen'],
    ['Study', 'Layers'],
    ['Library', 'LibraryBig'],
    ['Progress', 'ChartColumn'],
@@ -112,7 +117,7 @@ function side() {
  <div class="row"><h2>Daily goal</h2>${iconBtn('goal', 'Pencil', 'Edit daily goal', '', 16)}</div>
  <div class="goaldata">
  <div class="ring"><svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="39" fill="none" stroke="#eeeafd" stroke-width="8"/><circle cx="44" cy="44" r="39" pathLength="100" stroke-linecap="round" fill="none" stroke="${n ? 'var(--accent)' : 'none'}" stroke-width="8" stroke-dasharray="${Math.min((n / g) * 100, 100)} 100" transform="rotate(-90 44 44)"/></svg>${n >= g ? I('CheckCircle2', 32) : fire}</div>
- <div><div class="total">${n} <span>/ ${g}</span></div><div class="sub">${n >= g ? 'Daily goal reached!' : 'Cards reviewed'}</div></div></div>
+ <div><div class="total">${n} <span>/ ${g}</span></div><div class="sub">${n >= g ? 'Daily goal reached!' : 'Reviewed today'}</div></div></div>
  </section>
  <section class="panel decks"><div class="row"><h2>My decks</h2>${iconBtn('new-deck', 'Plus', 'Create deck', '', 21)}</div>
  <div class="decklist">${deckButtons()}</div>
@@ -286,8 +291,14 @@ function undo() {
 function render() {
   document.title = 'Flit · ' + section
   app.innerHTML =
-    (focus && section === 'Study' ? '' : header()) +
-    (section === 'Study' ? study() : section === 'Library' ? library() : progress())
+    ((focus && section === 'Study') || (section === 'Courses' && courseActive(db)) ? '' : header()) +
+    (section === 'Courses'
+      ? courseView(db)
+      : section === 'Study'
+        ? study()
+        : section === 'Library'
+          ? library()
+          : progress())
   if ($('#typed') && !dialog.open && window.innerWidth > 670) $('#typed').focus({ preventScroll: true })
 }
 function reveal() {
@@ -381,8 +392,9 @@ function progress() {
   const stat = (label, value, desc) =>
     `<section class="panel stat"><span>${label}</span><b>${value}</b><small>${desc}</small></section>`
   return `<main class="wrapper page"><div class="row heading"><h1>Progress</h1>${btn('goal', 'Edit daily goal', 'Target')}</div>
- <div class="stats">${stat('Reviewed today', n + ' / ' + db.goal, 'Unique cards') + stat('Recall this week', week.length ? Math.round((100 * known) / week.length) + '%' : '—', week.length ? known + ' of ' + count(week.length, 'review') + ' rated Hard or better' : 'Rate a card to begin') + stat('Ready to study', db.cards.filter((c) => due(c)).length, 'Due across all decks')}</div>
- <div class="pair"><section class="panel block"><h2>Last 7 days</h2><p>Unique cards reviewed each day</p>
+ <div class="stats">${stat('Reviewed today', n + ' / ' + db.goal, 'Unique cards and course skills') + stat('Recall this week', week.length ? Math.round((100 * known) / week.length) + '%' : '—', week.length ? known + ' of ' + count(week.length, 'review') + ' rated Hard or better' : 'Study to begin') + stat('Ready to study', db.cards.filter((c) => due(c)).length + dueTotal(db), 'Due across decks and courses')}</div>
+ ${progressPanel(db)}
+ <div class="pair"><section class="panel block"><h2>Last 7 days</h2><p>Unique cards and skills reviewed each day</p>
  <div class="chart">${days.map((d, i) => `<div><b>${amounts[i]}</b><div class="column" style="height:${Math.max(3, (134 * amounts[i]) / max)}px"></div><span>${i === 6 ? 'Today' : d.toLocaleDateString('en', { weekday: 'short' })}</span></div>`).join('')}</div>
  </section>
  <section class="panel block drills"><h2>Targeted practice</h2><p>Practice won’t change your review schedule.</p>
@@ -465,10 +477,10 @@ function editGoal() {
   modal(
     'Daily goal',
     field(
-      'Unique cards per day',
+      'Cards and course skills per day',
       line('goal', db.goal, 'autofocus required type="number" min="1" max="9999"'),
     ) +
-      '<p>Each card counts once a day, even if you review it several times. Practice rounds are separate.</p>' +
+      '<p>Each card or course skill counts once a day, even if you review it several times. Extra practice is separate.</p>' +
       buttons(),
     (f) => {
       db.goal = Number(f.get('goal'))
@@ -683,12 +695,14 @@ function restore() {
         rev = revision
       if (file.size > 64 * 1024 * 1024) throw Error('Backup is too large to read here.')
       const backup = validate(JSON.parse(await file.text()))
+      validateLearning(backup, catalog)
       if (!dialog.open || rev !== revision) return
       modal(
         'Replace this collection?',
-        `<p>This replaces your current cards, history and settings with ${count(backup.decks.length, 'deck')}, ${count(backup.cards.length)} and ${count(backup.logs.length, 'review')} from this backup.</p>${btn('export', 'Back up current collection', 'Download')}${buttons('Replace collection')}`,
+        `<p>This replaces your collection, course progress and settings with the backup. It contains ${count(backup.decks.length, 'deck')}, ${count(backup.cards.length)} and ${count(backup.logs.length, 'review')}.</p>${btn('export', 'Back up current collection', 'Download')}${buttons('Replace collection')}`,
         () => {
           db = backup
+          resetCourses()
           focus = false
           close()
           go(db.current)
@@ -883,6 +897,10 @@ document.addEventListener('click', (ev) => {
   const { act, id, to } = b.dataset
   if (act === 'nav') {
     focus = false
+    if (to === 'Courses') {
+      resetCourses()
+      lastAction = null
+    }
     if (to === 'Library' && section !== 'Library') {
       libID = query = filter = ''
       limit = 60
@@ -933,7 +951,7 @@ document.addEventListener('keydown', (ev) => {
 let dueKey = ''
 function tick() {
   if (!db || dialog.open) return
-  const next = day() + ':' + db.cards.filter((c) => due(c)).length
+  const next = day() + ':' + db.cards.filter((c) => due(c)).length + ':' + dueTotal(db)
   if (next !== dueKey) {
     dueKey = next
     if (section === 'Study') {
@@ -943,12 +961,26 @@ function tick() {
       } else if ($('aside')) $('aside').outerHTML = side()
     }
     if (section === 'Progress') render()
+    if (section === 'Courses' && !courseActive(db)) render()
     if (section === 'Library') $('#results').innerHTML = results()
   }
 }
 setInterval(tick, 10000)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) tick()
+})
+connectLearning({
+  getDB: () => db,
+  save,
+  modal,
+  close,
+  show: () => {
+    focus = false
+    lastAction = null
+    section = 'Courses'
+    render()
+    window.scrollTo(0, 0)
+  },
 })
 open().then((data) => {
   db = data

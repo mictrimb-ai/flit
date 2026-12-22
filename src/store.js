@@ -1,5 +1,7 @@
 import { starter } from './starter.js'
 import { validate } from './engine.js'
+import { validateLearning } from './learn/state.js'
+import { catalog } from './learn/catalog.js'
 
 let connection
 let version = 0
@@ -41,6 +43,7 @@ export async function open() {
     if (known) {
       version = known.version
       savedImages = Object.fromEntries(ids.map((id, i) => [id, values[i]]))
+      validateLearning(known.db, catalog)
       return validate({ ...known.db, images: { ...savedImages } })
     }
     const db = starter()

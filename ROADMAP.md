@@ -15,9 +15,9 @@
 
 ## 3. Learning journeys
 
-- [ ] Teach a complete first lesson with an interactive model and an independent attempt.
-- [ ] Build the [linear equations course](COURSE-PLAN.md) from prerequisites to unfamiliar applications.
-- [ ] Schedule fresh variants of learned problems. Explain each step and distinguish assisted practice from independent work.
+- [x] Teach a complete first lesson with an interactive model and an independent attempt.
+- [x] Build the [linear equations course](COURSE-PLAN.md) from prerequisites to unfamiliar applications.
+- [x] Schedule fresh variants of learned problems. Explain each step and distinguish assisted practice from independent work.
 - [ ] Offer more mathematics journeys after validating the first one.
 
 ## 4. Review and release

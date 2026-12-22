@@ -17,7 +17,7 @@ const main = js('src/main.js', { IMPORT_WORKER: JSON.stringify(worker) })
 const font = fs
   .readFileSync('node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2')
   .toString('base64')
-const css = ['style', 'composer']
+const css = ['style', 'composer', 'learn/course', 'learn/lesson']
   .map((name) => fs.readFileSync('src/' + name + '.css', 'utf8'))
   .join('\n')
   .replace('FONT_DATA', font)
@@ -41,7 +41,7 @@ fs.writeFileSync(
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; font-src data:; img-src data: blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Flit · Study</title>
+<title>Flit · Courses</title>
 <meta name="theme-color" content="#f7f8fc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23634ef3' d='M1 3 30 10 13 31 14 16 4 24 8 12Z'/%3E%3C/svg%3E">
 <style>${css}</style></head>
