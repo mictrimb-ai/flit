@@ -3,6 +3,7 @@ import { count, e } from '../ui.js'
 import { delayText } from '../engine.js'
 import { track, earned, knownSkills, dueSkills, needsWork, nextLesson, lessonById } from './state.js'
 import { recallPanel } from './keep.js'
+import { evidence, skillDetails } from './evidence.js'
 import { cover } from './posters.js'
 import { catalog } from './catalog.js'
 export const jump = (cmd, title, style = 'primary', icon = 'ArrowRight', id = '') =>
@@ -17,7 +18,12 @@ function mainAction(t, c) {
   if (t.run?.stage === 'report') return jump('resume', 'View results')
   if (t.run) return jump('resume', t.run.kind === 'lesson' ? 'Resume lesson' : 'Resume practice')
   const next = nextLesson(t, c)
-  if (next === -1) return jump('fresh', 'Practice course')
+  if (next === -1) {
+    const [key] = evidence(c, t).revisit
+    return key
+      ? jump('single', 'Practice one skill', 'primary', 'Play', key)
+      : jump('fresh', 'Practice course')
+  }
   return jump('lesson', next ? 'Continue learning' : 'Start course', 'primary', 'ArrowRight', next)
 }
 function feature(c, t, detail, alternative) {
@@ -50,7 +56,7 @@ function path(db, c, t, suggestion = '') {
     })
     .join('')
   return `<div class="path-layout"><section class="panel itinerary"><div class="row"><h2>Course path</h2><span>${done} of ${c.lessons.length} complete</span></div>
- <ol>${lessons}</ol></section>
+ <ol>${lessons}</ol>${skillDetails(c, t)}</section>
  <div class="route-side">${suggestion}${reviewPanel(c, t)}${recallPanel(db, c)}
  <section class="panel block prerequisites"><h2>Before you start</h2><p>${e(c.requires)}</p>
  <h3>By the end, you can</h3><p>${e(c.finish)}</p></section>
@@ -129,17 +135,16 @@ export function home(db, detail, subject) {
 export function progressPanel(db) {
   const started = catalog.filter((c) => knownSkills(track(db, c)).length > 0)
   if (!started.length) return ''
-  return `<section class="panel block course-progress"><h2>Course activity</h2>
+  return `<section class="panel block course-progress"><h2>Course activity</h2><p>Latest first attempts, including practice. Open a course for the skill breakdown.</p>
  ${started
    .map((c) => {
      const t = track(db, c),
        all = Object.keys(c.skills).length,
-       n = knownSkills(t).length,
-       success = n - needsWork(t).length
+       { seen: n, independent: success, repeated } = evidence(c, t)
      const due = dueSkills(t).length
      return `<button class="track-row" data-learn="choose" data-key="${c.id}">
  <span class="tile-art">${cover(c.id)}</span><span><b>${c.title}</b>
- <small>${n} of ${all} skills seen · ${success} last solved independently</small>${line(n, all)}</span>
+ <small>${n} of ${all} skills seen · ${success} independent · ${repeated} after a day</small>${line(success, all)}</span>
  <span>${due} due</span>${I('ChevronRight')}</button>`
    })
    .join('')}</section>`

@@ -25,6 +25,7 @@ const css = [
   'learn/market',
   'learn/keep',
   'learn/festival',
+  'learn/evidence',
 ]
   .map((name) => fs.readFileSync('src/' + name + '.css', 'utf8'))
   .join('\n')

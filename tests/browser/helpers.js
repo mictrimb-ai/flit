@@ -42,3 +42,17 @@ export async function snapshot(page) {
     return data
   })
 }
+
+export async function restoreFixture(page, db) {
+  await act(page, 'settings').click()
+  await act(page, 'restore').click()
+  await page.locator('#backup').setInputFiles({
+    name: 'example.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(db)),
+  })
+  await dialog(page).locator('button[type=submit]').click()
+  await expect(dialog(page)).toContainText('Replace this collection')
+  await dialog(page).locator('button[type=submit]').click()
+  await go(page, 'Courses')
+}

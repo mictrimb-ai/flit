@@ -28,6 +28,14 @@
 - [x] Walk through the full experience on narrow and wide screens with keyboard and pointer input.
 - [x] Provide a portable HTML build and migration instructions. Explain browser storage and import limitations.
 
+## 5. Returning after a delay
+
+- [x] Separate scheduled course results and self-rated card recall. Offer a single fresh problem from the skill breakdown.
+- [x] Show independent attempts across a course and distinguish later independent solves from immediate retries.
+- [ ] Ask learners to identify a method in unfamiliar settings without giving it away in the heading.
+- [ ] Make it easy to start a short return visit, resume it or choose a different activity.
+- [ ] Check collection recovery with a disposable profile before encouraging migration.
+
 ## Longer term
 
 Measure how well learners can solve unfamiliar problems days later. Use feedback to refine difficult transitions before extending the approach to other subjects.

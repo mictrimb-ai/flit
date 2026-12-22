@@ -1,6 +1,8 @@
 import { icon as I } from '../icons.js'
 import { e, count, btn } from '../ui.js'
 import { availableNotes } from './recall.js'
+import { courseSummary, evidence } from './evidence.js'
+import { cover } from './posters.js'
 import { jump, line } from './home.js'
 import { railModels } from './rail-models.js'
 import { currentTask, inspect, lessonById, nextLesson, earned } from './state.js'
@@ -85,7 +87,7 @@ function feedback(t, c, task) {
    })
    .join('')}</div>
  ${why(task, !correct || self || !!r.hint)}
- ${self ? '<small>Check the meaning, not the wording. Did your reasoning cover the key idea?</small>' : ''}
+ ${self ? '<small>Compare the meaning in your own words. Did you cover the key idea?</small>' : ''}
  <div class="end-row">${self ? jump('retry', 'Try again', 'link-button', 'RotateCcw') + jump('accept', 'My reasoning fits', 'primary', 'Check') : correct ? jump('accept', r.pos + 1 === r.items.length ? 'See results' : 'Continue') : jump('skip', 'Review later', 'link-button', '') + jump('retry', 'Try from memory', 'primary', 'RotateCcw')}</div>`
 }
 function report(c, t, lesson, db) {
@@ -95,20 +97,35 @@ function report(c, t, lesson, db) {
     done = earned(t, c)
   const countSkills = outcomes.length
   const finished = done === c.lessons.length && kind === 'lesson'
+  const weak = finished ? evidence(c, t).revisit[0] : null
+  const heading = finished
+    ? weak
+      ? 'All lessons explored'
+      : 'Course complete'
+    : kind === 'lesson'
+      ? 'Lesson complete'
+      : 'Round complete'
+  const actions = `<div class="finish-actions">
+ ${weak ? jump('single', 'Practice one skill', 'primary', 'Play', weak) : n < countSkills ? jump('revisit', 'Retry with fresh problems', next === -1 ? 'primary' : 'secondary', 'RotateCcw') : ''}
+ ${next >= 0 && kind === 'lesson' ? jump('lesson', 'Next lesson', 'primary', 'ArrowRight', next) : ''}
+ ${jump('leave-report', 'Course path', finished && !weak ? 'primary' : 'link-button', 'Route')}</div>`
+  const anySelf = outcomes.some((o) => t.skills[o.key]?.selfCheck)
   const notes = lesson ? availableNotes(db, c, lesson.id) : []
   const nCards = notes.filter((item) => !item.saved).flatMap((item) => item.rows).length
   const passed = outcomes.filter((o) => o.counted).length
-  return `<main class="wrapper report"><section class="panel"><div class="laurels">${I(finished ? 'Trophy' : 'CheckCheck', 36)}</div>
- <div class="kicker">${e(c.title)}</div><h1>${finished ? 'Course complete' : kind === 'lesson' ? 'Lesson complete' : 'Round complete'}</h1>
+  return `<main class="wrapper report"><section class="panel">
+ ${
+   finished
+     ? `<div class="finish-scene course-${c.id}"><div class="backdrop">${cover(c.id)}</div>
+ <div class="kicker">${I(weak ? 'Flag' : 'Trophy', 18)}${e(c.title)}</div><h1>${heading}</h1></div>${courseSummary(c, t, actions)}<h2>This lesson</h2>`
+     : `<div class="laurels">${I(n === countSkills ? 'CheckCheck' : 'Flag', 36)}</div><div class="kicker">${e(c.title)}</div><h1>${heading}</h1>`
+ }
  <p>${n} of ${countSkills} solved independently on the first try.</p>
- ${finished ? `<p>${e(c.finish)}</p>` : ''}
+ ${anySelf ? '<small>You checked your written reasoning against the key idea.</small>' : ''}
  <div class="outcomes">${outcomes.map((o) => `<div><b>${e(c.skills[o.key].title)}</b><span class="grade-${o.rating}">${['', 'Revisit', 'With help', 'Independent'][o.rating]}</span></div>`).join('')}</div>
  <p class="report-note">${passed ? count(passed, 'skill') + ' scheduled for review. The examples will change when you return.' : 'Extra practice doesn’t change the scheduled review dates.'}</p>
  ${notes.length ? `<div class="report-cards"><span>${I('Layers2', 21)}<b>${nCards ? count(nCards) + ' to keep' : 'Lesson cards saved'}</b></span>${btn('lesson-cards', nCards ? 'Choose cards' : 'View cards', undefined, 'link-button', `data-id="${lesson.id}"`)}</div>` : ''}
- <div class="finish-actions">
- ${n < countSkills ? jump('revisit', 'Retry with fresh problems', finished || next === -1 ? 'primary' : 'secondary', 'RotateCcw') : ''}
- ${next >= 0 && kind === 'lesson' ? jump('lesson', 'Next lesson', 'primary', 'ArrowRight', next) : ''}
- ${jump('leave-report', 'Course path', finished && n === countSkills ? 'primary' : 'link-button', 'Route')}</div>
+ ${finished ? '' : actions}
  </section></main>`
 }
 export function player(c, t, db) {

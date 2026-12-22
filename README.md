@@ -30,6 +30,15 @@ In **Probability**, design a prize booth at a lantern fair. Spin a wheel, count 
 - An independent answer, a solution with help and a miss are recorded separately. A retry keeps the original result. **Review later** ends that problem as a miss. A completed course means you have worked through its lessons. It does not certify mastery.
 - **Spaced review** revisits skills when due with changing examples. **Practice tricky skills** and **Mix learned skills** offer extra practice. These rounds update what you most recently solved independently and leave FSRS review dates alone.
 
+## Read your progress
+
+Open **Skill breakdown** under a course path to revisit one skill. The play button gives you a fresh problem and keeps your scheduled review date. The final lesson report summarizes the whole course above the results for that lesson.
+
+- **Independent** counts skills you last solved on the first try, without opening a hint or revisiting the lesson. You check written explanations yourself.
+- **After a day** is the subset you solved independently again in a round that started at least 24 hours after your previous attempt at that skill. Another quick success keeps the result. A miss or help clears it until you demonstrate it again. This observation does not establish mastery.
+- **To revisit** includes problems you missed, deferred or solved with help. All lessons remain accessible.
+- **Progress** separates scheduled course results and self-rated card recall over the last seven days. Extra practice updates individual skill status without adding scheduled reviews.
+
 ## Keep the ideas from a lesson
 
 At the end of a lesson, select **Choose cards**. You can also return to **Lesson cards** on the course path. Preview the prompts, choose the ideas to keep and add them to a new or existing deck. There are 62 optional prompts across the three courses, including five editable diagrams.

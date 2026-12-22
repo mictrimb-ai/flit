@@ -112,6 +112,14 @@ function record(db, c, rating, now) {
     v.s = schedule(v, now)[rating - 1]
     db.logs.push({ id: skillId(c, key), day: day(new Date(now)), time: now, rating })
   }
+  // Measure the gap from the last finished problem to the start of this round.
+  // A tab left open overnight cannot turn an immediate retry into a delayed solve.
+  v.repeated =
+    rating === 3 &&
+    v.last === 3 &&
+    (v.repeated === true ||
+      (Number.isSafeInteger(v.at) && now >= r.started && r.started - v.at >= 86400000))
+  v.selfCheck = currentTask(t, c).fields.some((f) => f.type === 'explain') && rating !== 1
   v.last = rating
   v.seen++
   v.at = now
@@ -184,6 +192,10 @@ export function validateLearning(db, catalog) {
         !natural(v.seen) ||
         v.seen > 1e8 ||
         !natural(v.independent) ||
+        (v.at !== undefined && !natural(v.at)) ||
+        (v.repeated !== undefined &&
+          (typeof v.repeated !== 'boolean' || (v.repeated && (v.last !== 3 || v.independent < 2)))) ||
+        (v.selfCheck !== undefined && typeof v.selfCheck !== 'boolean') ||
         ![1, 2, 3].includes(v.last)
       )
         bad()

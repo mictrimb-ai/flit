@@ -1,0 +1,253 @@
+/* Course-wide evidence and individual skill practice */
+.split-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.split-stats .stat {
+  align-content: start;
+}
+.split-stats .stat b {
+  overflow-wrap: anywhere;
+}
+.skill-list {
+  margin: 18px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.skill-list summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-weight: 690;
+}
+.skill-list summary:hover {
+  background: var(--bg);
+}
+.skill-list summary::-webkit-details-marker {
+  display: none;
+}
+.skill-list summary svg {
+  color: var(--violet);
+  flex-shrink: 0;
+}
+.skill-list summary svg:last-child {
+  margin-left: auto;
+}
+.skill-list[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.skill-list small,
+.skill-entry span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 520;
+  margin-top: 2px;
+}
+.skill-list > p {
+  font-size: 14px;
+  margin: 12px 10px;
+}
+.skill-list section {
+  padding: 16px 10px 0;
+}
+.skill-list h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--violet);
+}
+.skill-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.itinerary .skill-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 0;
+  font-size: 15px;
+}
+.itinerary .skill-entry + .skill-entry {
+  border-top: 1px solid var(--line);
+}
+.itinerary .skill-entry:before {
+  display: none;
+}
+.skill-entry b {
+  font-weight: 630;
+}
+.skill-entry.miss span {
+  color: var(--red);
+}
+.skill-entry.help span {
+  color: #82520c;
+}
+.skill-entry.solo span,
+.skill-entry.again span {
+  color: var(--green);
+}
+.itinerary .skill-practice {
+  background: var(--wash);
+  color: var(--violet);
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.itinerary .skill-practice:hover {
+  background: #e2dcff;
+}
+.finish-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--sky);
+  text-align: left;
+  border-radius: 16px;
+  padding: 24px 26px;
+  min-height: 166px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.finish-scene .backdrop {
+  width: 58%;
+}
+.finish-scene .backdrop::before {
+  background: linear-gradient(90deg, var(--sky) 0%, transparent 52%);
+}
+.report .finish-scene .kicker {
+  justify-content: flex-start;
+  color: var(--tone);
+  max-width: 58%;
+}
+.report .finish-scene h1 {
+  max-width: 50%;
+  line-height: 1.1;
+  margin: 9px 0 0;
+  letter-spacing: -0.04em;
+}
+.course-evidence {
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 22px;
+  padding: 22px 0 17px;
+}
+.evidence-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+.evidence-totals > div {
+  display: grid;
+  gap: 2px;
+}
+.evidence-totals > div + div {
+  border-left: 1px solid var(--line);
+}
+.evidence-totals b {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+}
+.evidence-totals span {
+  font-size: 14px;
+  color: var(--body);
+}
+.course-evidence .finish-actions {
+  margin: 14px 0 12px;
+  gap: 8px 14px;
+}
+.course-evidence details {
+  font-size: 14px;
+}
+.course-evidence summary {
+  cursor: pointer;
+  color: var(--violet);
+  font-weight: 620;
+  margin: auto;
+  width: fit-content;
+}
+.course-evidence p {
+  font-size: 15px;
+}
+.course-evidence details p {
+  font-size: 14px;
+  text-align: left;
+}
+@media (max-width: 985px) {
+  .split-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .skill-list summary {
+    padding: 4px;
+    gap: 8px;
+  }
+  .skill-list small,
+  .skill-entry span {
+    font-size: 13px;
+  }
+  .skill-list section {
+    padding-inline: 3px;
+  }
+  .skill-list > p {
+    margin-inline: 4px;
+  }
+  .report .finish-scene {
+    padding: 16px;
+    min-height: 136px;
+  }
+  .report .finish-scene h1 {
+    font-size: clamp(22px, 5.6vw, 28px);
+    max-width: 55%;
+  }
+  .report .finish-scene .kicker {
+    font-size: 12px;
+    line-height: 1.25;
+    gap: 4px;
+  }
+  .report .finish-scene .kicker svg {
+    display: none;
+  }
+  .finish-scene .backdrop {
+    position: absolute;
+    aspect-ratio: auto;
+    width: 54%;
+    right: 0;
+    top: 0;
+    bottom: auto;
+    height: 100%;
+  }
+  .finish-scene .backdrop::before {
+    display: block;
+    background: linear-gradient(90deg, var(--sky), transparent 56%);
+  }
+  .evidence-totals b {
+    font-size: 21px;
+  }
+  .evidence-totals span {
+    font-size: 12px;
+    letter-spacing: -0.025em;
+  }
+  .evidence-totals > div:nth-child(1) {
+    padding-right: 4px;
+  }
+  .evidence-totals {
+    grid-template-columns: 1.24fr 1fr 1fr;
+  }
+}
+@media (max-width: 514px) {
+  .split-stats {
+    grid-template-columns: 1fr;
+  }
+}
