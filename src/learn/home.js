@@ -30,7 +30,7 @@ function feature(c, t, detail, alternative) {
  <h1>${c.title}</h1>
  <p>${c.description}</p>
  <div class="meta"><span>${I('BookOpen', 16)}${total} lessons</span><span>${I('Clock', 16)}About ${c.time} min</span>${done ? `<span>${I('CheckCircle', 16)}${done} finished</span>` : ''}</div>
- <div class="feature-cta">${mainAction(t, c)}${alternative ? jump('choose', 'Switch course', 'link-button', '', alternative.id) : !detail ? jump('outline', 'View lessons', 'link-button', '', '') : ''}</div>
+ <div class="feature-cta">${mainAction(t, c)}${alternative ? jump('browse', 'Switch course', 'link-button', '') : !detail ? jump('outline', 'View lessons', 'link-button', '', '') : ''}</div>
  </div></div>`
 }
 function path(db, c, t, suggestion = '') {
@@ -51,7 +51,7 @@ function path(db, c, t, suggestion = '') {
     .join('')
   return `<div class="path-layout"><section class="panel itinerary"><div class="row"><h2>Course path</h2><span>${done} of ${c.lessons.length} complete</span></div>
  <ol>${lessons}</ol></section>
- <div class="route-side">${suggestion}${reviewPanel(c, t)}${recallPanel(db, c, t)}
+ <div class="route-side">${suggestion}${reviewPanel(c, t)}${recallPanel(db, c)}
  <section class="panel block prerequisites"><h2>Before you start</h2><p>${e(c.requires)}</p>
  <h3>By the end, you can</h3><p>${e(c.finish)}</p></section>
  </div></div>`
@@ -88,7 +88,7 @@ function reviewPanel(c, t) {
 export function cardTile(c, t) {
   const n = earned(t, c),
     total = c.lessons.length
-  return `<button data-learn="choose" data-key="${c.id}" class="panel tile course-${c.id}">
+  return `<button type="button" data-learn="choose" data-key="${c.id}" class="panel tile course-${c.id}">
  <span class="tile-art">${cover(c.id)}</span>
  <span class="tile-copy">
  <span class="tile-subject">${c.subject} · ${c.level}</span><strong>${c.title}${I('ArrowUpRight', 19)}</strong>
@@ -103,12 +103,12 @@ export function home(db, detail, subject) {
     t = track(db, c),
     only = catalog.length === 1
   const others = catalog.filter((x) => x.id !== c.id && (!subject || x.subject === subject))
-  const paired = !detail && catalog.length === 2
+  const paired = !detail && catalog.length >= 2 && catalog.length <= 3
   const subjects = [...new Set(catalog.map((s) => s.subject))]
   const ready = dueTotal(db)
   return `<main class="wrapper course-home">
  ${!only && detail ? `<button class="back-link" data-learn="back">${I('ArrowLeft', 17)}All courses</button>` : ''}
- ${feature(c, t, detail || only || paired, paired ? others[0] : null)}
+ ${feature(c, t, detail || only || paired, paired)}
  ${
    detail || only || paired
      ? path(
@@ -116,7 +116,7 @@ export function home(db, detail, subject) {
          c,
          t,
          paired
-           ? `<div class="next-course"><h2>More to explore</h2>${cardTile(others[0], track(db, others[0]))}</div>`
+           ? `<div class="next-course ${others.length > 1 ? 'course-stack' : ''}"><h2>More to explore</h2>${others.map((course) => cardTile(course, track(db, course))).join('')}</div>`
            : '',
        )
      : `${ready ? `<div class="reminder">${I('BrainCircuit', 24)}${count(ready, 'skill')} due for review ${jump('choose-review', 'Review skills', 'inline-link')}</div>` : ''}

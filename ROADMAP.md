@@ -19,7 +19,7 @@
 - [x] Build the [linear equations course](COURSE-PLAN.md) from prerequisites to unfamiliar applications.
 - [x] Schedule fresh variants of learned problems. Explain each step and distinguish assisted practice from independent work.
 - [x] Offer a second math course on ratios and percentages after validating the first one.
-
+- [x] Teach probability at a lantern fair, from equally likely outcomes to a simulation and a stocking decision.
 - [x] Connect finished lessons to personal decks with optional cloze, diagram and short-answer cards.
 
 ## 4. Review and release

@@ -15,6 +15,47 @@ const navy = '#283659',
   blue = '#2b5cbe',
   red = '#b23255'
 const drawings = {
+  starpath: {
+    prompt: 'What probability belongs at the highlighted step on the two-star path?',
+    body:
+      text(400, 48, '3 stars and 2 moons  ·  Keep the first draw out', 27) +
+      text(139, 115, 'First star', 24, blue) +
+      text(531, 115, 'Second star, given the first', 24, green) +
+      rect(49, 134, 180, 90, '#d9eaff') +
+      rect(441, 134, 180, 90, '#d8f5e8') +
+      text(335, 190, '×', 48) +
+      line('M139 224 V284 H308 M531 224 V284 H492') +
+      text(400, 341, 'Two stars in a row', 23, navy),
+    boxes: [
+      [
+        'first',
+        63,
+        150,
+        152,
+        '3/5',
+        'Count the stars before either draw.',
+        'Three of the five original tokens are stars.',
+      ],
+      [
+        'second',
+        455,
+        150,
+        152,
+        '2/4',
+        'Remove one star from the original bag.',
+        'After one star leaves, two of the four remaining tokens are stars. This simplifies to 1/2.',
+      ],
+      [
+        'both',
+        308,
+        255,
+        184,
+        '3/10',
+        'Multiply the probabilities along this path.',
+        'The first star has chance 3/5. Then the second has chance 2/4. The product 6/20 simplifies to 3/10.',
+      ],
+    ],
+  },
   terms: {
     prompt: 'In this fare rule, what does the highlighted term represent?',
     body:

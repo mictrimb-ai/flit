@@ -1,6 +1,7 @@
+import { runExperiment } from './festival-models.js'
 import { $, e, buttons, count } from '../ui.js'
 import { catalog } from './catalog.js'
-import { home, selected, jump } from './home.js'
+import { home, selected, jump, cardTile } from './home.js'
 import { player, lessonIntro, modelBody } from './lesson.js'
 import {
   begin,
@@ -37,6 +38,9 @@ function mixed(keys) {
 // While dragging, keep the actual range element in the DOM so pointer capture,
 // assistive technology and keyboard focus survive each model update.
 function changeModel(control, value, r, lesson) {
+  const sampling = control.hasAttribute('data-trial')
+  if (sampling) r.model.results = runExperiment(lesson.model)
+  else if (lesson.model === 'spinner') delete r.model.results
   r.model.v = value
   const lab = control.closest('.lab-body')
   const content = modelBody(lesson, r)
@@ -58,12 +62,17 @@ function changeModel(control, value, r, lesson) {
     while (before.nextSibling) before.nextSibling.remove()
     while (after.previousSibling) before.before(fragment.content.firstChild)
     while (after.nextSibling) before.after(fragment.content.lastChild)
+    if (sampling) lab.querySelector('[data-trial]')?.focus({ preventScroll: true })
     if (control.disabled) slider.focus({ preventScroll: true })
   } else {
     const keyboard = control.matches(':focus-visible')
     lab.replaceChildren(fragment.content)
     if (keyboard)
-      (lab.querySelector('[data-move="' + value + '"]') || lab.querySelector('[data-move]'))?.focus({
+      (
+        (sampling && lab.querySelector('[data-trial]')) ||
+        lab.querySelector('[data-move="' + value + '"]') ||
+        lab.querySelector('[data-move]')
+      )?.focus({
         preventScroll: true,
       })
   }
@@ -173,6 +182,15 @@ export function connectLearning({ getDB, save, show, modal, close }) {
       } else launch()
     }
     switch (key) {
+      case 'browse': {
+        const list = catalog.filter((course) => course.id !== c.id)
+        modal(
+          'Switch course',
+          `<div class="switch-list">${list.map((course) => cardTile(course, track(db, course))).join('')}</div><small>Your current progress stays saved.</small>`,
+        )
+        $('#dialog').classList.add('switch-dialog')
+        return
+      }
       case 'choose': {
         close()
         progress(

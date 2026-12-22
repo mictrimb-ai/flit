@@ -248,7 +248,12 @@ export function validateLearning(db, catalog) {
       (r.lesson !== '' || r.stage === 'model' || r.items.some((key) => !t.skills[key]))
     )
       bad()
-    if (Object.keys(r.model).some((key) => key !== 'v')) bad()
+    if (Object.keys(r.model).some((key) => key !== 'v' && key !== 'results')) bad()
+    if (r.model.results !== undefined) {
+      const format =
+        lesson?.model === 'spinner' ? /^[0-9]$/ : lesson?.model === 'trials' ? /^[01]{1000}$/ : null
+      if (!format || typeof r.model.results !== 'string' || !format.test(r.model.results)) bad()
+    }
     if (r.model.v !== undefined) {
       const limits = bounds[lesson?.model] ?? lesson?.range
       if (!limits || !Number.isInteger(r.model.v) || r.model.v < limits[0] || r.model.v > limits[1])

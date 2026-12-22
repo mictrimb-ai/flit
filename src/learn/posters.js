@@ -178,7 +178,8 @@ function rail() {
     )
   return poster(body)
 }
-const covers = { rail, market }
+import { festival } from './festival-cover.js'
+const covers = { rail, market, festival }
 const cache = new Map()
 export function cover(id) {
   if (!cache.has(id)) cache.set(id, covers[id]())

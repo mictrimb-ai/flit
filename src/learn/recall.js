@@ -7,6 +7,87 @@ import { track } from './state.js'
 const single = (q, a, h, note, alt = []) => ({ type: 'basic', q, a, h, note, alt })
 const blanks = (text, note, together = false) => ({ type: 'cloze', text, note, together })
 const sources = {
+  festival: {
+    wheel: {
+      count: single(
+        'A fair spinner has 12 equal sectors. Three are gold and nine are blue. What is the chance of gold?',
+        '1/4',
+        'Count individual sectors.',
+        'Three of the twelve equally likely outcomes are gold. The fraction 3/12 simplifies to 1/4.',
+        ['3/12', '25%', '0.25'],
+      ),
+      assumption: single(
+        'Two colours appear on a fair spinner. What must be true for each to have a 50% chance?',
+        'Each colour must cover half the wheel.',
+        'Consider the size of each region.',
+        'A fair spinner is equally likely to point in any direction. Two colours can cover unequal angles.',
+      ),
+    },
+    tickets: {
+      distinct: blanks(
+        'On tickets 1 to 12, the numbers that are both even and multiples of 3 are {{c1::6 and 12}}. The number of tickets meeting at least one rule is {{c2::8}}.',
+        'There are six even numbers and four multiples of three. Subtract the two shared numbers once to get 6 + 4 − 2 = 8 winners.',
+        true,
+      ),
+      complement: single(
+        'A draw has a 3/8 chance of a prize. What is the chance of leaving empty-handed?',
+        '5/8',
+        'Every draw either wins or misses.',
+        'The two probabilities sum to 1. Subtract 3/8 from 8/8.',
+        ['0.625', '62.5%'],
+      ),
+    },
+    badges: {
+      pairs: blanks(
+        'A badge machine chooses one of four colours and one of three shapes uniformly and independently. It makes {{c1::12}} distinct pairs. The chance of one specified pair is {{c2::1/12}}.',
+        'Each colour has three possible shapes. A single design occupies one of the 4 × 3 equally likely cells.',
+      ),
+      independent: single(
+        'Badge colour and shape are independent. The machine makes a star 40% of the time. Given a blue badge, what is the chance of a star?',
+        '40%',
+        'What does seeing the colour tell you about shape?',
+        'Independence means the chance of a star stays the same when you learn the colour.',
+        ['0.4', '2/5'],
+      ),
+    },
+    bag: {
+      path: diagramNote('starpath'),
+      replacement: single(
+        'A bag holds three stars and two moons. You draw a star, return it and mix. What is the chance of a second star?',
+        '3/5',
+        'Count the tokens just before the second draw.',
+        'Putting the star back restores all five tokens, including all three stars.',
+        ['0.6', '60%'],
+      ),
+    },
+    trials: {
+      compare: blanks(
+        'With a 30% chance of gold per draw, 50 draws give an expected count of {{c1::15}}. If 12 are gold, the observed percentage is {{c2::24%}}.',
+        'Expected count uses the model, 50 × 0.30. Observed percentage uses the tally, 12 divided by 50.',
+        true,
+      ),
+      streak: single(
+        'A fair coin lands heads five times in a row. If flips are independent, what is the chance of tails on the sixth?',
+        '1/2',
+        'Did the coin change?',
+        'Independence means the earlier results leave the next probability unchanged. A streak can continue.',
+        ['0.5', '50%'],
+      ),
+    },
+    booth: {
+      any: blanks(
+        'Each of two independent plays has a 1/4 chance of a win. The chance of losing both is {{c1::9/16}}. The chance of at least one win is {{c2::7/16}}.',
+        'Each miss has probability 3/4. Multiply for two misses, then subtract that product from 1 to include every way to win.',
+        true,
+      ),
+      stock: single(
+        'You expect to award 30 prizes across 100 independent plays with a 30% win probability. Why could 30 prizes run out?',
+        'The actual number of wins can exceed the average.',
+        'Could the 31st visitor also win?',
+        'The expected count is the average over many such events. It gives no upper bound on demand at one event.',
+      ),
+    },
+  },
   rail: {
     receipt: {
       bill: blanks(
@@ -51,7 +132,7 @@ const sources = {
         'Two price lines meet at (8, 39). The horizontal axis counts trips and the vertical axis shows dollars. What does the point mean?',
         'Both plans cost $39 for 8 trips.',
         'Read each coordinate with its unit.',
-        'The crossing means both rules give the same price at the same input. It gives a tie, not a winner.',
+        'The crossing means both rules give the same price at the same input. Both plans tie at that point.',
       ),
     },
     limits: {
