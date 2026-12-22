@@ -1,0 +1,86 @@
+.backup-compare {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.backup-compare p {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.backup-compare table {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+}
+.backup-compare th,
+.backup-compare td {
+  padding: 5px 8px;
+}
+.backup-compare [scope='row'] {
+  text-align: left;
+  font-weight: 500;
+  color: var(--body);
+}
+.backup-compare tr :first-child {
+  text-align: left;
+}
+.backup-compare thead {
+  background: var(--wash);
+}
+.backup-compare tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+.backup-compare .backup-caution {
+  color: var(--body);
+  font-size: 14px;
+}
+.backup-keep {
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--soft);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 650;
+}
+.backup-keep input {
+  margin: 2px 0 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.backup-keep small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.5;
+  color: var(--body);
+  font-weight: 400;
+}
+.backup-compare ~ .formfoot {
+  flex-wrap: wrap;
+}
+.backup-place {
+  display: grid;
+  gap: 10px;
+}
+.backup-place small {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  .backup-compare table {
+    font-size: 13px;
+  }
+  .backup-compare th,
+  .backup-compare td {
+    padding: 6px 4px;
+  }
+  .backup-compare ~ .formfoot button {
+    padding-inline: 11px;
+    font-size: 14px;
+  }
+}

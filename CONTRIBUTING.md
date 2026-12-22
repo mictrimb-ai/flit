@@ -13,7 +13,7 @@ Use Node.js 24 or later. Run `npm ci`, then `npx playwright install chromium` if
 
 - `src/main.js` coordinates navigation, review sessions, the library and forms.
 - `src/engine.js` contains the scheduler adapter, answer comparison and validation.
-- `src/store.js` handles storage and protects newer data from stale tabs.
+- `src/store.js` handles storage and protects newer data from stale tabs. Keep restores and optional recovery copies in one IndexedDB transaction. Wait for its completion before changing the active view. `src/backup.js` handles read-only validation and comparison.
 - `src/composer.js`, `src/diagrams.js` and `src/notes.js` handle linked prompts and visual editing.
 - `src/files.js` and `src/import-worker.js` read user imports. Keep note HTML inert.
 - `src/starter.js` and `src/art.js` hold the built-in material and original SVG artwork.

@@ -4,6 +4,7 @@ import { validateLearning } from './learn/state.js'
 import { catalog } from './learn/catalog.js'
 
 let connection
+let pointTime = null
 let version = 0
 let stale = false
 let savedImages = {}
@@ -35,13 +36,15 @@ export async function open() {
     }
     const tx = connection.transaction(['collections', 'images'])
     const media = tx.objectStore('images')
-    const [known, ids, values] = await Promise.all([
+    const [known, ids, values, when] = await Promise.all([
       result(tx.objectStore('collections').get('personal')),
       result(media.getAllKeys()),
       result(media.getAll()),
+      result(tx.objectStore('collections').get('restore-time')),
     ])
     if (known) {
       version = known.version
+      if (Number.isSafeInteger(when)) pointTime = when
       savedImages = Object.fromEntries(ids.map((id, i) => [id, values[i]]))
       validateLearning(known.db, catalog)
       return validate({ ...known.db, images: { ...savedImages } })
@@ -76,9 +79,7 @@ export function save(db) {
       if (stale) return
       if (check !== version) {
         stale = true
-        warn(
-          'This collection changed in another tab. Saving is paused. Export any changes here, then reload.',
-        )
+        warn(staleText)
         return
       }
       for (const [id, data] of Object.entries(pending)) {
@@ -104,4 +105,84 @@ export function save(db) {
   } catch {
     fail()
   }
+}
+
+// A single local undo copy lives outside the active collection. It never
+// travels with a JSON export and it is touched only by explicit recovery actions.
+export const recoveryTime = () => pointTime
+const unavailable =
+  'Storage is unavailable here. Keep your backup and reload in a browser that allows local storage.'
+const staleText =
+  'This collection changed in another tab. Saving is paused. Export any changes here, then reload.'
+const failure =
+  'Flit could not finish the change. Your previous data is intact. Check available storage and try again.'
+function checkWritable() {
+  if (!connection) throw Error(unavailable)
+  if (stale) throw Error('Saving is paused. Export your changes here, then reload.')
+}
+export async function readRecovery() {
+  checkWritable()
+  const tx = connection.transaction('collections')
+  const snapshot = await result(tx.objectStore('collections').get('restore-point'))
+  if (!snapshot || snapshot.at !== pointTime)
+    throw Error('The restore point changed. Reload to check again.')
+  validateLearning(snapshot.db, catalog)
+  return validate(snapshot.db)
+}
+// A clear and a restore both advance the same version used by ordinary saves.
+// Recheck the version *inside* the transaction, including after a preview.
+export async function changeCollection(next, keep = false) {
+  checkWritable()
+  const replacing = next !== null
+  if (replacing) {
+    validateLearning(next, catalog)
+    validate(next)
+  }
+  return new Promise((resolve, reject) => {
+    const tx = connection.transaction(['collections', 'images'], 'readwrite'),
+      collection = tx.objectStore('collections'),
+      media = tx.objectStore('images')
+    const active = collection.get('personal')
+    let problem,
+      updated,
+      at = null
+    tx.onabort = () => reject(Error(problem || failure))
+    tx.oncomplete = () => {
+      version = updated
+      pointTime = at
+      if (replacing) savedImages = { ...next.images }
+      warn('')
+      resolve()
+    }
+    active.onsuccess = () => {
+      try {
+        checkWritable()
+        const previous = active.result
+        if (!previous || previous.version !== version) {
+          stale = true
+          warn(staleText)
+          throw Error(staleText)
+        }
+        updated = version + 1
+        if (keep && replacing) {
+          at = Date.now()
+          collection.put({ at, db: { ...previous.db, images: savedImages } }, 'restore-point')
+          collection.put(at, 'restore-time')
+        } else {
+          collection.delete('restore-point')
+          collection.delete('restore-time')
+        }
+        const { images = {}, ...rest } = replacing ? next : previous.db
+        if (replacing) {
+          media.clear()
+          for (const [id, value] of Object.entries(images)) media.put(value, id)
+        }
+        collection.put({ db: rest, version: updated }, 'personal')
+        collection.put(updated, 'version')
+      } catch (error) {
+        if (stale || !connection) problem = error.message
+        tx.abort()
+      }
+    }
+  })
 }
