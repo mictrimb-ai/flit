@@ -10,3 +10,11 @@ test-results/
 *.apkg
 Flit-backup*.json
 JOURNAL.md
+!.env.example
+*.local
+.vscode/
+.idea/
+*.tsbuildinfo
+Thumbs.db
+*.tgz
+cache/

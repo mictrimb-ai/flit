@@ -1,0 +1,147 @@
+import { test, expect, act, go, dialog, snapshot } from './helpers.js'
+import fs from 'node:fs/promises'
+import { zipSync } from 'fflate'
+import { zstdCompressSync } from 'node:zlib'
+import initSQL from 'sql.js'
+
+test('keyboard recall, hint, bookmark, undo and persistence', async ({ app: p }) => {
+  await go(p, 'Study')
+  await p.keyboard.press('h')
+  await expect(p.locator('.hint')).toContainText('Honshu')
+  await p.keyboard.press('b')
+  await p.keyboard.press('Space')
+  await expect(p.locator('.answer strong')).toHaveText('Mount Fuji')
+  await p.keyboard.press('3')
+  await expect(p.locator('.prompt h2')).toContainText('desert')
+  await expect(p.locator('.total')).toHaveText('1 / 20')
+  await p.keyboard.press('z')
+  await expect(p.locator('.answer strong')).toHaveText('Mount Fuji')
+  await expect(p.locator('.total')).toHaveText('0 / 20')
+  await p.keyboard.press('4')
+  let db = await snapshot(p)
+  expect(db.logs).toHaveLength(1)
+  expect(db.logs[0].rating).toEqual(4)
+  expect(db.cards[0].star).toEqual(true)
+  await p.reload()
+  await go(p, 'Study')
+  await expect(p.locator('.prompt h2')).toContainText('desert')
+  await expect(p.locator('#warning')).toBeEmpty()
+  await go(p, 'Library')
+  await p.locator('#filter').selectOption('star')
+  await expect(p.locator('.item')).toHaveCount(1)
+  await go(p, 'Progress')
+  await act(p, 'stars').click()
+  await expect(p.locator('.prompt h2')).toContainText('Japan')
+  await act(p, 'reveal').click()
+  await p.keyboard.press('3')
+  await expect(p.locator('.complete')).toContainText('Session complete')
+  expect((await snapshot(p)).logs).toHaveLength(1)
+})
+test('misses trigger retrieval without adding extra schedule events', async ({ app: p }) => {
+  await go(p, 'Study')
+  await p.locator('[data-id=type]').click()
+  await p.locator('#typed').fill('Japan')
+  await p.keyboard.press('Enter')
+  await expect(p.locator('.compare')).toContainText('Compare')
+  await p.keyboard.press('1')
+  await expect(p.locator('.practicebar')).toContainText('first rating')
+  await expect(p.locator('#typed')).toHaveValue('')
+  await p.locator('#typed').fill('Mt Fuji')
+  await p.keyboard.press('Enter')
+  await expect(p.locator('.match')).toContainText('Match')
+  await p.keyboard.press('3')
+  await expect(p.locator('.prompt h2')).toContainText('desert')
+  const db = await snapshot(p)
+  expect(db.logs.map((l) => l.rating)).toEqual([1])
+  expect(db.cards[0].s.reps).toEqual(1)
+  await act(p, 'undo').click()
+  await expect(p.locator('.answer')).toContainText('Japan')
+  expect((await snapshot(p)).logs).toHaveLength(0)
+})
+test('deck and card authoring, backup, deletion and restore', async ({ app: p }) => {
+  await go(p, 'Library')
+  await act(p, 'new-deck').click()
+  await dialog(p).locator('[name=name]').fill('Numbers')
+  await dialog(p).locator('button[type=submit]').click()
+  await dialog(p).locator('[name=q]').fill('Five times six?')
+  await dialog(p).locator('[name=a]').fill('30')
+  await dialog(p).locator('button[type=submit]').click()
+  await expect(p.locator('.cardrow')).toHaveCount(1)
+  await p.locator('.cardrow').click()
+  await dialog(p).locator('[name=q]').fill('What is 5 × 6?')
+  await dialog(p).locator('button[type=submit]').click()
+  await act(p, 'settings').click()
+  const dl = p.waitForEvent('download')
+  await act(p, 'export').click()
+  const saved = JSON.parse(await fs.readFile(await (await dl).path(), 'utf-8'))
+  expect(saved.cards.at(-1).q).toEqual('What is 5 × 6?')
+  await p.keyboard.press('Escape')
+  await act(p, 'manage').click()
+  await act(p, 'delete-deck').click()
+  await dialog(p).locator('[type=submit]').click()
+  expect((await snapshot(p)).decks.some((d) => d.name === 'Numbers')).toBe(false)
+  await act(p, 'settings').click()
+  await act(p, 'restore').click()
+  await p.locator('#backup').setInputFiles({
+    name: 'test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(saved)),
+  })
+  await dialog(p).locator('[type=submit]').click()
+  await dialog(p).getByText('Replace collection', { exact: true }).click()
+  await expect(p.locator('.prompt')).toContainText('What is 5 × 6?')
+})
+test('paste import previews duplicates and escapes inline markup', async ({ app: p }) => {
+  await go(p, 'Study')
+  await act(p, 'import').click()
+  await dialog(p).locator('textarea').fill('Question,Answer\n3+5,8\n3+5,8\n<tag>,<strong>text</strong>')
+  await dialog(p).locator('[type=submit]').click()
+  await expect(p.locator('#duplicates')).toContainText('2 cards to add')
+  await dialog(p).locator('[name=name]').fill('Imported')
+  await dialog(p).locator('[type=submit]').click()
+  await expect(p.locator('.prompt')).toContainText('3+5')
+  await p.keyboard.press('Space')
+  await p.keyboard.press('3')
+  await expect(p.locator('.prompt h2')).toHaveText('<tag>')
+})
+for (const modern of [true, false]) {
+  test(
+    'Anki package with ' + (modern ? 'zstd' : 'legacy') + ' database imports basic and cloze notes',
+    async ({ app: p }) => {
+      const SQL = await initSQL(),
+        db = new SQL.Database()
+      db.run('CREATE TABLE notes (id INTEGER PRIMARY KEY, flds text)')
+      db.run('INSERT INTO notes VALUES (1,?)', ['<b>A</b> question\x1fAn answer'])
+      db.run('INSERT INTO notes VALUES (2,?)', ['An {{c1::example}}.\x1fExplanation'])
+      const bytes = db.export()
+      db.close()
+      const archive = zipSync(
+        modern ? { 'collection.anki21b': zstdCompressSync(bytes) } : { 'collection.anki2': bytes },
+      )
+      await go(p, 'Study')
+      await act(p, 'import').click()
+      await p.locator('#source').setInputFiles({
+        name: 'Science.apkg',
+        mimeType: 'application/octet-stream',
+        buffer: Buffer.from(archive),
+      })
+      await dialog(p).locator('[type=submit]').click()
+      await expect(dialog(p)).toContainText('2 cards found')
+      await dialog(p).locator('[type=submit]').click()
+      await expect(p.locator('.prompt h2')).toHaveText('A question')
+      expect((await snapshot(p)).cards.at(-1).a).toBe('example')
+    },
+  )
+}
+test('a stale tab cannot overwrite a newer collection', async ({ app: p, context }) => {
+  await go(p, 'Study')
+  const two = await context.newPage()
+  await two.goto('http://flit.test/')
+  await go(two, 'Study')
+  await act(p, 'bookmark').click()
+  await snapshot(p)
+  await two.locator('[data-id=type]').click()
+  await expect(two.locator('#warning')).toContainText('another tab')
+  expect((await snapshot(p)).cards[0].star).toBe(true)
+  await two.close()
+})

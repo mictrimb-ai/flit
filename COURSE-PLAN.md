@@ -10,14 +10,14 @@ At a station kiosk, two passes are available. Green costs $3 up front and $4 per
 
 The learner makes a prediction. They can change the ride count and watch each ticket accumulate charges. The idea of a changing quantity comes before its symbol. The first question returns at the end, when the learner has enough tools to advise their friend.
 
-| Stop | What the learner does | Evidence of understanding |
-| --- | --- | --- |
-| 1. Read the receipt | Separate charges paid once from those paid repeatedly. | Predict both bills for zero, one and three rides. |
-| 2. Name the unknown | Turn a ticket into a table, then an expression. | Explain what 3 and 4 mean in 3 + 4r and give their units. |
-| 3. Work backwards | Find the ride count from a total and use a balance diagram to justify each move. | Explain why the same operation applies to both sides and check by substitution. |
-| 4. Spot the crossing | Draw the two costs and solve for their intersection. | Show why both cost $27 for six rides and why Blue first wins at seven. |
-| 5. Challenge the rule | Diagnose a mistaken solution, then tackle cases with equal rates or a fractional crossing. | Distinguish a tie from a strictly cheaper whole-number choice. |
-| 6. Make the call | Compare two unfamiliar offers without the kiosk or a hint naming the method. | Write both expressions, find the boundary, check each side and make a recommendation in words. |
+| Stop                  | What the learner does                                                                      | Evidence of understanding                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| 1. Read the receipt   | Separate charges paid once from those paid repeatedly.                                     | Predict both bills for zero, one and three rides.                                              |
+| 2. Name the unknown   | Turn a ticket into a table, then an expression.                                            | Explain what 3 and 4 mean in 3 + 4r and give their units.                                      |
+| 3. Work backwards     | Find the ride count from a total and use a balance diagram to justify each move.           | Explain why the same operation applies to both sides and check by substitution.                |
+| 4. Spot the crossing  | Draw the two costs and solve for their intersection.                                       | Show why both cost $27 for six rides and why Blue first wins at seven.                         |
+| 5. Challenge the rule | Diagnose a mistaken solution, then tackle cases with equal rates or a fractional crossing. | Distinguish a tie from a strictly cheaper whole-number choice.                                 |
+| 6. Make the call      | Compare two unfamiliar offers without the kiosk or a hint naming the method.               | Write both expressions, find the boundary, check each side and make a recommendation in words. |
 
 ### A sample review
 
