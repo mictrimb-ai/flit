@@ -1,0 +1,26 @@
+{
+  "name": "flit",
+  "version": "1.0.0",
+  "description": "Offline flashcard study with FSRS and targeted practice",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "build": "node build.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "fzstd": "^0.1.1",
+    "lucide": "^1.95.0",
+    "papaparse": "^5.7.2",
+    "sql.js": "^1.17.0",
+    "ts-fsrs": "^6.0.1"
+  }
+}
