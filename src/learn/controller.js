@@ -214,6 +214,9 @@ export function connectLearning({ getDB, save, show, modal, close }) {
       case 'leave-report':
         t.run = null
         return view('outline')
+      case 'single':
+        if (Object.hasOwn(c.skills, id) && t.skills[id]) return start(-1, 'practice', [id])
+        return
       case 'weak':
         return start(-1, 'practice', mixed(needsWork(t)))
       case 'fresh':

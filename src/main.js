@@ -2,6 +2,7 @@ import { composerFields, activateComposer } from './composer.js'
 import { courseView, courseActive, connectLearning, resetCourses } from './learn/controller.js'
 import { chooseLessonCards } from './learn/keep.js'
 import { progressPanel, dueTotal, selected as currentCourse } from './learn/home.js'
+import { weeklyResults } from './learn/evidence.js'
 import { validateLearning } from './learn/state.js'
 import { catalog } from './learn/catalog.js'
 import { upsertNote, removeOrphans, noteRows } from './notes.js'
@@ -388,17 +389,36 @@ function progress() {
   const max = Math.max(db.goal, ...amounts, 1)
   const hard = db.cards.filter(weak)
   const stars = db.cards.filter((c) => c.star)
-  const week = db.logs.filter((l) => l.day >= day(days[0]))
-  const known = week.filter((l) => l.rating !== 1).length
+  const { course, cards } = weeklyResults(
+    db.logs.filter((l) => l.day >= day(days[0]) && l.day <= day(days[6])),
+  )
+  const score = (n, total) => (total ? n + ' / ' + total : '—')
   const stat = (label, value, desc) =>
     `<section class="panel stat"><span>${label}</span><b>${value}</b><small>${desc}</small></section>`
   return `<main class="wrapper page"><div class="row heading"><h1>Progress</h1>${btn('goal', 'Edit daily goal', 'Target')}</div>
- <div class="stats">${stat('Reviewed today', n + ' / ' + db.goal, 'Unique cards and course skills') + stat('Recall this week', week.length ? Math.round((100 * known) / week.length) + '%' : '—', week.length ? known + ' of ' + count(week.length, 'review') + ' rated Hard or better' : 'Study to begin') + stat('Ready to study', db.cards.filter((c) => due(c)).length + dueTotal(db), 'Due across decks and courses')}</div>
+ <div class="stats split-stats">${
+   stat('Reviewed today', n + ' / ' + db.goal, 'Unique cards and course skills') +
+   stat(
+     'Coursework · 7 days',
+     score(course.independent, course.total),
+     course.total ? `Unaided on first try · ${course.assisted} with help` : 'No scheduled problems yet',
+   ) +
+   stat(
+     'Card recall · 7 days',
+     score(cards.recalled, cards.total),
+     cards.total ? 'Self-rated Hard or better' : 'No card reviews yet',
+   ) +
+   stat(
+     'Ready to study',
+     db.cards.filter((c) => due(c)).length + dueTotal(db),
+     'Due across decks and courses',
+   )
+ }</div>
  ${progressPanel(db)}
  <div class="pair"><section class="panel block"><h2>Last 7 days</h2><p>Unique cards and skills reviewed each day</p>
  <div class="chart">${days.map((d, i) => `<div><b>${amounts[i]}</b><div class="column" style="height:${Math.max(3, (134 * amounts[i]) / max)}px"></div><span>${i === 6 ? 'Today' : d.toLocaleDateString('en', { weekday: 'short' })}</span></div>`).join('')}</div>
  </section>
- <section class="panel block drills"><h2>Targeted practice</h2><p>Practice won’t change your review schedule.</p>
+ <section class="panel block drills"><h2>Card practice</h2><p>Practice won’t change your review schedule.</p>
  ${btn('weak', 'Needs work · ' + hard.length, 'RotateCcw', 'secondary', hard.length ? '' : 'disabled')}
  ${btn('stars', 'Bookmarks · ' + stars.length, 'Bookmark', 'secondary', stars.length ? '' : 'disabled')}
  <small>Rate a card Again or Hard to add it to Needs work. A later scheduled review rated Good or Easy clears it.</small></section></div>
