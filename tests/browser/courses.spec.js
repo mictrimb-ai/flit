@@ -1,0 +1,163 @@
+import { test, expect, go, snapshot, act, dialog } from './helpers.js'
+import { catalog } from '../../src/learn/catalog.js'
+import { pretty } from '../../src/learn/answers.js'
+import { track } from '../../src/learn/state.js'
+
+const learn = (p, command) => p.locator('button[data-learn="' + command + '"]:visible').first()
+const start = (p) => p.locator('.feature [data-learn=lesson]').click()
+async function outline(p) {
+  const path = p.locator('.itinerary')
+  if (!(await path.isVisible())) await learn(p, 'outline').click()
+  await expect(path).toBeVisible()
+}
+async function solve(p, q) {
+  for (const [i, f] of q.fields.entries()) await p.locator('#field-' + i).fill(pretty(f))
+  await p.locator('#answer-form button[type=submit]').click()
+  await expect(p.locator('.verdict')).toBeVisible()
+  await expect(p.locator('.verdict')).not.toHaveClass(/wrong/)
+  await learn(p, 'accept').click()
+}
+async function fits(p) {
+  const spill = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  expect(spill).toEqual(0)
+}
+test('a phone lesson saves the range, a draft and notes, then retries a misconception from memory', async ({
+  app: p,
+}) => {
+  await p.setViewportSize({ width: 360, height: 740 })
+  await fits(p)
+  await start(p)
+  await p.getByRole('slider').fill('6')
+  await expect(p.locator('.lab-result')).toContainText('tie at $27')
+  await p.getByRole('slider').press('ArrowRight')
+  await expect(p.locator('.lab-result')).toContainText('Blue saves $2')
+  await p.getByRole('button', { name: 'Increase rides' }).click()
+  await expect(p.locator('.lab-result')).toContainText('8 rides')
+  await p.locator('.scratch summary').click()
+  await p.locator('#scratch').fill('A total < 15')
+  await learn(p, 'try').click()
+  await p.locator('#field-0').fill('0')
+  await learn(p, 'outline').click()
+  await p.reload()
+  await learn(p, 'resume').click()
+  await expect(p.locator('#field-0')).toHaveValue('0')
+  await expect(p.locator('#scratch')).toHaveValue('A total < 15')
+  await learn(p, 'reference').click()
+  await expect(dialog(p).getByRole('slider')).toHaveValue('8')
+  await dialog(p).getByRole('slider').fill('2')
+  await p.keyboard.press('Escape')
+  await p.locator('#field-0').press('Enter')
+  await expect(p.locator('.mistake')).toContainText('still paid to sign up')
+  await learn(p, 'retry').click()
+  await expect(p.locator('#field-0')).toHaveValue('')
+  await expect(p.locator('.solution')).toHaveCount(0)
+  await p.locator('#field-0').fill('$3')
+  await p.locator('#field-0').press('Enter')
+  await learn(p, 'accept').click()
+  const db = await snapshot(p)
+  expect(db.logs.map((l) => l.rating)).toEqual([1])
+  expect(db.learning.tracks.rail.skills.fixed.s.reps).toBe(1)
+  await expect(p.locator('#warning')).toBeEmpty()
+  await fits(p)
+})
+
+test('switching lessons needs confirmation and a rejected switch keeps the draft', async ({
+  app: p,
+}) => {
+  await start(p)
+  await learn(p, 'try').click()
+  await p.locator('#field-0').fill('3')
+  await learn(p, 'outline').click()
+  const other = p.locator('[data-learn=lesson][data-key="2"]')
+  await other.click()
+  await dialog(p).getByRole('button', { name: 'Cancel' }).click()
+  await learn(p, 'resume').click()
+  await expect(p.locator('#field-0')).toHaveValue('3')
+  await learn(p, 'outline').click()
+  await other.click()
+  await dialog(p).locator('[type=submit]').click()
+  await expect(p.locator('h1')).toHaveText('Work backwards')
+  await p.getByRole('button', { name: 'Divide by 4' }).click()
+  await expect(p.locator('.lab-eq')).toHaveText('r = 7')
+})
+
+test('a due skill returns with new numbers, while practice has no scheduling effect', async ({
+  app: p,
+}) => {
+  const startTime = Date.UTC(2026, 1, 10, 12)
+  await p.clock.setFixedTime(startTime)
+  await start(p)
+  await learn(p, 'try').click()
+  await learn(p, 'show').click()
+  await learn(p, 'skip').click()
+  const c = catalog[0]
+  for (const key of ['change', 'total']) await solve(p, c.skills[key].make(0))
+  await expect(p.locator('.report')).toContainText('2 of 3')
+  await learn(p, 'leave-report').click()
+  await learn(p, 'weak').click()
+  const q = c.skills.fixed.make(1)
+  await expect(p.locator('.challenge')).toHaveText(q.body)
+  await solve(p, q)
+  await expect(p.locator('.report-note')).toContainText('Extra practice')
+  const after = await snapshot(p)
+  expect(after.logs).toHaveLength(3)
+  await learn(p, 'leave-report').click()
+  await p.clock.setFixedTime(track(after, c).skills.fixed.s.due + 1)
+  await p.reload()
+  await outline(p)
+  await learn(p, 'review').click()
+  await expect(p.locator('.challenge')).toHaveText(c.skills.fixed.make(2).body)
+  await solve(p, c.skills.fixed.make(2))
+  await learn(p, 'leave-report').click()
+  expect((await snapshot(p)).logs.map((l) => l.rating)).toEqual([1, 3, 3, 3])
+  await go(p, 'Progress')
+  await expect(p.locator('.track-row')).toContainText('3 of 18')
+  await expect(p.locator('.stat').first()).toContainText('3 / 20')
+  await p.locator('.track-row').click()
+  await expect(p.locator('.itinerary')).toContainText('1 of 6 complete')
+})
+
+for (const c of catalog) {
+  test('full guided journey · ' + c.title, async ({ app: p }) => {
+    test.setTimeout(100000)
+    if (c !== catalog[0]) await p.locator('.tile[data-key="' + c.id + '"]').click()
+    await start(p)
+    for (const [i, l] of c.lessons.entries()) {
+      await p.setViewportSize(i % 2 === 0 ? { width: 1360, height: 820 } : { width: 360, height: 740 })
+      await expect(p.locator('h1')).toHaveText(l.title)
+      await fits(p)
+      await p.locator('.key-idea summary').click()
+      await expect(p.locator('.key-idea')).toContainText(l.insight)
+      await learn(p, 'try').click()
+      for (const key of l.skills) {
+        const q = c.skills[key].make(0)
+        await expect(p.locator('.challenge')).toHaveText(q.body)
+        await fits(p)
+        await solve(p, q)
+      }
+      await expect(p.locator('.report')).toContainText(l.skills.length + ' of ' + l.skills.length)
+      await fits(p)
+      if (i + 1 < c.lessons.length) await learn(p, 'lesson').click()
+    }
+    await expect(p.locator('.report h1')).toHaveText('Course complete')
+    await learn(p, 'leave-report').click()
+    await p.reload()
+    await expect(p.locator('#warning')).toBeEmpty()
+    await expect(p.locator('.feature h1')).toHaveText(c.title)
+    const db = await snapshot(p)
+    expect(db.logs).toHaveLength(Object.keys(c.skills).length)
+    expect(track(db, c).completions).toBe(c.lessons.length)
+    await act(p, 'settings').click()
+    const download = p.waitForEvent('download')
+    await act(p, 'export').click()
+    const file = await (await download).path()
+    await act(p, 'restore').click()
+    await p.locator('#backup').setInputFiles(file)
+    await dialog(p).locator('button[type=submit]').click()
+    await expect(dialog(p)).toContainText('Replace this collection')
+    await dialog(p).locator('button[type=submit]').click()
+    await go(p, 'Courses')
+    await outline(p)
+    await expect(p.locator('.itinerary .arrived')).toHaveCount(c.lessons.length)
+  })
+}

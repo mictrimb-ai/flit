@@ -1,0 +1,253 @@
+import { $, e, buttons, count } from '../ui.js'
+import { catalog } from './catalog.js'
+import { home, selected, jump } from './home.js'
+import { player, lessonIntro, modelBody } from './lesson.js'
+import {
+  begin,
+  track,
+  progress,
+  lessonById,
+  knownSkills,
+  needsWork,
+  dueSkills,
+  mark,
+  endAttempt,
+  skipAttempt,
+} from './state.js'
+
+let screen = 'home',
+  subject = ''
+export function resetCourses() {
+  screen = 'home'
+  subject = ''
+}
+export const courseActive = (db) => screen === 'player' && !!track(db, selected(db)).run
+export function courseView(db) {
+  const c = selected(db)
+  return courseActive(db) ? player(c, track(db, c)) : home(db, screen === 'outline', subject)
+}
+function mixed(keys) {
+  const order = [...keys]
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  return order
+}
+// While dragging, keep the actual range element in the DOM so pointer capture,
+// assistive technology and keyboard focus survive each model update.
+function changeModel(control, value, r, lesson) {
+  r.model.v = value
+  const lab = control.closest('.lab-body')
+  const content = modelBody(lesson, r)
+  const fragment = document.createElement('template')
+  fragment.innerHTML = content
+  const target = fragment.content.querySelector('[data-model-input]')
+  const slider = lab.querySelector('[data-model-input]')
+  if (slider && target) {
+    const before = slider.closest('.lab-controls')
+    const after = target.closest('.lab-controls')
+    slider.value = target.value
+    before.querySelector('output').value = target.value
+    const nextButtons = after.querySelectorAll('button')
+    before.querySelectorAll('button').forEach((b, i) => {
+      b.disabled = nextButtons[i].disabled
+      b.dataset.move = nextButtons[i].dataset.move
+    })
+    while (before.previousSibling) before.previousSibling.remove()
+    while (before.nextSibling) before.nextSibling.remove()
+    while (after.previousSibling) before.before(fragment.content.firstChild)
+    while (after.nextSibling) before.after(fragment.content.lastChild)
+    if (control.disabled) slider.focus({ preventScroll: true })
+  } else {
+    const keyboard = control.matches(':focus-visible')
+    lab.replaceChildren(fragment.content)
+    if (keyboard)
+      (lab.querySelector('[data-move="' + value + '"]') || lab.querySelector('[data-move]'))?.focus({
+        preventScroll: true,
+      })
+  }
+}
+export function connectLearning({ getDB, save, show, modal, close }) {
+  let dirty = false,
+    writing
+  function flush() {
+    if (dirty) {
+      dirty = false
+      clearTimeout(writing)
+      save(getDB())
+    }
+  }
+  function changed() {
+    dirty = true
+    clearTimeout(writing)
+    writing = setTimeout(flush, 260)
+  }
+  function view(next = screen, persist = true) {
+    if (persist) {
+      dirty = true
+      flush()
+    }
+    screen = next
+    show()
+    if (screen === 'player') {
+      const heading = $('main h1')
+      if (heading) {
+        heading.tabIndex = -1
+        heading.focus({ preventScroll: true })
+      }
+      if (window.matchMedia('(pointer:fine)').matches) $('#field-0')?.focus({ preventScroll: true })
+    }
+  }
+  window.addEventListener('pagehide', flush)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flush()
+  })
+  document.addEventListener('change', flush)
+  document.addEventListener('input', (ev) => {
+    const input = ev.target
+    if (!input.matches('#scratch, #answer-form input, #answer-form textarea, [data-model-input]')) return
+    const db = getDB(),
+      c = selected(db),
+      r = track(db, c).run
+    if (!r) return
+    if (input.matches('[data-model-input]')) changeModel(input, +input.value, r, lessonById(c, r.lesson))
+    else if (input.id === 'scratch') r.scratch = input.value
+    else {
+      r.draft = Array.from(input.form.elements)
+        .filter((f) => f.name.startsWith('field-'))
+        .map((f) => f.value)
+      $('#problem-error').textContent = ''
+    }
+    changed()
+  })
+  function submit(reveal = false) {
+    const form = $('#answer-form')
+    if (!form) return
+    const db = getDB(),
+      c = selected(db),
+      t = track(db, c)
+    const fail = mark(t, c, [...new FormData(form).values()], reveal)
+    if (fail) {
+      $('#problem-error').textContent = fail.message
+      $('#field-' + fail.i)?.focus()
+      return
+    }
+    view()
+  }
+  document.addEventListener('submit', (ev) => {
+    if (ev.target.id !== 'answer-form') return
+    ev.preventDefault()
+    submit()
+  })
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-learn],button[data-move]')
+    if (!b || b.disabled) return
+    const { learn: key, key: id, move } = b.dataset
+    const db = getDB(),
+      c = selected(db),
+      t = track(db, c),
+      r = t.run
+    if (move !== undefined) {
+      changeModel(b, +move, r, lessonById(c, r.lesson))
+      dirty = true
+      flush()
+      return
+    }
+    function start(index, kind, keys) {
+      const launch = () => {
+        begin(db, c, index, kind, keys)
+        view('player')
+      }
+      if (r && r.stage !== 'report') {
+        if (kind === 'lesson' && r.lesson === c.lessons[index]?.id) return view('player')
+        if (r.kind === kind && kind === 'review') return view('player')
+        modal(
+          'Start a different activity?',
+          `<p>This ends the unfinished round in ${e(c.title)}. Your completed answers and review dates stay saved. Any unfinished answer and scratchpad notes will be cleared.</p>${buttons('Start new activity')}`,
+          () => {
+            close()
+            launch()
+          },
+        )
+      } else launch()
+    }
+    switch (key) {
+      case 'choose': {
+        close()
+        progress(
+          db,
+          catalog.find((course) => course.id === id),
+        )
+        return view('outline')
+      }
+      case 'outline':
+        return view('outline')
+      case 'back':
+        resetCourses()
+        return view('home', false)
+      case 'filter':
+        subject = id
+        return view('home', false)
+      case 'lesson':
+        return start(Number(id), 'lesson')
+      case 'resume':
+        return view('player')
+      case 'leave-report':
+        t.run = null
+        return view('outline')
+      case 'weak':
+        return start(-1, 'practice', mixed(needsWork(t)))
+      case 'fresh':
+        return start(-1, 'practice', mixed(knownSkills(t)).slice(0, 8))
+      case 'revisit':
+        return start(
+          -1,
+          'practice',
+          r.outcomes.filter((o) => o.rating < 3).map((o) => o.key),
+        )
+      case 'review':
+        return start(-1, 'review', dueSkills(t))
+      case 'choose-review': {
+        const due = catalog.filter((c) => dueSkills(track(db, c)).length)
+        return modal(
+          'Skills ready for review',
+          due
+            .map((c) =>
+              jump(
+                'choose',
+                e(c.title) + ' · ' + count(dueSkills(track(db, c)).length, 'skill'),
+                'secondary',
+                'ChevronRight',
+                c.id,
+              ),
+            )
+            .join(''),
+        )
+      }
+      case 'try':
+        r.stage = 'question'
+        return view()
+      case 'hint':
+        r.hint = true
+        return view()
+      case 'reference': {
+        const lesson = lessonById(c, r.lesson)
+        r.hint = true
+        view()
+        modal(lesson.title, lessonIntro(lesson, r))
+        $('#dialog').classList.add('reference-dialog')
+        return
+      }
+      case 'show':
+        return submit(true)
+      case 'skip':
+        skipAttempt(db, c)
+        return view()
+      case 'accept':
+      case 'retry':
+        endAttempt(db, c, key === 'accept')
+        return view()
+    }
+  })
+}

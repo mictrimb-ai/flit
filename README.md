@@ -1,6 +1,6 @@
 # Flit
 
-A local study app for practicing what you can recall. Try a question, check the explanation and, if you missed it, hide the answer and reconstruct it. Flit schedules later reviews with the [Free Spaced Repetition Scheduler](https://github.com/open-spaced-repetition/ts-fsrs) (FSRS).
+Interactive courses and personal flashcards in one offline app. Explore an idea, try a problem, then check the reasoning. If you miss it, hide the answer and reconstruct it from memory. Flit schedules later reviews with the [Free Spaced Repetition Scheduler](https://github.com/open-spaced-repetition/ts-fsrs) (FSRS).
 
 ## Run it
 
@@ -15,11 +15,20 @@ Open [localhost:3000](http://localhost:3000). The server only serves the bundled
 
 Optional local server settings live in [`.env.example`](.env.example). Copy it to `.env` to override the host, port or Chromium executable. Personal settings and build output stay out of Git.
 
+## Take a course
+
+In **Linear equations**, a friend argues that the rail pass with the lower fare must always save money. Move the ride counter, compare two receipts and track the lines as they cross. By the end of six lessons you’ll be reconstructing price lists and defending a recommendation in a new setting.
+
+- Try the model before each problem set. Open **What to notice** for the key idea. The scratchpad keeps your working until that round ends. Use **Save & exit** to leave a problem in progress.
+- Type a number, fraction or expression. Flit accepts equivalent linear forms such as `3 + 4x` and `4(x + 3/4)`. For written reasoning, compare your own explanation to the key idea and decide whether it fits.
+- An independent answer, a solution with help and a miss are recorded separately. A retry keeps the original result. **Review later** ends that problem as a miss. A completed course means you have worked through its lessons. It does not certify mastery.
+- **Spaced review** revisits skills when due with changing examples. **Practice tricky skills** and **Mix learned skills** offer extra practice. These rounds update what you most recently solved independently and leave FSRS review dates alone.
+
 ## Study
 
 - **Study** a sample deck or create your own. Flip a card or type an answer from memory. The text comparison helps spot differences. Rate your own recall from Again to Easy.
 - **Library** lets you filter cards by deck, due date, review status and bookmarks. Practice a selection without changing your spaced reviews.
-- **Progress** summarizes the last seven days and lets you retry difficult or bookmarked cards. A card counts once toward your daily goal even if you need several attempts.
+- **Progress** summarizes the last seven days and lets you retry difficult or bookmarked cards. Each card or course skill counts once toward your daily goal even if you need several attempts.
 - **Settings** includes keyboard shortcuts, backup, restore and import.
 
 ## Build a linked note
