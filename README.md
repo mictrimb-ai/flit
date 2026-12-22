@@ -92,6 +92,17 @@ Flit saves to IndexedDB in the current browser profile. Local file storage behav
 3. If the new copy has no previous progress, open **Settings** and choose the restore option. Check the preview before replacing the collection. A restore replaces all cards and course history at that address.
 4. Verify one of your own cards and one completed lesson before removing the old file.
 
+### Check a backup and undo a restore
+
+Choose **Settings → Restore a Flit backup → Check backup**. Compare the active and incoming collections. You can cancel after checking. Equal counts do not guarantee equal histories. Flit matches records by ID, so two copies can contain the same question with different histories.
+
+**Replace collection** swaps the entire collection after validation. The default **Keep a local restore point** retains one previous copy, including images. A successful replacement overwrites the earlier point. Unchecking the option removes any earlier point on success. If the write fails, both the collection and previous point stay intact.
+
+- Open **Settings → Review restore point** to compare and switch back. To keep the current copy as the next point, leave the box checked.
+- **Remove restore point** erases the local recovery copy after confirmation. This leaves the active collection in place.
+- JSON downloads contain the active collection only. Save them privately. The restore point shares the same browser storage as your study data and can disappear with it. It cannot recover lost browser data.
+- The file picker accepts JSON backups up to 64 MiB. Incoming data and an optional restore point need space in the browser. Close other tabs and export any unsaved changes before reloading.
+
 ## Project guide
 
 - [Roadmap](ROADMAP.md) and [first course design](COURSE-PLAN.md)

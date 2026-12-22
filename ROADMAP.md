@@ -34,7 +34,7 @@
 - [x] Show independent attempts across a course and distinguish later independent solves from immediate retries.
 - [x] Ask learners to identify a method in unfamiliar settings without giving it away in the heading.
 - [x] Make it easy to start a short return visit, resume it or choose a different activity.
-- [ ] Check collection recovery with a disposable profile before encouraging migration.
+- [x] Compare collections, keep one optional restore point and test recovery in a disposable browser profile.
 
 ## Longer term
 

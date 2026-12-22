@@ -6,8 +6,7 @@ import { sessionPlan } from './learn/quick.js'
 import { quickPlanDialog, quickFinish } from './learn/quick-ui.js'
 import { tripProgress } from './learn/trips.js'
 import { weeklyResults } from './learn/evidence.js'
-import { validateLearning } from './learn/state.js'
-import { catalog } from './learn/catalog.js'
+import { previewBackup, readBackup } from './backup.js'
 import { upsertNote, removeOrphans, noteRows } from './notes.js'
 import { diagram, renderBlanks } from './diagrams.js'
 import { $, e, count, btn, iconBtn, select, buttons, area, line, field } from './ui.js'
@@ -24,9 +23,8 @@ import {
   compare,
   makeCard,
   deckStyles,
-  validate,
 } from './engine.js'
-import { open, save } from './store.js'
+import { open, save, recoveryTime, readRecovery, changeCollection } from './store.js'
 import { icon as I, fire } from './icons.js'
 import { badge, bird, landscape } from './art.js'
 import { download, csv, readCards, appendRows } from './files.js'
@@ -78,13 +76,13 @@ function start(ids = null, title = '', quick = false) {
   front()
   lastAction = null
 }
-function go(id) {
+function go(id, persist = true) {
   db.current = id
   libID = id
   query = filter = ''
   section = 'Study'
   start()
-  save(db)
+  if (persist) save(db)
   render()
   window.scrollTo(0, 0)
 }
@@ -449,7 +447,12 @@ function modal(title, body, handler) {
   dialog.scrollTop = 0
   dialog.querySelector('[autofocus]')?.focus()
 }
+let changingCollection = false
+dialog.addEventListener('cancel', (event) => {
+  if (changingCollection) event.preventDefault()
+})
 function close() {
+  if (changingCollection) return
   revision++
   dialog.close()
 }
@@ -470,14 +473,23 @@ function choose() {
   )
 }
 function settings() {
+  const at = recoveryTime()
+  const place = location.protocol === 'file:' ? 'This local file' : location.origin
   modal(
     'Settings & data',
     `<h3>Study</h3>
  ${btn('goal', 'Daily goal · ' + db.goal + ' cards', 'Target')}
  ${btn('shortcuts', 'Keyboard shortcuts', 'Keyboard')}
- <h3>Collection</h3><p>Flit uses FSRS to schedule reviews and saves on this device in this browser. Export a backup before moving this file or clearing browser data.</p>
+ <h3>Collection</h3><div class="backup-place"><p>Flit saves in this browser profile. Changing browsers or opening a different copy can show a different collection.</p><small>${e(place)} · No cloud sync</small></div>
  ${btn('export', 'Back up everything', 'Download', 'primary')}
  ${btn('restore', 'Restore a Flit backup', 'RotateCcw')}
+ ${
+   at
+     ? `<div class="backup-place"><h3>Local restore point</h3><small>Before the last replacement · ${e(new Date(at).toLocaleString())}</small>
+ ${btn('recovery', 'Review restore point', 'RotateCcw')}
+ ${btn('forget-point', 'Remove restore point', null, 'textbtn')}</div>`
+     : ''
+ }
  ${btn('import', 'Import cards', 'Upload')}
  <small>${count(db.cards.length)} in ${count(db.decks.length, 'deck')} · ${count(db.logs.length, 'review')} · Flit 1.0</small>${btn('licenses', 'Open-source licenses', 'FileText', 'textbtn')}`,
   )
@@ -711,31 +723,62 @@ function reviewImport({ cards, skipped }, name) {
   changes()
   $('#dest').addEventListener('change', changes)
 }
+async function applyChange(next, keep = false) {
+  if (changingCollection) return
+  changingCollection = true
+  dialog.setAttribute('aria-busy', 'true')
+  try {
+    await changeCollection(next, keep)
+  } finally {
+    changingCollection = false
+    dialog.removeAttribute('aria-busy')
+  }
+  if (next === null) {
+    settings()
+    return
+  }
+  db = next
+  resetCourses()
+  focus = false
+  close()
+  go(db.current, false)
+  toast('Backup restored')
+}
+function compareBackup(backup, name) {
+  modal('Replace this collection?', previewBackup(db, backup, name, !!recoveryTime()), (form) =>
+    applyChange(backup, form.has('keep')),
+  )
+}
+async function showRecovery() {
+  const rev = revision
+  try {
+    const backup = await readRecovery()
+    if (!dialog.open || rev !== revision) return
+    compareBackup(backup, 'Restore point · ' + new Date(recoveryTime()).toLocaleString())
+  } catch (error) {
+    if (dialog.open && rev === revision) err(error.message)
+  }
+}
+function removeRecovery() {
+  modal(
+    'Remove restore point?',
+    `<p>This erases the earlier local copy and any images in it. Your active collection and downloaded files stay as they are.</p>${buttons('Remove point')}`,
+    () => applyChange(null),
+  )
+}
 function restore() {
   modal(
     'Restore a backup',
-    `<p>Choose a JSON backup exported from Flit. You can check the totals before replacing anything.</p>
+    `<p>Choose a Flit JSON file. Check it and compare the totals before you decide whether to replace anything.</p>
  <input id="backup" aria-label="Backup file" required type="file" accept=".json">
  ${buttons('Check backup')}`,
     async () => {
       const file = $('#backup').files[0],
         rev = revision
       if (file.size > 64 * 1024 * 1024) throw Error('Backup is too large to read here.')
-      const backup = validate(JSON.parse(await file.text()))
-      validateLearning(backup, catalog)
+      const backup = readBackup(await file.text())
       if (!dialog.open || rev !== revision) return
-      modal(
-        'Replace this collection?',
-        `<p>This replaces your collection, course progress and settings with the backup. It contains ${count(backup.decks.length, 'deck')}, ${count(backup.cards.length)} and ${count(backup.logs.length, 'review')}.</p>${btn('export', 'Back up current collection', 'Download')}${buttons('Replace collection')}`,
-        () => {
-          db = backup
-          resetCourses()
-          focus = false
-          close()
-          go(db.current)
-          toast('Backup restored')
-        },
-      )
+      compareBackup(backup, file.name)
     },
   )
 }
@@ -968,6 +1011,21 @@ function action(act, id) {
       break
     case 'export':
       download('Flit-backup-' + day() + '.json', JSON.stringify(db))
+      if (dialog.open) {
+        let feedback = dialog.querySelector('[role=status]')
+        if (!feedback) {
+          feedback = document.createElement('small')
+          feedback.setAttribute('role', 'status')
+          dialog.querySelector('[data-act=export]').after(feedback)
+        }
+        feedback.textContent = 'Download requested. Check the saved JSON file in Downloads.'
+      }
+      break
+    case 'recovery':
+      showRecovery()
+      break
+    case 'forget-point':
+      removeRecovery()
       break
     case 'csv':
       download(deck(id).name + '.csv', csv(inDeck(db, id)), 'text/csv;charset=utf-8')
@@ -980,6 +1038,7 @@ function action(act, id) {
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button')
   if (!b || b.disabled) return
+  if (changingCollection) return
   const { act, id, to } = b.dataset
   if (act === 'nav') {
     focus = false

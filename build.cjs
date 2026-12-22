@@ -20,6 +20,7 @@ const font = fs
 const css = [
   'style',
   'composer',
+  'backup',
   'learn/course',
   'learn/lesson',
   'learn/market',

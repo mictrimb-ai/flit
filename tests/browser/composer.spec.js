@@ -38,6 +38,7 @@ test('make, practice and edit a cloze group', async ({ app: p }) => {
   await expect(p.locator('#warning')).toBeEmpty()
 })
 test('image upload, drawing, keyboard adjustment, zoom and backup restore', async ({ app: p }) => {
+  test.setTimeout(60000)
   await create(p, 'image', 'Diagram')
   const png = await p.evaluate(() => {
     const canvas = document.createElement('canvas')
@@ -97,6 +98,24 @@ test('image upload, drawing, keyboard adjustment, zoom and backup restore', asyn
   await dialog(p).getByText('Replace collection', { exact: true }).click()
   await expect(p.locator('.region.target')).toBeVisible()
   await expect(p.locator('#warning')).toBeEmpty()
+  // Swap the collection twice. The uploaded image must be present in the
+  // restore point when it is absent from active image storage.
+  for (const expected of [0, 1]) {
+    await p.reload()
+    await act(p, 'settings').click()
+    await act(p, 'recovery').click()
+    await dialog(p).locator('[type=submit]').click()
+    await expect(dialog(p)).toBeHidden()
+    await expect(p.locator('.region.target')).toHaveCount(expected)
+  }
+  await act(p, 'zoom').click()
+  await expect
+    .poll(() =>
+      dialog(p)
+        .locator('img')
+        .evaluate((img) => img.naturalWidth),
+    )
+    .toBeGreaterThan(0)
 })
 test('sample diagram is usable on a narrow screen', async ({ app: p }) => {
   await p.setViewportSize({ width: 375, height: 770 })
