@@ -23,7 +23,7 @@ In **Linear equations**, a friend argues that the rail pass with the lower fare 
 
 In **Ratios & percentages**, take over a cherry drink stand. Scale a recipe without changing its strength, compare suppliers, calculate juice percentages and test what happens when a price falls and then rises by the same percentage. Finish by planning stock and defending the number on your sign.
 
-In **Probability**, design a prize booth at a lantern fair. Spin a wheel, count winning tickets and see how returning a token affects the next draw. Compare your prediction with 10, 50, 200 or 1,000 draws. Changing sample size reveals more or less of the same run. Use **Start a new run** to draw again. Finish by choosing between two booths and estimating how many prizes to stock.
+In **Probability**, design a prize booth at a lantern fair. Spin a wheel, count winning tickets and see how returning a token affects the next draw. In lesson 5, predict the gold count in the first ten draws or skip the prediction. Compare 10, 50, 200 and 1,000 draws from the same sequence. Open **Explore 100 sets of 10** to see how often your prediction occurred across the run. The bars use the very same draws as the line, grouped into sets of ten. **Start a new run** lets you change the prediction before drawing again. Finish by choosing between two booths and estimating how many prizes to stock.
 
 - Try the model before each problem set. Open **What to notice** for the key idea. The scratchpad keeps your working until that round ends. Use **Save & exit** to leave a problem in progress.
 - Type a number, fraction or expression. Flit accepts equivalent linear forms such as `3 + 4x` and `4(x + 3/4)`. For written reasoning, compare your own explanation to the key idea and decide whether it fits.

@@ -36,6 +36,12 @@
 - [x] Make it easy to start a short return visit, resume it or choose a different activity.
 - [x] Compare collections, keep one optional restore point and test recovery in a disposable browser profile.
 
+## 6. Learning from a miss
+
+- [x] Let learners make a prediction, compare one outcome with a longer run and inspect the distribution of short runs using the same draws.
+- [ ] Suggest a small selection of cards for specific skills that needed help, with an explanation and a choice to skip.
+- [ ] Help learners connect a persistent error to a worked example and a different problem.
+
 ## Longer term
 
 Measure how well learners can solve unfamiliar problems days later. Use feedback to refine difficult transitions before extending the approach to other subjects.

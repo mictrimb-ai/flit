@@ -46,13 +46,17 @@ function mixed(keys) {
 // assistive technology and keyboard focus survive each model update.
 function changeModel(control, value, r, lesson) {
   const sampling = control.hasAttribute('data-trial')
-  if (sampling) r.model.results = runExperiment(lesson.model)
+  if (sampling && lesson.model === 'trials' && r.model.results) delete r.model.results
+  else if (sampling) r.model.results = runExperiment(lesson.model)
   else if (lesson.model === 'spinner') delete r.model.results
   r.model.v = value
   const lab = control.closest('.lab-body')
+  const setsOpen = lab.querySelector('.set-results')?.open
   const content = modelBody(lesson, r)
   const fragment = document.createElement('template')
   fragment.innerHTML = content
+  if (setsOpen && fragment.content.querySelector('.set-results'))
+    fragment.content.querySelector('.set-results').open = true
   const target = fragment.content.querySelector('[data-model-input]')
   const slider = lab.querySelector('[data-model-input]')
   if (slider && target) {
@@ -123,12 +127,21 @@ export function connectLearning({ getDB, save, show, modal, close }) {
   document.addEventListener('change', flush)
   document.addEventListener('input', (ev) => {
     const input = ev.target
-    if (!input.matches('#scratch, #answer-form input, #answer-form textarea, [data-model-input]')) return
+    if (
+      !input.matches(
+        '#scratch, #answer-form input, #answer-form textarea, [data-model-input], [data-predict]',
+      )
+    )
+      return
     const db = getDB(),
       c = context(db),
       r = track(db, c).run
     if (!r) return
-    if (input.matches('[data-model-input]')) changeModel(input, +input.value, r, lessonById(c, r.lesson))
+    if (input.matches('[data-predict]')) {
+      if (input.value === '') delete r.model.guess
+      else r.model.guess = Number(input.value)
+    } else if (input.matches('[data-model-input]'))
+      changeModel(input, +input.value, r, lessonById(c, r.lesson))
     else if (input.id === 'scratch') r.scratch = input.value
     else {
       r.draft = Array.from(input.form.elements)

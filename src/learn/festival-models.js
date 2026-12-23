@@ -1,3 +1,4 @@
+import { prediction, collectionOfSets } from './sets.js'
 import { many, group, circle, path } from './drawing.js'
 import { fraction } from './probability.js'
 import { controls, steps, checklist } from './rail-models.js'
@@ -110,7 +111,9 @@ function trials(model) {
  ${series ? `<polyline points="${points}" stroke="#6345d5" stroke-linejoin="round" stroke-width="2.8" fill="none"/>` : '<text x="262" y="69" fill="#535d78" font-size="17" text-anchor="middle">Predict the gold count, then draw</text>'}
  </svg>
  <div class="frequency-labels" role="status"><span>Expected <b>${(n * 3) / 10} · 30%</b></span><span>Observed <b>${series ? `${wins} · ${actual}%` : '—'}</b></span></div>
+ ${series ? '' : prediction(model.guess)}
  ${trialButton(k, series ? 'Start a new run' : 'Draw tokens')}
+ ${series ? collectionOfSets(series, model.guess) : ''}
  <p class="lab-out">${series ? 'Each point shows the gold share up to that draw. Change the sample size to see more or less of this same run.' : 'Each draw returns the token to the bag. The dashed line shows the chance on every draw.'}</p>`
   )
 }
