@@ -348,3 +348,174 @@
     font-size: 24px;
   }
 }
+
+.predict-ten,
+.ten-observation {
+  width: min(100%, 460px);
+  background: white;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  padding: 14px 16px;
+}
+.predict-ten,
+.ten-head,
+.first-draws {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.predict-ten {
+  font-weight: 680;
+  font-size: 15px;
+}
+.predict-ten small {
+  display: block;
+  font-weight: 450;
+  font-size: 13px;
+  color: var(--body);
+  margin-top: 2px;
+}
+.predict-ten select {
+  width: auto;
+  color: var(--violet);
+  font-weight: 650;
+}
+.ten-head {
+  font-size: 15px;
+  color: var(--body);
+  flex-wrap: wrap;
+}
+.ten-head strong {
+  color: var(--ink);
+}
+.first-draws {
+  gap: 3px;
+  margin: 14px auto 12px;
+}
+.first-draws span {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  max-width: 34px;
+  aspect-ratio: 1;
+  background: #3756ad;
+  color: white;
+  font-size: 19px;
+  border-radius: 50%;
+  line-height: 1;
+}
+.first-draws .token-gold {
+  background: #ffcc70;
+  color: #6b3712;
+}
+.set-results {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: var(--body);
+  font-size: 14px;
+}
+.set-results summary {
+  color: var(--violet);
+  font-weight: 680;
+  cursor: pointer;
+  line-height: 1.6;
+}
+.set-results[open] summary {
+  margin-bottom: 10px;
+}
+.set-results p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sets-plot {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  margin: 6px 0;
+  gap: 3px;
+}
+.set-bin {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.set-column {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: flex-end;
+  height: 128px;
+  border-bottom: 1px solid #9299ae;
+}
+.set-column i {
+  width: 72%;
+  border-radius: 4px 4px 0 0;
+  background: #8073d9;
+}
+.picked .set-column i {
+  background: #d27c24;
+}
+.picked .set-column b,
+.picked > span:last-child {
+  color: #93451b;
+  font-weight: 750;
+}
+.sets-axis {
+  text-align: center;
+  font-size: 13px;
+}
+.sets-stat {
+  background: #fff3df;
+  color: #783713;
+  padding: 9px 12px;
+  border-radius: 11px;
+  margin: 14px 0 10px;
+  text-align: center;
+}
+@media (max-width: 560px) {
+  .predict-ten,
+  .ten-observation {
+    padding: 12px;
+  }
+  .predict-ten select {
+    padding: 6px;
+    min-height: 42px;
+    font-size: 16px;
+    max-width: 45%;
+  }
+  .first-draws span {
+    font-size: 14px;
+  }
+  .set-bin {
+    font-size: 12px;
+  }
+  .sets-plot {
+    gap: 1px;
+  }
+  .ten-head {
+    font-size: 14px;
+    gap: 3px 8px;
+  }
+}
+@media (max-width: 355px) {
+  .predict-ten {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .predict-ten select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .first-draws span {
+    font-size: 12px;
+  }
+  .first-draws {
+    gap: 2px;
+  }
+  .set-bin {
+    font-size: 11px;
+  }
+}

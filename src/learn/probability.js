@@ -123,7 +123,7 @@ export const probabilityCourse = {
       trial: true,
       lead: 'Three of ten tokens are gold. After each draw the token goes back and the bag is mixed again. If 30% of the tokens are gold, should ten draws always include three gold results?',
       instruction:
-        'Predict a count. Compare 10 draws with 1,000 from the same sequence. Start a new run and see which numbers change.',
+        'Predict how many of the first 10 draws will be gold. Compare 10 draws with 1,000. How often do sets of 10 give exactly 3 gold?',
       insight:
         'Expected count is the number of trials times the chance per trial. The observed share is the actual count divided by trials. Larger independent samples tend to have less variation in the share. A longer run can still drift farther from 30% along the way.',
       skills: ['expect', 'observed', 'streak'],

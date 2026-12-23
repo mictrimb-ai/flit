@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { probabilityCourse as course } from '../src/learn/probability.js'
+import { setsOfTen } from '../src/learn/sets.js'
 import { runExperiment, trace } from '../src/learn/festival-models.js'
 import { begin, validateLearning } from '../src/learn/state.js'
 import { check } from '../src/learn/answers.js'
@@ -124,4 +125,39 @@ test('restored experiments require the right kind and length of data for each le
       assert.throws(() => validateLearning(db, [course]), /Incompatible course progress/)
     }
   }
+})
+test('each group of ten appears exactly once, including the first group and both extremes', () => {
+  for (let n = 0; n <= 10; n++) {
+    const sequence = ('1'.repeat(n) + '0'.repeat(10 - n)).repeat(100)
+    const { counts, sets } = setsOfTen(sequence)
+    assert.equal(sets[0].gold, n)
+    assert.equal(counts[n], 100)
+    assert.equal(
+      counts.reduce((a, b) => a + b),
+      100,
+    )
+    assert.equal(sets.map((s) => s.sample).join(''), sequence)
+  }
+  const input = Array.from({ length: 1000 }, (_, i) => (i % 7 === 1 || i % 5 === 2 ? '1' : '0')).join('')
+  const { counts } = setsOfTen(input)
+  assert.equal(
+    counts.reduce((sum, n, i) => sum + n * i, 0),
+    trace(input, 1000).wins,
+  )
+  assert.throws(() => setsOfTen('1'.repeat(900)))
+})
+
+test('a restored prediction is optional and bounded to ten tokens in the right experiment', () => {
+  const db = {}
+  const r = begin(db, course, 4)
+  for (const guess of [0, 3, 10]) {
+    r.model.guess = guess
+    validateLearning(db, [course])
+  }
+  for (const guess of [-1, 11, 3.5, '4', false, null]) {
+    r.model.guess = guess
+    assert.throws(() => validateLearning(db, [course]))
+  }
+  begin(db, course, 0).model.guess = 1
+  assert.throws(() => validateLearning(db, [course]))
 })

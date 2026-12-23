@@ -291,7 +291,12 @@ export function validateLearning(db, catalog) {
             : r.items.some((key) => !t.skills[key])))
       )
         bad()
-      if (Object.keys(r.model).some((key) => key !== 'v' && key !== 'results')) bad()
+      if (Object.keys(r.model).some((key) => key !== 'v' && key !== 'results' && key !== 'guess')) bad()
+      if (
+        r.model.guess !== undefined &&
+        (lesson?.model !== 'trials' || !natural(r.model.guess) || r.model.guess > 10)
+      )
+        bad()
       if (r.model.results !== undefined) {
         const format =
           lesson?.model === 'spinner' ? /^[0-9]$/ : lesson?.model === 'trials' ? /^[01]{1000}$/ : null
