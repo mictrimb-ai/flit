@@ -45,8 +45,8 @@ test('preview the selected image, skip or keep just its three linked prompts in 
         .evaluate((img) => img.naturalWidth),
     )
     .toBe(800)
-  await d.locator('.keep-answer summary').last().click()
-  await expect(d.locator('.keep-answer b').last()).toHaveText('75%')
+  await d.locator('.keep-details[open] .keep-answer summary').last().click()
+  await expect(d.locator('.keep-details[open] .keep-answer b').last()).toHaveText('75%')
   expect(await d.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   await d.locator('#keep-add').click()
   await expect(d).toContainText('3 cards added to Probability · Hard')
