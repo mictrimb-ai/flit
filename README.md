@@ -13,13 +13,15 @@ npm ci
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). The server only serves the bundled app. To use a local copy, run `npm run build` and open `dist/Flit.html` in a current browser that permits local files and site storage. All code, artwork, fonts and the package reader are bundled. No account, API key or external service is required.
+Open [localhost:3000](http://localhost:3000). By default, the server only serves the bundled app. To use a local copy, run `npm run build` and open `dist/Flit.html` in a current browser that permits local files and site storage. All code, artwork, fonts and the package reader are bundled. No account, API key or external service is required.
 
 Optional local server settings live in [`.env.example`](.env.example). Copy it to `.env` to override the host, port or Chromium executable. Personal settings and build output stay out of Git.
 
 ## Explore the tour
 
 Run `npm run build:tour` and open `dist/Flit-Tour.html` in a browser. The file contains the app and 14 interactive examples. Jump to a stop using the menu. Try the growing map at stop 2, a level unlock at stop 3 or a guided problem at stop 13. Choose **Text version** under a hidden label at stop 7 to work from the question alone.
+
+If your browser restricts local files, run `npm run start:tour` after `npm ci`. The default addresses are [the app](http://localhost:3000/) and [the guided tour](http://localhost:3000/tour). Use the same address and port when returning to your own progress.
 
 The tour uses fictional learners in memory. Changing stops, restarting or closing it discards changes. The download button gives you a separate copy of **Flit.html** without sample progress. To save your own work, use that app in a browser with storage and make regular backups.
 

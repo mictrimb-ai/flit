@@ -5,6 +5,7 @@ Use Node.js 24 or later. Run `npm ci`, then `npx playwright install chromium` if
 | Command              | Purpose                                                                  |
 | -------------------- | ------------------------------------------------------------------------ |
 | `npm run format`     | Apply the repository formatting rules                                    |
+| `npm run start:tour` | Serve only the app and the sandboxed tour on the local server            |
 | `npm run build:tour` | Build the standalone app and a sandboxed interactive tour                |
 | `npm run test:tour`  | Check all tour stops, phone layouts, isolation and the full app download |
 | `npm test`           | Run fast tests with Node's test runner                                   |
