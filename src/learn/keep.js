@@ -1,5 +1,5 @@
 import { courseDeck } from './decks.js'
-import { availableNotes, addLessonCards } from './recall.js'
+import { availableNotes, addLessonCards, suggestions } from './recall.js'
 import { icon } from '../icons.js'
 import { diagram, renderBlanks } from '../diagrams.js'
 import { $, btn, count, e } from '../ui.js'
@@ -40,11 +40,12 @@ function preview({ note, rows }) {
    .join('')}</details>`
 }
 function choice(db, entry) {
-  const { key, note, saved, rows } = entry
+  const { key, note, saved, rows, reasons } = entry
   const [title, symbol] = types[note.type]
   const titleText = note.type === 'cloze' ? renderBlanks(note, 'all', false) : e(rows[0].q)
   const deck = saved && db.decks.find((d) => d.id === saved)
   return `<div class="keep-choice ${saved ? 'is-saved' : ''}">
+ ${reasons ? `<div class="keep-reason">${reasons.map((r) => `<span>${icon(r.rating === 1 ? 'RotateCcw' : 'Lightbulb', 15)}${r.rating === 1 ? 'Revisit' : 'With help'} · ${e(r.title)}</span>`).join('')}</div>` : ''}
  <label><input type="checkbox" name="source" value="${key}" ${saved ? 'disabled' : 'checked'}>
  <span><span class="keep-type">${icon(symbol, 16)} ${title} <span>·</span> ${count(rows.length)}</span>
  <span class="keep-prompt">${titleText}</span></span></label>
@@ -55,13 +56,14 @@ export function chooseLessonCards({
   db,
   c,
   lessonId,
+  suggested = false,
   modal,
   dialog,
   chooseDeckInput,
   destination,
   onSaved,
 }) {
-  const entries = availableNotes(db, c, lessonId)
+  const entries = suggested ? suggestions(db, c) : availableNotes(db, c, lessonId)
   if (!entries.length) return
   const all = availableNotes(db, c)
   const first = courseDeck(db, c)?.id ?? all.find((item) => item.saved)?.saved
@@ -78,12 +80,12 @@ export function chooseLessonCards({
     })
     .join('')
   modal(
-    'Lesson cards',
-    `<p>${hasNew ? 'Keep a few ideas in a deck. Linked cards stay together. You can edit them later in Library.' : 'These ideas are already in your decks. Your edits and review dates are saved.'}</p>
+    suggested ? 'Suggested cards' : 'Lesson cards',
+    `<p>${suggested ? 'These prompts revisit ideas you missed or solved with help. Preview each one and keep only what will help you later.' : hasNew ? 'Keep a few ideas in a deck. Linked cards stay together. You can edit them later in Library.' : 'These ideas are already in your decks. Your edits and review dates are saved.'}</p>
  ${hasNew ? `<div class="row keep-tools"><span id="keep-info" aria-live="polite"></span><button type="button" class="link-button" id="keep-toggle">Clear selection</button></div>` : ''}
  <div class="keep-list" tabindex="0" aria-label="Available lesson cards">${content}</div>
  ${hasNew ? chooseDeckInput(first || '', name) : ''}
- <div class="formfoot">${btn('close', hasNew ? 'Cancel' : 'Close')}${hasNew ? '<button type="submit" class="primary" id="keep-add">Add to deck</button>' : ''}</div>`,
+ <div class="formfoot">${btn('close', suggested ? 'Skip' : hasNew ? 'Cancel' : 'Close')}${hasNew ? '<button type="submit" class="primary" id="keep-add">Add to deck</button>' : ''}</div>`,
     (data) => {
       if (!hasNew) return
       const target = destination(data)

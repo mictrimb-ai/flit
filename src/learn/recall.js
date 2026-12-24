@@ -1,5 +1,6 @@
 import { makeCard, uid } from '../engine.js'
 import { noteRows, upsertNote } from '../notes.js'
+import { focusedId, extraNotes } from './practice-notes.js'
 import { diagramNote } from './recall-art.js'
 import { track } from './state.js'
 
@@ -248,11 +249,13 @@ export function availableNotes(db, c, lessonId = '') {
   return c.lessons
     .filter((l) => t.done[l.id] && (!lessonId || l.id === lessonId))
     .flatMap((l) =>
-      Object.entries(c.notes?.[l.id] ?? sources[c.id]?.[l.id] ?? {}).map(([id, note]) => {
-        const key = [c.id, l.id, id].join('-')
-        const rows = note.type === 'basic' ? [note] : noteRows(note)
-        return { lesson: l, key, note, rows, saved: existing.get(key) }
-      }),
+      Object.entries({ ...(c.notes?.[l.id] ?? sources[c.id]?.[l.id]), ...extraNotes(c, l) }).map(
+        ([id, note]) => {
+          const key = [c.id, l.id, id].join('-')
+          const rows = note.type === 'basic' ? [note] : noteRows(note)
+          return { lesson: l, key, note, rows, saved: existing.get(key) }
+        },
+      ),
     )
 }
 export function addLessonCards(db, c, deck, selection) {
@@ -271,4 +274,28 @@ export function addLessonCards(db, c, deck, selection) {
   }
   if (!db.current) db.current = deck.id
   return count
+}
+
+// One linked source can support more than one skill. Prioritise missed
+// ideas and keep the choice short even after a long mixed review.
+export function suggestions(db, c) {
+  const r = track(db, c).run
+  if (!r || r.stage !== 'report' || c.trip) return []
+  const results = r.outcomes.filter((o) => o.rating < 3).sort((a, b) => a.rating - b.rating)
+  if (!results.length) return []
+  const available = new Map(
+    availableNotes(db, c)
+      .filter((n) => !n.saved)
+      .map((n) => [n.key, n]),
+  )
+  const picks = new Map()
+  for (const { key, rating } of results) {
+    const lesson = c.lessons.find((l) => l.skills.includes(key))
+    const id = [c.id, lesson.id, focusedId(c, key)].join('-')
+    const entry = available.get(id)
+    if (!entry || (!picks.has(id) && picks.size >= 3)) continue
+    if (!picks.has(id)) picks.set(id, { ...entry, reasons: [] })
+    picks.get(id).reasons.push({ key, rating, title: c.skills[key].title })
+  }
+  return [...picks.values()]
 }

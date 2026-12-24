@@ -84,7 +84,7 @@ test('all nine schedules and decks survive a round trip with level-specific cloz
       keys.add(c.id + '-' + key)
     }
     if (c.base) {
-      const notes = availableNotes(db, c)
+      const notes = availableNotes(db, c).filter((n) => n.key.endsWith('-rule'))
       assert.equal(notes.length, 6)
       assert.ok(notes.every((n) => n.note.type === 'cloze' && n.rows.length === 1))
       assert.equal(

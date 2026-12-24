@@ -39,7 +39,8 @@
 ## 6. Learning from a miss
 
 - [x] Let learners make a prediction, compare one outcome with a longer run and inspect the distribution of short runs using the same draws.
-- [ ] Suggest a small selection of cards for specific skills that needed help, with an explanation and a choice to skip.
+- [x] Match each of the 126 skills to an optional lesson prompt. Show which result led to it, with a preview and a choice to skip.
+- [x] Add editable image occlusion to each advanced course level.
 - [x] Offer a correct example, a missing step and an independent attempt from each missed result or concept.
 - [ ] Test whether this optional support helps learners choose the right method on unfamiliar problems a week later.
 

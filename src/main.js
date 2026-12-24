@@ -881,8 +881,10 @@ function action(act, id) {
     case 'quick-close':
       leaveQuick()
       break
+    case 'suggested-cards':
     case 'lesson-cards':
       chooseLessonCards({
+        suggested: act === 'suggested-cards',
         db,
         c: currentCourse(db),
         lessonId: id,
