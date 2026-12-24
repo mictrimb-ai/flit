@@ -27,11 +27,23 @@ On return, Home offers a saved quick session or your most recently active unfini
 
 ## Explore the tour
 
-Run `npm run build:tour` and open `dist/Flit-Tour.html` in a browser. The file contains the app and 14 interactive examples. Jump to a stop using the menu. Try a challenge at stop 1, the growing map at stop 2, a level unlock at stop 3 or a guided problem at stop 13. Choose **Text version** under a hidden label at stop 7 to work from the question alone.
+Run `npm run build:tour` and open `dist/Flit-Tour.html` in a browser. The file contains the app and 15 interactive examples. Jump to a stop using the menu. Try a challenge at stop 1, the growing map at stop 2, a level unlock at stop 3 or a guided problem at stop 13. Try the link between two subjects at stop 15. Choose **Text version** under a hidden label at stop 7 to work from the question alone.
 
 If your browser restricts local files, run `npm run start:tour` after `npm ci`. The default addresses are [the app](http://localhost:3000/) and [the guided tour](http://localhost:3000/tour). Use the same address and port when returning to your own progress.
 
 The tour uses fictional learners in memory. Changing stops, restarting or closing it discards changes. The download button gives you a separate copy of **Flit.html** without sample progress. To save your own work, use that app in a browser with storage and make regular backups.
+
+## Connect two courses
+
+Once you have tried both ideas in a pair, **Across courses** appears under the course list on Home. For example, try the first lesson in both Linear equations and Ratios & percentages. The picnic train problem uses the volume of a whole drink to work out a delivery charge.
+
+![Two ideas from different courses linked on Home](docs/across.png)
+
+- Use the arrows to switch between the available pairs, or select a bubble to go straight to its course map. The same problem appears under **Across courses** on either idea’s map.
+- Choose **Try the problem**. Enter a number, fraction or calculation and check it, or reveal both steps. **New numbers** gives another version of the same problem.
+- **Make a card** opens an editable draft. You can change the deck, question, answer or explanation. Only saving the draft creates a card. A matching question already in your library prevents a second suggestion.
+
+Each pair of subjects has one problem at each of the three levels, with six versions per problem. This activity is for practice. It leaves course drafts, results, bubble colours and review dates unchanged.
 
 ## Take a course
 

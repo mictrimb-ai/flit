@@ -1,3 +1,4 @@
+import { acrossSection } from '../across/ui.js'
 import { icon as I } from '../icons.js'
 import { e, btn, count } from '../ui.js'
 import { family } from '../learn/advancement.js'
@@ -152,6 +153,7 @@ export function landing(db) {
  ${jump('trips', 'Field trips', 'link-button', 'Compass')}</div>
  <div class="home-courses">${catalog.map((c) => homeCourse(db, c)).join('')}</div>
  </section>
+ ${acrossSection(db)}
  <div class="home-tools">
  <div><h2>Bring your own material</h2><p>Make flashcards with text, fill-in-the-blanks or hidden parts of a picture.</p></div>
  <div class="actions">${btn('add', 'Create cards', 'Plus')}${btn('import', 'Import cards', 'Upload')}</div>

@@ -1,3 +1,4 @@
+import { crossLinks } from '../across/ui.js'
 import { guideButton } from './coach.js'
 import { explanationControls } from './connect-ui.js'
 import { icon as I } from '../icons.js'
@@ -52,7 +53,7 @@ function strands(graph, points, pick, mini = false, cls = '') {
     : ''
   return `<svg class="strands ${cls}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}${dots}</svg>`
 }
-function inspector(graph, node, from, allowNew) {
+function inspector(graph, node, from, allowNew, acrossLinks) {
   const { record: r, lesson, label, key } = node
   const [status, icon] = grades[r.last]
   const connected = graph.edges
@@ -88,6 +89,7 @@ function inspector(graph, node, from, allowNew) {
  ${connected[0].reason ? `<p class="mind-why"><b>With ${e(connected[0].other.label)}</b> · ${e(connected[0].reason)}</p>` : ''}`
      : '<p>Another related idea will add a connection here.</p>'
  }
+ ${acrossLinks}
  <button class="link-button mind-return" type="button" data-return-map>Back to bubbles ${I('ArrowUp', 15)}</button>
  </section>`
 }
@@ -135,7 +137,7 @@ export function mapContent(c, t, selected, from, db, scope) {
  ${all ? '<div class="band-scroll" tabindex="0" role="region" aria-label="All learned concepts">' : ''}
  <div class="mind-plot ${clusters >= 4 ? 'double' : ''}" style="--rows:${all ? slimBands.rows : clusters};--band-rows:${wideBands?.rows ?? 1}">${all ? bandLabels(wideBands, slimBands) : ''}${strands(graph, wide, node.key, false, 'wide-web')}${strands(graph, narrow, node.key, false, 'slim-web')}${bubbles}</div>${all ? '</div>' : ''}
  <p>${edges.some((l) => l.personal) ? 'Purple lines are yours. ' : ''}${all ? 'Dashed lines connect levels.' : 'Choose a bubble to see its links.'} Borders show your latest first attempt.</p>
- </div>${inspector(graph, node, from, atlas?.nodes.length > 1)}</div>`
+ </div>${inspector(graph, node, from, atlas?.nodes.length > 1, db ? crossLinks(db, all ? node.key : c.id + '/' + node.key) : '')}</div>`
 }
 export function mindMap(c, t, db) {
   const graph = network(c, t, db)

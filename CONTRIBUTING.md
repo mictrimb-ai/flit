@@ -14,6 +14,7 @@ Use Node.js 24 or later. Run `npm ci`, then `npx playwright install chromium` if
 
 ## Code map
 
+- `src/home` renders Home, recommends the next activity from existing records and runs unscored prediction experiments. `src/across` links tried concepts by course ID and skill key. Cross-course problems leave grading to the original courses. Test each variant from the quantities in its question.
 - `src/starter.js` creates an empty profile. The original populated collection is a migration fixture in `tests/legacy.js`. `src/learn/decks.js` links a level to a deck by ID, independent of its name.
 - `src/main.js` coordinates navigation, review sessions, the library and forms.
 - `src/engine.js` contains the scheduler adapter, answer comparison and validation.

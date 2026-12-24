@@ -36,6 +36,7 @@ const css = [
   'learn/coach',
   'home/landing',
   'home/sample',
+  'across/links',
 ]
   .map((name) => fs.readFileSync('src/' + name + '.css', 'utf8'))
   .join('\n')

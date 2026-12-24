@@ -1,3 +1,4 @@
+import { openStory, switchPair } from './across/ui.js'
 import { landing } from './home/landing.js'
 import { openSample } from './home/sample.js'
 import { composerFields, activateComposer } from './composer.js'
@@ -878,6 +879,21 @@ function action(act, id) {
       heading.scrollIntoView({ block: 'start' })
       break
     }
+    case 'across-switch':
+      return switchPair(db, id)
+    case 'across-try':
+      return openStory({
+        id,
+        db,
+        modal,
+        dialog,
+        compose: (copy) => {
+          cardEditor(null, copy.deck)
+          for (const key of ['q', 'a', 'note'])
+            dialog.querySelector('[data-form=basic] [name=' + key + ']').value = copy[key]
+          dialog.querySelector('[data-form=basic] details').open = true
+        },
+      })
     case 'home-sample':
       return openSample({ db, modal, dialog })
     case 'filter-deck':
