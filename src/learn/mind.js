@@ -1,3 +1,4 @@
+import { explanationControls } from './connect-ui.js'
 import { icon as I } from '../icons.js'
 import { count, e } from '../ui.js'
 import { network, courseNetwork, bandLayout, bandLabels } from './course-network.js'
@@ -32,12 +33,12 @@ function layout({ nodes, clusters }, phone) {
 }
 function strands(graph, points, pick, mini = false, cls = '') {
   const lines = graph.edges
-    .map(({ a, b, bridge }, index) => {
+    .map(({ a, b, bridge, personal }, index) => {
       const [x, y] = points.get(a)
       const [end, v] = points.get(b)
       const active = pick === a || pick === b
       const bend = (index % 2 ? 1 : -1) * (graph.bands?.length ? 0.036 : 0.075)
-      return `<path class="${active ? 'lit' : ''} ${bridge ? 'cross-level' : ''}" d="M${x},${y} Q${(x + end) / 2 + (v - y) * bend},${(y + v) / 2 - (end - x) * bend} ${end},${v}" vector-effect="non-scaling-stroke"/>`
+      return `<path class="${active ? 'lit' : ''} ${bridge ? 'cross-level' : ''} ${personal ? 'authored' : ''}" d="M${x},${y} Q${(x + end) / 2 + (v - y) * bend},${(y + v) / 2 - (end - x) * bend} ${end},${v}" vector-effect="non-scaling-stroke"/>`
     })
     .join('')
   const dots = mini
@@ -50,25 +51,26 @@ function strands(graph, points, pick, mini = false, cls = '') {
     : ''
   return `<svg class="strands ${cls}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}${dots}</svg>`
 }
-function inspector(graph, node, from) {
+function inspector(graph, node, from, allowNew) {
   const { record: r, lesson, label, key } = node
   const [status, icon] = grades[r.last]
   const connected = graph.edges
     .filter((link) => link.a === key || link.b === key)
     .map((link) => {
       const other = graph.nodes.find((n) => n.key === (link.a === key ? link.b : link.a))
-      return { other, reason: link.reason }
+      return { other, reason: link.reason, personal: link.personal }
     })
     .sort(
       (a, b) =>
         Number(b.other.key === from) - Number(a.other.key === from) ||
+        Number(!!b.personal) - Number(!!a.personal) ||
         Number(b.other.owner !== node.owner) - Number(a.other.owner !== node.owner) ||
         Number(a.other.lesson === lesson) - Number(b.other.lesson === lesson),
     )
   const nearby = connected
     .map(
-      ({ other }) =>
-        `<button type="button" data-concept="${other.key}">${other.owner !== node.owner ? e(other.owner.level) + ' · ' : ''}${e(other.label)}${I('ArrowUpRight', 14)}</button>`,
+      ({ other, personal }) =>
+        `<button type="button" data-concept="${other.key}" ${personal ? 'class="personal-link"' : ''}>${personal ? I('Pencil', 13) : ''}${other.owner !== node.owner ? e(other.owner.level) + ' · ' : ''}${e(other.label)}${I('ArrowUpRight', 14)}</button>`,
     )
     .join('')
   return `<section class="mind-info" tabindex="-1" aria-label="Selected concept">
@@ -77,17 +79,18 @@ function inspector(graph, node, from) {
  <p>${e(node.meaning)}</p>
  <div class="mind-record">${r.independent} of ${r.seen} independent${r.selfCheck ? ' · Self-checked' : ''}${r.repeated ? ' · Repeated after a day' : ''}</div>
  <button type="button" class="primary" data-learn="single" ${node.owner ? 'data-course="' + node.owner.id + '"' : ''} data-key="${node.skill ?? key}">${I('Play', 15, true)}Practice this idea</button>
+ ${explanationControls(node, connected, allowNew)}
  ${
    connected.length
      ? `<h4>Connected ideas</h4><div class="mind-links">${nearby}</div>
- <p class="mind-why"><b>With ${e(connected[0].other.label)}</b> · ${e(connected[0].reason)}</p>`
+ ${connected[0].reason ? `<p class="mind-why"><b>With ${e(connected[0].other.label)}</b> · ${e(connected[0].reason)}</p>` : ''}`
      : '<p>Another related idea will add a connection here.</p>'
  }
  <button class="link-button mind-return" type="button" data-return-map>Back to bubbles ${I('ArrowUp', 15)}</button>
  </section>`
 }
 export function mapContent(c, t, selected, from, db, scope) {
-  const local = network(c, t)
+  const local = network(c, t, db)
   const atlas = db ? courseNetwork(db, c) : null
   const toggle = atlas?.nodes.length > local.nodes.length
   const all = toggle && (scope === 'all' || (!local.nodes.length && !scope))
@@ -129,16 +132,18 @@ export function mapContent(c, t, selected, from, db, scope) {
  <div class="mind-legend">${legend}</div>
  ${all ? '<div class="band-scroll" tabindex="0" role="region" aria-label="All learned concepts">' : ''}
  <div class="mind-plot ${clusters >= 4 ? 'double' : ''}" style="--rows:${all ? slimBands.rows : clusters};--band-rows:${wideBands?.rows ?? 1}">${all ? bandLabels(wideBands, slimBands) : ''}${strands(graph, wide, node.key, false, 'wide-web')}${strands(graph, narrow, node.key, false, 'slim-web')}${bubbles}</div>${all ? '</div>' : ''}
- <p>${all ? 'Dashed lines connect levels.' : 'Choose a bubble to see its links.'} Borders show your latest first attempt.</p>
- </div>${inspector(graph, node, from)}</div>`
+ <p>${edges.some((l) => l.personal) ? 'Purple lines are yours. ' : ''}${all ? 'Dashed lines connect levels.' : 'Choose a bubble to see its links.'} Borders show your latest first attempt.</p>
+ </div>${inspector(graph, node, from, atlas?.nodes.length > 1)}</div>`
 }
 export function mindMap(c, t, db) {
-  const graph = network(c, t)
+  const graph = network(c, t, db)
   const n = graph.nodes.length
-  const total = db ? courseNetwork(db, c).nodes.length : n
+  const across = db ? courseNetwork(db, c) : null
+  const total = across?.nodes.length ?? n
+  const own = across?.edges.filter((l) => l.personal).length
   return `<details class="mind-map panel" data-track="${c.id}"><summary>
  <span class="mind-symbol">${I('Waypoints', 23)}</span><span><strong>Concept map</strong>
- <small>${total > n && n ? e(c.level) + ' · ' : ''}${n ? count(n, 'concept') + ' · ' + count(graph.edges.length, 'connection') : total ? 'No attempts at this level' : 'See ideas connect as you learn'}${total > n ? ' · ' + total + ' across levels' : ''}</small></span>
+ <small>${total > n && n ? e(c.level) + ' · ' : ''}${n ? count(n, 'concept') + ' · ' + count(graph.edges.length, 'connection') : total ? 'No attempts at this level' : 'See ideas connect as you learn'}${total > n ? ' · ' + total + ' across levels' : ''}${own ? ' · ' + count(own, 'personal link') : ''}</small></span>
  ${n ? strands(graph, layout(graph, false), null, true, 'mini-web') : ''}
  <span class="mind-chevron">${I('ChevronDown', 20)}</span></summary>
  <div class="mind-stage">${mapContent(c, t, undefined, undefined, db)}</div></details>`

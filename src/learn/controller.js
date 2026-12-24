@@ -1,4 +1,5 @@
-import { mapContent } from './mind.js'
+import { connectionPicker } from './connect-ui.js'
+import { mapContent, mindMap } from './mind.js'
 import { enroll } from './decks.js'
 import { trips, route } from './trip-problems.js'
 import { readPlan } from './quick.js'
@@ -92,7 +93,7 @@ function changeModel(control, value, r, lesson) {
       })
   }
 }
-export function connectLearning({ getDB, save, show, modal, close }) {
+export function connectLearning({ getDB, save, show, modal, close, toast }) {
   let dirty = false,
     writing
   function flush() {
@@ -181,10 +182,50 @@ export function connectLearning({ getDB, save, show, modal, close }) {
     submit()
   })
   document.addEventListener('click', (ev) => {
+    const linker = ev.target.closest('[data-draw-link],[data-edit-link]')
+    if (linker) {
+      const box = linker.closest('.mind-stage'),
+        db = getDB(),
+        c = selected(db),
+        t = track(db, c)
+      connectionPicker({
+        box,
+        db,
+        c,
+        modal,
+        close,
+        edit: linker.dataset.editLink,
+        finish: (a, b, notice) => {
+          const all =
+            !!box.querySelector('.band-scroll') || ![a, b].every((key) => key.startsWith(c.id + '/'))
+          const old = box.closest('.mind-map')
+          const scroll = box.querySelector('.band-scroll')?.scrollTop ?? 0
+          const scope = all ? 'all' : 'level'
+          const key = (addr) => (all ? addr : addr.slice(c.id.length + 1))
+          const fragment = document.createElement('template')
+          fragment.innerHTML = mindMap(c, t, db)
+          old.querySelector('summary').innerHTML = fragment.content.querySelector('summary').innerHTML
+          box.innerHTML = mapContent(c, t, key(a), key(b), db, scope)
+          const scroller = box.querySelector('.band-scroll')
+          if (scroller) scroller.scrollTop = scroll
+          const focus = box.querySelector('.my-reason button') ?? box.querySelector('[data-draw-link]')
+          focus?.focus({ preventScroll: true })
+          box.querySelector('.mind-info').scrollIntoView({ block: 'nearest' })
+          save(db)
+          toast(notice)
+        },
+      })
+      return
+    }
     const pin = ev.target.closest('button[data-concept],button[data-return-map],button[data-map-scope]')
     if (pin) {
       const box = pin.closest('.mind-stage')
       const key = pin.dataset.concept
+      const picker = box.querySelector('.link-pick')
+      if (picker && key) {
+        picker.pick(key)
+        return
+      }
       if (pin.hasAttribute('data-return-map')) {
         box.querySelector('.bubble[aria-pressed=true]').focus()
         return

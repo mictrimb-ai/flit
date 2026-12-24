@@ -1,3 +1,4 @@
+import { annotate } from './connections.js'
 import { concepts, links } from './concepts.js'
 import { levelsFor } from './catalog.js'
 import { bridges } from './bridges.js'
@@ -31,7 +32,7 @@ export function courseNetwork(db, c) {
       if (ids.has(a) && ids.has(b)) graph.edges.push({ a, b, reason, bridge: true })
     }
   }
-  return graph
+  return annotate(graph, db)
 }
 // Use a common SVG coordinate system for level bands and connections.
 // A row of empty space is never reserved for a concept still to be learned.
@@ -66,7 +67,7 @@ export function bandLabels(wide, slim) {
     .join('')
 }
 
-export function network(c, t) {
+export function network(c, t, db) {
   const names = c.concepts ?? concepts[c.id]
   const nodes = []
   const edges = []
@@ -94,5 +95,5 @@ export function network(c, t) {
     clusters++
   }
   for (const row of c.links ?? links[c.id]) join(...row)
-  return { nodes, edges, clusters }
+  return annotate({ nodes, edges, clusters }, db, c)
 }

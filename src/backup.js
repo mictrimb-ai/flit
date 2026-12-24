@@ -23,6 +23,7 @@ export function inventory(db) {
     Decks: db.decks.length,
     Cards: db.cards.length,
     'Uploaded images': Object.keys(db.images || {}).length,
+    'Personal connections': db.learning?.connections?.length ?? 0,
     'Lessons finished': total(classes, 'done'),
     'Field decisions tried': total(trips, 'skills'),
     'Reviews logged': db.logs.length,
