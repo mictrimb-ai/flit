@@ -1,6 +1,6 @@
 import { validate } from './engine.js'
 import { validateLearning } from './learn/state.js'
-import { catalog } from './learn/catalog.js'
+import { allCourses as catalog } from './learn/catalog.js'
 import { btn, buttons, e, count } from './ui.js'
 export function readBackup(text) {
   let data

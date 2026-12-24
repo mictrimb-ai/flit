@@ -2,7 +2,7 @@ import { e, count, btn } from '../ui.js'
 import { icon as I } from '../icons.js'
 import { sessionPlan, readPlan } from './quick.js'
 import { trips } from './trip-problems.js'
-import { catalog } from './catalog.js'
+import { allCourses as catalog } from './catalog.js'
 
 const description = {
   trip: ['Compass', 'Field decision', 'Try a new setting before seeing related cards. Practice only.'],
@@ -61,7 +61,10 @@ const statusLabel = {
 }
 function itemLabel(db, row) {
   if (row.kind === 'trip') return trips.find((c) => c.id === row.owner).title
-  if (row.kind === 'skill') return catalog.find((c) => c.id === row.owner).title
+  if (row.kind === 'skill') {
+    const c = catalog.find((c) => c.id === row.owner)
+    return c.title + ' · ' + c.level
+  }
   return db.decks.find((d) => d.id === row.owner)?.name || 'Removed deck'
 }
 export function quickPlanDialog({ db, modal, close, launch, summary = false }) {

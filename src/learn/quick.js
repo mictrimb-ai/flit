@@ -1,7 +1,7 @@
 import { day, due } from '../engine.js'
 import { idString } from '../notes.js'
 import { trips, readyFor } from './trip-problems.js'
-import { catalog } from './catalog.js'
+import { allCourses as catalog } from './catalog.js'
 
 // A plan contains references and starting counters only. The scheduler and
 // actual activity records remain authoritative after undo, restore, or review elsewhere.

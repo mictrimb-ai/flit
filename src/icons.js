@@ -1,4 +1,5 @@
 import {
+  LockKeyhole,
   Layers,
   Layers2,
   BookOpen,
@@ -77,6 +78,7 @@ import {
   Pause,
 } from 'lucide'
 const icons = {
+  LockKeyhole,
   Layers,
   Layers2,
   BookOpen,

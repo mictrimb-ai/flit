@@ -30,6 +30,18 @@ In **Probability**, design a prize booth at a lantern fair. Spin a wheel, count 
 - An independent answer, a solution with help and a miss are recorded separately. A retry keeps the original result. **Review later** ends that problem as a miss. A completed course means you have worked through its lessons. It does not certify mastery.
 - **Spaced review** revisits skills when due with changing examples. **Practice tricky skills** and **Mix learned skills** offer extra practice. These rounds update what you most recently solved independently and leave FSRS review dates alone.
 
+## Advance through a course
+
+Each course has **Beginner**, **Intermediate** and **Hard**. Select a locked level to preview its six lessons. Finish all six lessons at your current level and solve at least two thirds of its different skills independently to advance. Beginner needs 12 of 18, Intermediate needs 8 of 12. Each skill counts once. A fresh practice problem can earn a missing skill and later misses never close an earned level. Progress and review schedules are separate for each level.
+
+| Course               | Intermediate                                          | Hard                                                                 |
+| -------------------- | ----------------------------------------------------- | -------------------------------------------------------------------- |
+| Linear equations     | Recover fares, chase times and whole-number limits    | Solve systems, tiered prices and capacity decisions                  |
+| Ratios & percentages | Adjust for waste, reverse discounts and compare costs | Balance blends, pool rates and price a promotion                     |
+| Probability          | Condition on a clue, combine paths and price a game   | Reverse a probability tree, count repeated events and audit jackpots |
+
+Each new lesson includes a step-by-step worked example and two problems with changing numbers. Use **Predict**, **Set up**, **Solve** and **Check** to reveal the reasoning. The example uses separate values. Starting a lesson creates the matching deck. Browsing or unlocking a level leaves the library unchanged. Field trips link to Beginner lessons.
+
 ## Watch ideas connect
 
 Open **Concept map** on a course or **View concept map** after a lesson. Each rated problem reveals a concept and connects it to related concepts you have already tried. Select a bubble to see its meaning, follow a link to find the reason for the connection or practice that idea directly.
@@ -65,7 +77,7 @@ Open **Skill breakdown** under a course path to revisit one skill. The play butt
 
 ## Keep the ideas from a lesson
 
-At the end of a lesson, select **Choose cards**. You can also return to **Lesson cards** on the course path. Preview the prompts, choose the ideas to keep and add them to a new or existing deck. There are 62 optional prompts across the three courses, including five editable diagrams.
+At the end of a lesson, select **Choose cards**. You can also return to **Lesson cards** on the course path. Preview the prompts, choose the ideas to keep and add them to a new or existing deck. The Beginner courses offer 62 optional prompts including five editable diagrams. The other six levels add 36 optional cloze prompts.
 
 A linked group stays together when saved. Revisiting the lesson preserves your edits, bookmarks and review history. Delete a whole note in Library if you want to add its original version again. Card reviews and fresh course problems keep separate schedules.
 

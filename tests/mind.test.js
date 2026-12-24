@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { catalog } from '../src/learn/catalog.js'
+import { allCourses as catalog } from '../src/learn/catalog.js'
 import { network, mapContent } from '../src/learn/mind.js'
 import { links } from '../src/learn/concepts.js'
 
