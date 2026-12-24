@@ -1106,7 +1106,7 @@ document.addEventListener('keydown', (ev) => {
 // Keep due counts current when a review interval elapses in an open tab.
 let dueKey = ''
 function tick() {
-  if (!db || dialog.open) return
+  if (!db || dialog.open || $('.mind-map[open]')) return
   const next = day() + ':' + db.cards.filter((c) => due(c)).length + ':' + dueTotal(db)
   if (next !== dueKey) {
     dueKey = next
