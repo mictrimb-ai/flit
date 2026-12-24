@@ -6,7 +6,7 @@ const night = '#202447',
   sun = '#fff4b8'
 const ring = (r, color, width) =>
   `<circle r="${r}" fill="none" stroke="${color}" stroke-width="${width}"/>`
-const wheel = () => {
+export const fairWheel = (x = 453, y = 142) => {
   const cabin = (i) =>
     group(
       'translate(0 -100) rotate(' + -i * 30 + ')',
@@ -17,7 +17,7 @@ const wheel = () => {
         rect(-1, 4, 2, 11, night),
     )
   return group(
-    'translate(453 142)',
+    `translate(${x} ${y})`,
     many(12, (i) =>
       group(
         `rotate(${i * 30})`,
@@ -38,7 +38,7 @@ const wheel = () => {
       path('M0-12 3-4 12-4 5 2 8 10 0 6 -8 10 -5 2 -12-4 -3-4Z', sun),
   )
 }
-const tent = (x, y, k, color) =>
+export const tent = (x, y, k, color) =>
   group(
     `translate(${x} ${y}) scale(${k})`,
     rect(-55, -58, 110, 58, '#673867') +
@@ -112,7 +112,7 @@ export function festival() {
           ),
         ),
       ) +
-      wheel() +
+      fairWheel() +
       tent(315, 273, 0.96, '#e34f66') +
       tent(224, 279, 0.76, '#279eac') +
       tent(604, 272, 1.34, '#f04e64') +

@@ -38,7 +38,7 @@ try {
   await page.goto('http://flit.test/tour')
   const frame = page.frameLocator('iframe')
   const targets = [
-    '.feature',
+    '.welcome',
     '.mind-map[open] .bubble',
     '.level-target [data-learn=single]',
     '.worked',
@@ -73,7 +73,19 @@ try {
     for (let i = 0; i < targets.length; i++) {
       await start(i, i || width !== 1360 ? 'next' : null)
       if (process.env.FLIT_TOUR_SCREENSHOTS && width !== 375)
-        await page.screenshot({ path: 'dist/tour-' + width + '-' + i + '.png' })
+        await page.screenshot({ animations: 'disabled', path: 'dist/tour-' + width + '-' + i + '.png' })
+      if (i === 0) {
+        await click('[data-act=home-sample]')
+        await click('[data-answer="0"]')
+        await frame.locator('#sample-slider').press('ArrowLeft')
+        assert.match(
+          await frame.locator('.sample-control [role=status]').innerText(),
+          /Both passes cost/,
+        )
+        await click('[data-another]')
+        assert.equal(await frame.locator('#modal-name').innerText(), 'The cherry stand')
+        await click('[data-act=close]')
+      }
       if (width !== 1360) continue
       if (i === 1) {
         assert.equal(await frame.locator('.bubble').count(), 18)
@@ -175,15 +187,15 @@ try {
   assert.deepEqual(errors, [])
   console.log('Live activities, download integrity and isolation passed.')
   await page.goto('http://flit.test/app')
-  await page.locator('.feature').waitFor()
-  await page.locator('.tile[data-key=festival]').click()
+  await page.locator('.welcome').waitFor()
+  await page.locator('.home-course[data-key=festival]').click()
   await page.locator('.itinerary [data-key="4"]').click()
   await page.locator('[data-predict]').selectOption('4')
   await page.locator('[data-trial]').click()
   await page.locator('.set-results summary').click()
   const before = await page.locator('.set-column b').allTextContents()
   await page.reload()
-  await page.locator('.feature [data-learn=resume]').click()
+  await page.locator('.welcome [data-learn=home-resume]').click()
   assert.deepEqual(await page.locator('.set-column b').allTextContents(), before)
   assert.equal(await page.locator('#warning').innerText(), '')
   assert.deepEqual(errors, [])

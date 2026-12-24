@@ -1,3 +1,5 @@
+import { landing } from './home/landing.js'
+import { openSample } from './home/sample.js'
 import { composerFields, activateComposer } from './composer.js'
 import { shelf } from './learn/shelf.js'
 import { courseView, courseActive, connectLearning, resetCourses } from './learn/controller.js'
@@ -35,7 +37,7 @@ const app = $('#app'),
   dialog = $('#dialog')
 const labels = ['Again', 'Hard', 'Good', 'Easy']
 let db,
-  section = 'Courses',
+  section = location.hash.toLowerCase() === '#courses' ? 'Courses' : 'Home',
   focus = false,
   session,
   revealed = false,
@@ -100,8 +102,9 @@ function practice(cards, title) {
 }
 function header() {
   return `<header><div class="wrapper bar">
- <button class="brand" data-act="nav" data-to="Courses" aria-label="Flit home">${bird}Flit</button>
+ <button class="brand" data-act="nav" data-to="Home" aria-label="Flit home">${bird}Flit</button>
  <nav aria-label="Main">${[
+   ['Home', 'House'],
    ['Courses', 'BookOpen'],
    ['Study', 'Layers'],
    ['Library', 'LibraryBig'],
@@ -304,13 +307,16 @@ function render() {
   document.title = 'Flit · ' + section
   app.innerHTML =
     ((focus && section === 'Study') || (section === 'Courses' && courseActive(db)) ? '' : header()) +
-    (section === 'Courses'
-      ? courseView(db)
-      : section === 'Study'
-        ? study()
-        : section === 'Library'
-          ? library()
-          : progress())
+    (section === 'Home'
+      ? landing(db)
+      : section === 'Courses'
+        ? courseView(db)
+        : section === 'Study'
+          ? study()
+          : section === 'Library'
+            ? library()
+            : progress())
+  if (section === 'Home') dueKey = dueSignature()
   if ($('#typed') && !dialog.open && window.innerWidth > 670) $('#typed').focus({ preventScroll: true })
 }
 function reveal() {
@@ -866,6 +872,14 @@ function launchQuick() {
 function action(act, id) {
   const c = (id && card(id)) || live()
   switch (act) {
+    case 'explore': {
+      const heading = $('#home-courses')
+      heading.focus({ preventScroll: true })
+      heading.scrollIntoView({ block: 'start' })
+      break
+    }
+    case 'home-sample':
+      return openSample({ db, modal, dialog })
     case 'filter-deck':
       libID = libID === id ? '' : id
       filter = query = ''
@@ -1061,7 +1075,7 @@ document.addEventListener('click', (ev) => {
   const { act, id, to } = b.dataset
   if (act === 'nav') {
     focus = false
-    if (to === 'Courses') {
+    if (to === 'Courses' || to === 'Home') {
       if (session.quick) start()
       resetCourses()
       lastAction = null
@@ -1114,10 +1128,14 @@ document.addEventListener('keydown', (ev) => {
 })
 // Keep due counts current when a review interval elapses in an open tab.
 let dueKey = ''
+function dueSignature() {
+  return day() + ':' + db.cards.filter((c) => due(c)).length + ':' + dueTotal(db)
+}
 function tick() {
   if (!db || dialog.open || $('.mind-map[open]')) return
-  const next = day() + ':' + db.cards.filter((c) => due(c)).length + ':' + dueTotal(db)
+  const next = dueSignature()
   if (next !== dueKey) {
+    if (section === 'Home' && app.contains(document.activeElement)) return
     dueKey = next
     if (section === 'Study') {
       if (!live() && !session.practice) {
@@ -1125,7 +1143,7 @@ function tick() {
         render()
       } else if ($('aside')) $('aside').outerHTML = side()
     }
-    if (section === 'Progress') render()
+    if (section === 'Progress' || section === 'Home') render()
     if (section === 'Courses' && !courseActive(db)) render()
     if (section === 'Library') $('#results').innerHTML = results()
   }

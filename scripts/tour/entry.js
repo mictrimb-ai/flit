@@ -1,6 +1,7 @@
 import { ready, compareBackup } from '../../src/main.js'
 
 ready.then(() => {
+  if (window.stages.length) document.querySelector('nav [data-to="Courses"]').click()
   for (const step of window.stages) {
     if (step === 'restore-preview') {
       compareBackup(window.alternate, 'Sample backup · Tour only')

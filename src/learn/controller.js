@@ -7,7 +7,7 @@ import { readPlan } from './quick.js'
 import { tripPage } from './trips.js'
 import { runExperiment } from './festival-models.js'
 import { $, e, buttons, count } from '../ui.js'
-import { family, unlocked } from './advancement.js'
+import { family, unlocked, milestones } from './advancement.js'
 import { lockedPreview } from './levels-ui.js'
 import { catalog, preferred, allCourses, findCourse } from './catalog.js'
 import { home, selected, jump, cardTile } from './home.js'
@@ -17,6 +17,7 @@ import {
   track,
   progress,
   lessonById,
+  nextLesson,
   knownSkills,
   needsWork,
   dueSkills,
@@ -313,6 +314,27 @@ export function connectLearning({ getDB, save, show, modal, close, toast }) {
       } else launch()
     }
     switch (key) {
+      case 'home-next':
+      case 'home-practice':
+      case 'home-resume': {
+        const course = findCourse(id)
+        if (!course || !unlocked(db, course)) return
+        const record = track(db, course)
+        if (key === 'home-resume') {
+          if (!record.run) return
+          destination = null
+          progress(db, course)
+          return view('player')
+        }
+        if (key === 'home-practice') {
+          const { remaining } = milestones(db, course)
+          if (remaining.length) return start(-1, 'practice', [remaining[0]], course)
+          return
+        }
+        const index = nextLesson(record, course)
+        if (index >= 0) return start(index, 'lesson', [], course)
+        return
+      }
       case 'trip-lesson': {
         const [courseId, lessonId] = id.split('/')
         const course = catalog.find((c) => c.id === courseId)
@@ -382,7 +404,7 @@ export function connectLearning({ getDB, save, show, modal, close, toast }) {
         close()
         progress(db, target)
         view('outline')
-        if (key === 'level') {
+        if (key === 'level' || b.closest('.landing') || b.closest('.sample-dialog')) {
           const h = $('.feature h1')
           h.tabIndex = -1
           h.focus({ preventScroll: true })

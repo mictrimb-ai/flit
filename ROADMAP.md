@@ -58,6 +58,9 @@
 
 - [x] Package a 14-stop offline tour with isolated sample progress and a download of the standalone app.
 - [x] Exercise the interactive stops and verify that the downloaded file matches the tested build.
+- [x] Give all three subjects equal space on Home. Let people make a prediction and experiment without creating any cards.
+- [x] Bring unfinished work, scheduled reviews and the next lesson back to Home. Preserve drafts while browsing.
+- [ ] Watch a new learner find a course, leave mid-problem and pick up the draft the next day.
 
 ## Longer term
 
