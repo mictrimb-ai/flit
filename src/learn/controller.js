@@ -181,23 +181,48 @@ export function connectLearning({ getDB, save, show, modal, close }) {
     submit()
   })
   document.addEventListener('click', (ev) => {
-    const pin = ev.target.closest('button[data-concept],button[data-return-map]')
+    const pin = ev.target.closest('button[data-concept],button[data-return-map],button[data-map-scope]')
     if (pin) {
       const box = pin.closest('.mind-stage')
       const key = pin.dataset.concept
-      if (!key) {
+      if (pin.hasAttribute('data-return-map')) {
         box.querySelector('.bubble[aria-pressed=true]').focus()
         return
       }
       const db = getDB(),
         c = selected(db),
         t = track(db, c)
-      if (!Object.hasOwn(t.skills, key)) return
       const fromLink = pin.closest('.mind-links')
       const from = box.querySelector('.bubble[aria-pressed=true]')?.dataset.concept
-      box.innerHTML = mapContent(c, t, key, from)
+      const toggle = pin.dataset.mapScope
+      const before = box.querySelector('.band-scroll')
+      const scope = toggle ?? (before ? 'all' : 'level')
+      const previousOffset = before?.scrollTop ?? 0
+      const carry =
+        from &&
+        (scope === 'all' && !before
+          ? c.id + '/' + from
+          : scope === 'level' && before
+            ? from.startsWith(c.id + '/')
+              ? from.slice(c.id.length + 1)
+              : null
+            : from)
+      box.innerHTML = mapContent(c, t, key ?? carry, from, db, scope)
       const detail = box.querySelector('.mind-info')
       const bubble = box.querySelector('.bubble[aria-pressed=true]')
+      const scroll = box.querySelector('.band-scroll')
+      if (scroll && bubble) {
+        scroll.scrollTop = previousOffset
+        const rect = bubble.getBoundingClientRect(),
+          view = scroll.getBoundingClientRect()
+        if (rect.top < view.top + 8 || rect.bottom > view.bottom - 8)
+          scroll.scrollTop += rect.top - view.top + (rect.height - view.height) / 2
+      }
+      if (toggle) {
+        box.querySelector('[data-map-scope][aria-pressed=true]')?.focus({ preventScroll: true })
+        return
+      }
+      if (!detail || !bubble) return
       const narrow = box.clientWidth <= 960
       if (narrow || fromLink) {
         detail.focus({ preventScroll: true })
@@ -336,9 +361,18 @@ export function connectLearning({ getDB, save, show, modal, close }) {
       case 'leave-report':
         t.run = null
         return view('outline')
-      case 'single':
-        if (Object.hasOwn(c.skills, id) && t.skills[id]) return start(-1, 'practice', [id])
+      case 'single': {
+        const owner = b.dataset.course ? findCourse(b.dataset.course) : c
+        if (
+          owner &&
+          family(owner) === family(c) &&
+          unlocked(db, owner) &&
+          Object.hasOwn(owner.skills, id) &&
+          track(db, owner).skills[id]
+        )
+          return start(-1, 'practice', [id], owner)
         return
+      }
       case 'weak':
         return start(-1, 'practice', mixed(needsWork(t)))
       case 'fresh':

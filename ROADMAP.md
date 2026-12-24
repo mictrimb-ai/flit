@@ -47,6 +47,7 @@
 - [x] Start with an empty library. Create a level-specific deck when the first lesson starts.
 - [x] Unlock progressively harder versions of every course while keeping progress and schedules separate.
 - [x] Connect concepts on the course page and let learners practice from their map.
+- [x] Link related ideas across levels and keep the original lesson draft when practising in another level.
 
 ## Longer term
 

@@ -1,38 +1,9 @@
 import { icon as I } from '../icons.js'
 import { count, e } from '../ui.js'
-import { concepts, links } from './concepts.js'
+import { network, courseNetwork, bandLayout, bandLabels } from './course-network.js'
+export { network } from './course-network.js'
 
 const grades = [null, ['Revisit', 'RotateCcw'], ['With help', 'Lightbulb'], ['Independent', 'Check']]
-export function network(c, t) {
-  const names = c.concepts ?? concepts[c.id]
-  const nodes = []
-  const edges = []
-  const join = (a, b, reason) => {
-    if (t.skills[a] && t.skills[b]) edges.push({ a, b, reason })
-  }
-  let clusters = 0
-  for (const lesson of c.lessons) {
-    const keys = lesson.skills.filter((k) => t.skills[k])
-    if (!keys.length) continue
-    for (const [i, key] of keys.entries()) {
-      const [label, meaning] = names[key]
-      nodes.push({
-        key,
-        lesson,
-        cluster: clusters,
-        slot: i,
-        size: keys.length,
-        label,
-        meaning,
-        record: t.skills[key],
-      })
-      for (const previous of keys.slice(0, i)) join(previous, key, lesson.insight)
-    }
-    clusters++
-  }
-  for (const row of c.links ?? links[c.id]) join(...row)
-  return { nodes, edges, clusters }
-}
 // Place nearby ideas together. Mirror the second row so connected lessons
 // meet at the end of the first row. Compact empty clusters when studying out of order.
 function layout({ nodes, clusters }, phone) {
@@ -61,12 +32,12 @@ function layout({ nodes, clusters }, phone) {
 }
 function strands(graph, points, pick, mini = false, cls = '') {
   const lines = graph.edges
-    .map(({ a, b }, index) => {
+    .map(({ a, b, bridge }, index) => {
       const [x, y] = points.get(a)
       const [end, v] = points.get(b)
       const active = pick === a || pick === b
-      const bend = (index % 2 ? 1 : -1) * 0.075
-      return `<path class="${active ? 'lit' : ''}" d="M${x},${y} Q${(x + end) / 2 + (v - y) * bend},${(y + v) / 2 - (end - x) * bend} ${end},${v}" vector-effect="non-scaling-stroke"/>`
+      const bend = (index % 2 ? 1 : -1) * (graph.bands?.length ? 0.036 : 0.075)
+      return `<path class="${active ? 'lit' : ''} ${bridge ? 'cross-level' : ''}" d="M${x},${y} Q${(x + end) / 2 + (v - y) * bend},${(y + v) / 2 - (end - x) * bend} ${end},${v}" vector-effect="non-scaling-stroke"/>`
     })
     .join('')
   const dots = mini
@@ -91,20 +62,21 @@ function inspector(graph, node, from) {
     .sort(
       (a, b) =>
         Number(b.other.key === from) - Number(a.other.key === from) ||
+        Number(b.other.owner !== node.owner) - Number(a.other.owner !== node.owner) ||
         Number(a.other.lesson === lesson) - Number(b.other.lesson === lesson),
     )
   const nearby = connected
     .map(
       ({ other }) =>
-        `<button type="button" data-concept="${other.key}">${e(other.label)}${I('ArrowUpRight', 14)}</button>`,
+        `<button type="button" data-concept="${other.key}">${other.owner !== node.owner ? e(other.owner.level) + ' · ' : ''}${e(other.label)}${I('ArrowUpRight', 14)}</button>`,
     )
     .join('')
   return `<section class="mind-info" tabindex="-1" aria-label="Selected concept">
  <div class="mind-state score-${r.last}">${I(icon, 15)}${status}</div>
- <h3>${e(label)}</h3><small>${e(lesson.title)}</small>
+ <h3>${e(label)}</h3><small>${node.owner ? e(node.owner.level) + ' · ' : ''}${e(lesson.title)}</small>
  <p>${e(node.meaning)}</p>
  <div class="mind-record">${r.independent} of ${r.seen} independent${r.selfCheck ? ' · Self-checked' : ''}${r.repeated ? ' · Repeated after a day' : ''}</div>
- <button type="button" class="primary" data-learn="single" data-key="${key}">${I('Play', 15, true)}Practice this idea</button>
+ <button type="button" class="primary" data-learn="single" ${node.owner ? 'data-course="' + node.owner.id + '"' : ''} data-key="${node.skill ?? key}">${I('Play', 15, true)}Practice this idea</button>
  ${
    connected.length
      ? `<h4>Connected ideas</h4><div class="mind-links">${nearby}</div>
@@ -114,16 +86,27 @@ function inspector(graph, node, from) {
  <button class="link-button mind-return" type="button" data-return-map>Back to bubbles ${I('ArrowUp', 15)}</button>
  </section>`
 }
-export function mapContent(c, t, selected, from) {
-  const graph = network(c, t)
+export function mapContent(c, t, selected, from, db, scope) {
+  const local = network(c, t)
+  const atlas = db ? courseNetwork(db, c) : null
+  const toggle = atlas?.nodes.length > local.nodes.length
+  const all = toggle && (scope === 'all' || (!local.nodes.length && !scope))
+  const graph = all ? atlas : local
   const { nodes, edges, clusters } = graph
+  const selectors = toggle
+    ? `<div class="map-scope" role="group" aria-label="Map scope">
+ <button type="button" data-map-scope="level" aria-pressed="${!all}">${e(c.level)} · ${local.nodes.length}</button>
+ <button type="button" data-map-scope="all" aria-pressed="${!!all}">All levels · ${atlas.nodes.length}</button></div>`
+    : ''
   if (!nodes.length)
-    return `<div class="map-empty">${I('Waypoints', 30)}<p>Finish a problem to add your first idea. Each new concept connects to the ones you’ve met.</p></div>`
+    return `${selectors}<div class="map-empty">${I('Waypoints', 30)}<p>Finish a problem to add your first idea. Each new concept connects to the ones you’ve met.</p></div>`
   const node =
     nodes.find((n) => n.key === selected) ??
     nodes.reduce((a, b) => ((a.record.at ?? 0) > (b.record.at ?? 0) ? a : b))
-  const wide = layout(graph, false),
-    narrow = layout(graph, true)
+  const wideBands = all ? bandLayout(graph, 6) : null,
+    slimBands = all ? bandLayout(graph, 3) : null
+  const wide = all ? wideBands.points : layout(graph, false),
+    narrow = all ? slimBands.points : layout(graph, true)
   const linked = new Set(
     edges.flatMap((edge) => ([edge.a, edge.b].includes(node.key) ? [edge.a, edge.b] : [])),
   )
@@ -133,7 +116,7 @@ export function mapContent(c, t, selected, from) {
         [x, y] = wide.get(key),
         [u, v] = narrow.get(key)
       const [text, icon] = grades[record.last]
-      return `<button type="button" data-concept="${key}" aria-label="${e(label)} · ${text}" aria-pressed="${node.key === key}" class="bubble score-${record.last} ${linked.has(key) ? 'near' : ''}" style="--x:${x}%;--y:${y}%;--u:${u}%;--v:${v}%">${I(icon, 15)}<span>${e(label)}</span></button>`
+      return `<button type="button" data-concept="${key}" aria-label="${n.owner ? e(n.owner.level) + ' · ' : ''}${e(label)} · ${text}" aria-pressed="${node.key === key}" class="bubble score-${record.last} ${linked.has(key) ? 'near' : ''}" style="--x:${x}%;--y:${y}%;--u:${u}%;--v:${v}%">${I(icon, 15)}<span>${e(label)}</span></button>`
     })
     .join('')
   const legend = [1, 2, 3]
@@ -142,19 +125,21 @@ export function mapContent(c, t, selected, from) {
         `<span class="score-${score}">${I(grades[score][1], 15)}${grades[score][0]} · ${nodes.filter((n) => n.record.last === score).length}</span>`,
     )
     .join('')
-  return `<div class="mind-body"><div class="mind-sky">
+  return `${selectors}<div class="mind-body ${all ? 'all-bands' : ''}"><div class="mind-sky">
  <div class="mind-legend">${legend}</div>
- <div class="mind-plot ${clusters >= 4 ? 'double' : ''}" style="--rows:${clusters}">${strands(graph, wide, node.key, false, 'wide-web')}${strands(graph, narrow, node.key, false, 'slim-web')}${bubbles}</div>
- <p>Choose a bubble to see its links. Borders show your latest first attempt.</p>
+ ${all ? '<div class="band-scroll" tabindex="0" role="region" aria-label="All learned concepts">' : ''}
+ <div class="mind-plot ${clusters >= 4 ? 'double' : ''}" style="--rows:${all ? slimBands.rows : clusters};--band-rows:${wideBands?.rows ?? 1}">${all ? bandLabels(wideBands, slimBands) : ''}${strands(graph, wide, node.key, false, 'wide-web')}${strands(graph, narrow, node.key, false, 'slim-web')}${bubbles}</div>${all ? '</div>' : ''}
+ <p>${all ? 'Dashed lines connect levels.' : 'Choose a bubble to see its links.'} Borders show your latest first attempt.</p>
  </div>${inspector(graph, node, from)}</div>`
 }
-export function mindMap(c, t) {
+export function mindMap(c, t, db) {
   const graph = network(c, t)
   const n = graph.nodes.length
+  const total = db ? courseNetwork(db, c).nodes.length : n
   return `<details class="mind-map panel" data-track="${c.id}"><summary>
  <span class="mind-symbol">${I('Waypoints', 23)}</span><span><strong>Concept map</strong>
- <small>${n ? count(n, 'concept') + ' · ' + count(graph.edges.length, 'connection') : 'See ideas connect as you learn'}</small></span>
+ <small>${total > n && n ? e(c.level) + ' · ' : ''}${n ? count(n, 'concept') + ' · ' + count(graph.edges.length, 'connection') : total ? 'No attempts at this level' : 'See ideas connect as you learn'}${total > n ? ' · ' + total + ' across levels' : ''}</small></span>
  ${n ? strands(graph, layout(graph, false), null, true, 'mini-web') : ''}
  <span class="mind-chevron">${I('ChevronDown', 20)}</span></summary>
- <div class="mind-stage">${mapContent(c, t)}</div></details>`
+ <div class="mind-stage">${mapContent(c, t, undefined, undefined, db)}</div></details>`
 }
