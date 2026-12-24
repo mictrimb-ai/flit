@@ -138,7 +138,7 @@ export function home(db, detail, subject) {
  ${!only && detail ? `<button class="back-link" data-learn="back">${I('ArrowLeft', 17)}All courses</button>` : ''}
  ${feature(c, t, detail || only || paired, paired, db)}
  ${levelPath(db, c)}
- ${mindMap(c, t)}
+ ${mindMap(c, t, db)}
  ${
    detail || only || paired
      ? path(

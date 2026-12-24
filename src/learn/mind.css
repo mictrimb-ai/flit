@@ -213,6 +213,11 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+.mind-plot .bubble.near[aria-pressed='false'] {
+  box-shadow:
+    0 0 0 3px #e3ddff66,
+    0 0 18px #b1aaff2e;
+}
 .mind-plot .bubble:hover,
 .mind-plot .bubble[aria-pressed='true'] {
   background: color-mix(in srgb, var(--node) 17%, #222949);
@@ -368,4 +373,85 @@
 }
 .mind-map {
   scroll-margin-top: 14px;
+}
+
+.map-scope {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  background: var(--soft);
+  padding: 10px 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+}
+.map-scope button {
+  color: var(--body);
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  min-height: 38px;
+}
+.map-scope [aria-pressed='true'] {
+  background: var(--accent);
+  color: white;
+}
+.map-scope [aria-pressed='false']:hover {
+  background: var(--wash);
+  color: var(--violet);
+}
+.all-bands .mind-sky {
+  justify-content: flex-start;
+}
+.band-scroll {
+  max-height: clamp(280px, 60vh, 650px);
+  overflow: auto;
+  scrollbar-color: #9387ff #353855;
+  position: relative;
+}
+.band-scroll:focus-visible {
+  outline-offset: -4px;
+  outline-color: #e6e4ff;
+}
+.all-bands .mind-plot {
+  height: calc(var(--band-rows) * clamp(116px, 15cqw, 134px));
+}
+.band-label {
+  position: absolute;
+  top: var(--by);
+  left: 50%;
+  translate: -50% -50%;
+  padding: 3px 12px;
+  background: #343c63;
+  color: #f5f4ff;
+  font-weight: 690;
+  font-size: 13px;
+  border-radius: 16px;
+  z-index: 1;
+  pointer-events: none;
+  letter-spacing: 0.02em;
+}
+.all-bands .mind-plot .strands {
+  stroke-opacity: 0.4;
+}
+.all-bands .mind-plot .cross-level {
+  stroke: #bcb2ff;
+  stroke-dasharray: 5 5;
+  stroke-opacity: 0.75;
+}
+.all-bands .mind-plot .lit {
+  stroke: #f7f4ff;
+  stroke-width: 2.5px;
+  stroke-opacity: 1;
+}
+@container (max-width:650px) {
+  .all-bands .mind-plot {
+    height: calc(var(--rows) * clamp(106px, 34cqw, 138px));
+  }
+  .band-label {
+    top: var(--sy);
+  }
+  .map-scope button {
+    font-size: 13px;
+    padding: 8px;
+  }
 }

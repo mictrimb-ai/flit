@@ -46,6 +46,8 @@ Each new lesson includes a step-by-step worked example and two problems with cha
 
 Open **Concept map** on a course or **View concept map** after a lesson. Each rated problem reveals a concept and connects it to related concepts you have already tried. Select a bubble to see its meaning, follow a link to find the reason for the connection or practice that idea directly.
 
+Choose **All levels** to connect everything you have studied in a course. Dashed links run between levels. For example, the cost per additional ride in Beginner becomes slope in Intermediate. Follow a connection to revisit its explanation or practice a skill from an earlier level. The other level’s draft stays saved.
+
 Red means revisit, orange means solved with help and green means independent. Icons and labels repeat the colours. A border reflects the first attempt on your latest problem for that skill. A retry keeps that first result. A fresh problem can change the border. A green bubble on its own says nothing about long-term recall.
 
 ## Field trips
