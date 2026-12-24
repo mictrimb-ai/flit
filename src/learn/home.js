@@ -9,14 +9,16 @@ import { quickBanner } from './quick-ui.js'
 import { evidence, skillDetails } from './evidence.js'
 import { trips } from './trip-problems.js'
 import { cover } from './posters.js'
-import { catalog } from './catalog.js'
+import { levelPath } from './levels-ui.js'
+import { family } from './advancement.js'
+import { catalog, allCourses, preferred, findCourse } from './catalog.js'
 export const jump = (cmd, title, style = 'primary', icon = 'ArrowRight', id = '') =>
   `<button type="button" data-learn="${cmd}" data-key="${id}" class="${style}">${title}${icon ? I(icon, 17) : ''}</button>`
 export const line = (n, total) =>
   `<span class="meter"><span style="width:${Math.min(100, (100 * n) / total)}%"></span></span>`
-export const dueTotal = (db) => catalog.reduce((sum, c) => sum + dueSkills(track(db, c)).length, 0)
+export const dueTotal = (db) => allCourses.reduce((sum, c) => sum + dueSkills(track(db, c)).length, 0)
 export function selected(db) {
-  return catalog.find((c) => c.id === db.learning?.selected) || catalog[0]
+  return findCourse(db.learning?.selected) || catalog[0]
 }
 function mainAction(t, c) {
   if (t.run?.stage === 'report') return jump('resume', 'View results')
@@ -28,7 +30,13 @@ function mainAction(t, c) {
       ? jump('single', 'Practice one skill', 'primary', 'Play', key)
       : jump('fresh', 'Practice course')
   }
-  return jump('lesson', next ? 'Continue learning' : 'Start course', 'primary', 'ArrowRight', next)
+  return jump(
+    'lesson',
+    next ? 'Continue learning' : c.base ? 'Start level' : 'Start course',
+    'primary',
+    'ArrowRight',
+    next,
+  )
 }
 function feature(c, t, detail, alternative, db) {
   const activeTrip = trips.find((trip) => {
@@ -40,8 +48,8 @@ function feature(c, t, detail, alternative, db) {
     : jump('trips', 'Field trips', 'link-button', 'Compass')
   const done = earned(t, c),
     total = c.lessons.length
-  return `<div class="feature course-${c.id}">
- <div class="backdrop">${cover(c.id)}</div>
+  return `<div class="feature course-${family(c)}">
+ <div class="backdrop">${cover(family(c))}</div>
  <div class="feature-copy">
  <div class="level">${I('GraduationCap', 19)}${c.subject}<span>·</span>${c.level}</div>
  <h1>${c.title}</h1>
@@ -105,8 +113,8 @@ function reviewPanel(c, t) {
 export function cardTile(c, t) {
   const n = earned(t, c),
     total = c.lessons.length
-  return `<button type="button" data-learn="choose" data-key="${c.id}" class="panel tile course-${c.id}">
- <span class="tile-art">${cover(c.id)}</span>
+  return `<button type="button" data-learn="choose" data-key="${c.id}" class="panel tile course-${family(c)}">
+ <span class="tile-art">${cover(family(c))}</span>
  <span class="tile-copy">
  <span class="tile-subject">${c.subject} · ${c.level}</span><strong>${c.title}${I('ArrowUpRight', 19)}</strong>
  <span class="tile-desc">${c.description}</span>
@@ -119,7 +127,9 @@ export function home(db, detail, subject) {
   const c = selected(db),
     t = track(db, c),
     only = catalog.length === 1
-  const others = catalog.filter((x) => x.id !== c.id && (!subject || x.subject === subject))
+  const others = catalog
+    .filter((x) => x.id !== family(c) && (!subject || x.subject === subject))
+    .map((course) => preferred(db, course))
   const paired = !detail && catalog.length >= 2 && catalog.length <= 3
   const subjects = [...new Set(catalog.map((s) => s.subject))]
   const ready = dueTotal(db)
@@ -127,6 +137,7 @@ export function home(db, detail, subject) {
  ${detail ? '' : quickBanner(db)}
  ${!only && detail ? `<button class="back-link" data-learn="back">${I('ArrowLeft', 17)}All courses</button>` : ''}
  ${feature(c, t, detail || only || paired, paired, db)}
+ ${levelPath(db, c)}
  ${mindMap(c, t)}
  ${
    detail || only || paired
@@ -146,7 +157,7 @@ export function home(db, detail, subject) {
  </main>`
 }
 export function progressPanel(db) {
-  const started = catalog.filter((c) => knownSkills(track(db, c)).length > 0)
+  const started = allCourses.filter((c) => knownSkills(track(db, c)).length > 0)
   if (!started.length) return ''
   return `<section class="panel block course-progress"><h2>Course activity</h2><p>Latest first attempts, including practice. Open a course for the skill breakdown.</p>
  ${started
@@ -156,7 +167,7 @@ export function progressPanel(db) {
        { seen: n, independent: success, repeated } = evidence(c, t)
      const due = dueSkills(t).length
      return `<button class="track-row" data-learn="choose" data-key="${c.id}">
- <span class="tile-art">${cover(c.id)}</span><span><b>${c.title}</b>
+ <span class="tile-art">${cover(family(c))}</span><span><b>${c.title} · ${c.level}</b>
  <small>${n} of ${all} skills seen · ${success} independent · ${repeated} after a day</small>${line(success, all)}</span>
  <span>${due} due</span>${I('ChevronRight')}</button>`
    })

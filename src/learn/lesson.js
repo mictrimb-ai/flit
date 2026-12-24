@@ -8,11 +8,14 @@ import { cover } from './posters.js'
 import { jump, line } from './home.js'
 import { railModels } from './rail-models.js'
 import { currentTask, inspect, lessonById, nextLesson, earned } from './state.js'
+import { workshop, levelPath } from './levels-ui.js'
+import { family } from './advancement.js'
 import { pretty } from './answers.js'
 import { marketModels } from './market-models.js'
 import { festivalModels } from './festival-models.js'
 const models = { ...railModels, ...marketModels, ...festivalModels }
-export const modelBody = (lesson, r) => models[lesson.model](r.model)
+export const modelBody = (lesson, r) =>
+  lesson.model === 'workshop' ? workshop(lesson, r) : models[lesson.model](r.model)
 export function lessonIntro(lesson, r) {
   return `<p class="lead">${lesson.lead}</p><div class="lab">
  <div class="instructions">${I('Compass', 19)} <span>${lesson.instruction}</span></div>
@@ -119,9 +122,9 @@ function report(c, t, lesson, db) {
   return `<main class="wrapper report"><section class="panel">
  ${
    finished
-     ? `<div class="finish-scene course-${c.id}"><div class="backdrop">${cover(c.id)}</div>
- <div class="kicker">${I(weak ? 'Flag' : 'Trophy', 18)}${e(c.title)}</div><h1>${heading}</h1></div>${courseSummary(c, t, actions)}<h2>This lesson</h2>`
-     : `<div class="laurels">${I(n === countSkills ? 'CheckCheck' : 'Flag', 36)}</div><div class="kicker">${e(c.title)}</div><h1>${heading}</h1>`
+     ? `<div class="finish-scene course-${family(c)}"><div class="backdrop">${cover(family(c))}</div>
+ <div class="kicker">${I(weak ? 'Flag' : 'Trophy', 18)}${e(c.title)} · ${c.level}</div><h1>${heading}</h1></div>${courseSummary(c, t, actions)}<h2>This lesson</h2>`
+     : `<div class="laurels">${I(n === countSkills ? 'CheckCheck' : 'Flag', 36)}</div><div class="kicker">${e(c.title)} · ${c.level}</div><h1>${heading}</h1>`
  }
  <p>${n} of ${countSkills} solved independently on the first try.</p>
  ${anySelf ? '<small>You checked your written reasoning against the key idea.</small>' : ''}
@@ -129,6 +132,7 @@ function report(c, t, lesson, db) {
  <p class="report-note">${passed ? count(passed, 'skill') + ' scheduled for review. The examples will change when you return.' : 'Extra practice doesn’t change the scheduled review dates.'}</p>
  ${notes.length ? `<div class="report-cards"><span>${I('Layers2', 21)}<b>${nCards ? count(nCards) + ' to keep' : 'Lesson cards saved'}</b></span>${btn('lesson-cards', nCards ? 'Choose cards' : 'View cards', undefined, 'link-button', `data-id="${lesson.id}"`)}</div>` : ''}
  <button type="button" class="link-button show-map" data-learn="map">${I('Waypoints', 17)} View concept map</button>
+ ${levelPath(db, c, true)}
  ${quickContinue(db, t.run)}
  ${finished ? '' : actions}
  ${kind === 'lesson' ? tripInvitation(db, c, lesson) : ''}
@@ -162,7 +166,7 @@ export function player(c, t, db) {
  ${jump(c.trip ? 'trips' : 'outline', 'Save & exit', 'secondary', 'Pause')}
  </div><div class="lesson-layout">
  <section class="panel lesson-card">
- <div class="kicker">${title} <span>·</span> ${part}</div><h1 tabindex="-1">${e(heading)}</h1>
+ <div class="kicker">${c.base ? c.level + ' · ' : ''}${title} <span>·</span> ${part}</div><h1 tabindex="-1">${e(heading)}</h1>
  ${content}</section>
  <aside class="lesson-side">${c.trip ? tripAside(c, r) : stepIndicator(c, r)}
  <details class="panel scratch" ${r.scratch ? 'open' : ''}><summary>${I('NotebookPen', 18)}Scratchpad ${I('ChevronDown', 17)}</summary>

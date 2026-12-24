@@ -1,13 +1,13 @@
 import { courseDeck } from './decks.js'
 import { cover } from './posters.js'
-import { catalog } from './catalog.js'
+import { catalog, allCourses, preferred } from './catalog.js'
 import { e, count, btn } from '../ui.js'
 import { icon as I } from '../icons.js'
 export function shelf(db, current) {
-  const linked = catalog.filter((c) => courseDeck(db, c))
+  const linked = allCourses.filter((c) => courseDeck(db, c))
   const empty = db.decks.length === 0
   if (!empty && !linked.length) return ''
-  const courses = empty ? catalog : linked
+  const courses = empty ? catalog.map((c) => preferred(db, c)) : linked
   return `<section class="course-shelf" aria-label="Course decks">
  ${empty ? '<h2>Your library starts with a course</h2><p>Start a lesson to add its level’s deck. You can also create or import your own cards.</p>' : ''}
  <div class="shelf-grid">${courses

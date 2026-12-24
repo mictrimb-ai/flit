@@ -45,7 +45,7 @@
 ## 7. Course levels and connected concepts
 
 - [x] Start with an empty library. Create a level-specific deck when the first lesson starts.
-- [ ] Unlock progressively harder versions of every course while keeping progress and schedules separate.
+- [x] Unlock progressively harder versions of every course while keeping progress and schedules separate.
 - [x] Connect concepts on the course page and let learners practice from their map.
 
 ## Longer term

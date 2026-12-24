@@ -2,6 +2,7 @@ import { idString } from '../notes.js'
 import { day, schedule } from '../engine.js'
 import { trips, readyFor } from './trip-problems.js'
 import { validateQuick } from './quick.js'
+import { family, unlocked } from './advancement.js'
 import { check } from './answers.js'
 
 // Lessons, reviews and optional drills run through the same feedback loop.
@@ -20,12 +21,15 @@ export const earned = (t, course) => course.lessons.filter((l) => t.done[l.id]).
 export const lessonById = (c, id) => c.lessons.find((l) => l.id === id)
 export const skillId = (course, key) => 'skill-' + course.id + '-' + key
 export function progress(db, course) {
+  if (!unlocked(db, course)) throw Error('Complete the previous level first.')
   db.learning ??= { tracks: {} }
   if (course.trip) {
     db.learning.trips ??= {}
     return (db.learning.trips[course.id] ??= structuredClone(EMPTY))
   }
   db.learning.selected = course.id
+  db.learning.levels ??= {}
+  db.learning.levels[family(course)] = course.id
   return (db.learning.tracks[course.id] ??= structuredClone(EMPTY))
 }
 function newRun(kind, lesson, items) {
@@ -188,6 +192,21 @@ export function validateLearning(db, catalog) {
     (learning.selected && !catalog.some((c) => c.id === learning.selected))
   )
     bad()
+  if (
+    learning.selected &&
+    !unlocked(
+      db,
+      catalog.find((c) => c.id === learning.selected),
+    )
+  )
+    bad()
+  if (learning.levels !== undefined) {
+    if (!safeMap(learning.levels)) bad()
+    for (const [base, id] of Object.entries(learning.levels)) {
+      const c = catalog.find((c) => c.id === id)
+      if (!c || family(c) !== base || !unlocked(db, c)) bad()
+    }
+  }
   if (learning.trips !== undefined && !safeMap(learning.trips)) bad()
   const groups = [
     [learning.tracks, catalog],
@@ -198,6 +217,7 @@ export function validateLearning(db, catalog) {
       const c = courses.find((c) => c.id === id)
       if (
         !c ||
+        !unlocked(db, c) ||
         !safeMap(t) ||
         !safeMap(t.skills) ||
         !safeMap(t.done) ||
@@ -219,6 +239,7 @@ export function validateLearning(db, catalog) {
           !natural(v.seen) ||
           v.seen > 1e8 ||
           !natural(v.independent) ||
+          v.independent > v.seen ||
           (v.at !== undefined && !natural(v.at)) ||
           (v.repeated !== undefined &&
             (typeof v.repeated !== 'boolean' || (v.repeated && (v.last !== 3 || v.independent < 2)))) ||

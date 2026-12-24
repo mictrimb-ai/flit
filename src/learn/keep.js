@@ -65,9 +65,10 @@ export function chooseLessonCards({
   if (!entries.length) return
   const all = availableNotes(db, c)
   const first = courseDeck(db, c)?.id ?? all.find((item) => item.saved)?.saved
-  let name = c.title
+  const base = c.base ? c.title + ' · ' + c.level : c.title
+  let name = base
   for (let i = 2; !first && db.decks.some((d) => d.name.toLowerCase() === name.toLowerCase()); i++)
-    name = c.title + ' (' + i + ')'
+    name = base + ' (' + i + ')'
   const hasNew = entries.some((n) => !n.saved)
   const content = c.lessons
     .map((l) => {

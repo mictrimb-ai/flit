@@ -1,7 +1,7 @@
 import { starter } from './starter.js'
 import { validate } from './engine.js'
 import { validateLearning } from './learn/state.js'
-import { catalog } from './learn/catalog.js'
+import { allCourses as catalog } from './learn/catalog.js'
 
 let connection
 let pointTime = null

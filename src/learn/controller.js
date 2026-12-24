@@ -5,7 +5,9 @@ import { readPlan } from './quick.js'
 import { tripPage } from './trips.js'
 import { runExperiment } from './festival-models.js'
 import { $, e, buttons, count } from '../ui.js'
-import { catalog } from './catalog.js'
+import { family, unlocked } from './advancement.js'
+import { lockedPreview } from './levels-ui.js'
+import { catalog, preferred, allCourses, findCourse } from './catalog.js'
 import { home, selected, jump, cardTile } from './home.js'
 import { player, lessonIntro, modelBody } from './lesson.js'
 import {
@@ -294,7 +296,9 @@ export function connectLearning({ getDB, save, show, modal, close }) {
         return view('player')
       }
       case 'browse': {
-        const list = catalog.filter((course) => course.id !== c.id)
+        const list = catalog
+          .filter((course) => course.id !== family(c))
+          .map((base) => preferred(db, base))
         modal(
           'Switch course',
           `<div class="switch-list">${list.map((course) => cardTile(course, track(db, course))).join('')}</div><small>Your current progress stays saved.</small>`,
@@ -302,13 +306,20 @@ export function connectLearning({ getDB, save, show, modal, close }) {
         $('#dialog').classList.add('switch-dialog')
         return
       }
+      case 'level':
       case 'choose': {
+        const target = findCourse(id)
+        if (!target) return
+        if (!unlocked(db, target)) return modal('Unlock ' + target.level, lockedPreview(db, target))
         close()
-        progress(
-          db,
-          catalog.find((course) => course.id === id),
-        )
-        return view('outline')
+        progress(db, target)
+        view('outline')
+        if (key === 'level') {
+          const h = $('.feature h1')
+          h.tabIndex = -1
+          h.focus({ preventScroll: true })
+        }
+        return
       }
       case 'outline':
         return view('outline')
@@ -341,14 +352,14 @@ export function connectLearning({ getDB, save, show, modal, close }) {
       case 'review':
         return start(-1, 'review', dueSkills(t))
       case 'choose-review': {
-        const due = catalog.filter((c) => dueSkills(track(db, c)).length)
+        const due = allCourses.filter((c) => dueSkills(track(db, c)).length)
         return modal(
           'Skills ready for review',
           due
             .map((c) =>
               jump(
                 'choose',
-                e(c.title) + ' · ' + count(dueSkills(track(db, c)).length, 'skill'),
+                e(c.title) + ' · ' + c.level + ' · ' + count(dueSkills(track(db, c)).length, 'skill'),
                 'secondary',
                 'ChevronRight',
                 c.id,
@@ -388,7 +399,7 @@ export function connectLearning({ getDB, save, show, modal, close }) {
     const item = readPlan(db, db.quick)?.next
     if (!item || item.kind === 'card') return
     const trip = item.kind === 'trip'
-    const course = (trip ? trips : catalog).find((c) => c.id === item.owner)
+    const course = (trip ? trips : allCourses).find((c) => c.id === item.owner)
     if (item.status === 'resume') {
       progress(db, course)
     } else {

@@ -1,7 +1,7 @@
 import { e, count } from '../ui.js'
 import { icon } from '../icons.js'
 import { skillId } from './state.js'
-import { catalog } from './catalog.js'
+import { allCourses as catalog } from './catalog.js'
 
 const ids = new Set(catalog.flatMap((c) => Object.keys(c.skills).map((key) => skillId(c, key))))
 

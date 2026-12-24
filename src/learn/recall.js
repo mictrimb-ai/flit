@@ -248,7 +248,7 @@ export function availableNotes(db, c, lessonId = '') {
   return c.lessons
     .filter((l) => t.done[l.id] && (!lessonId || l.id === lessonId))
     .flatMap((l) =>
-      Object.entries(sources[c.id]?.[l.id] || {}).map(([id, note]) => {
+      Object.entries(c.notes?.[l.id] ?? sources[c.id]?.[l.id] ?? {}).map(([id, note]) => {
         const key = [c.id, l.id, id].join('-')
         const rows = note.type === 'basic' ? [note] : noteRows(note)
         return { lesson: l, key, note, rows, saved: existing.get(key) }
