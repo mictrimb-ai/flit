@@ -65,7 +65,9 @@ A linked group stays together when saved. Revisiting the lesson preserves your e
 
 ## Study
 
-- **Study** a sample deck or create your own. Flip a card or type an answer from memory. The text comparison helps spot differences. Rate your own recall from Again to Easy.
+A fresh profile has no decks or cards. Browse courses freely. Starting the first lesson you choose in a level adds a deck named for the course and level with six core cards. The illustrated tiles in Library filter the cards by deck. Renaming a deck preserves its course link. If you delete one, select **Add course deck** from its course to create a fresh copy. Older libraries stay intact.
+
+- **Study** a course deck or create your own. Flip a card or type an answer from memory. The text comparison helps spot differences. Rate your own recall from Again to Easy.
 - **Library** lets you filter cards by deck, due date, review status and bookmarks. Practice a selection without changing your spaced reviews.
 - **Progress** summarizes the last seven days and lets you retry difficult or bookmarked cards. Each card or course skill counts once toward your daily goal even if you need several attempts.
 - **Settings** includes keyboard shortcuts, backup, restore and import.

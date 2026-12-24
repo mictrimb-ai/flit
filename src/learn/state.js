@@ -1,3 +1,4 @@
+import { idString } from '../notes.js'
 import { day, schedule } from '../engine.js'
 import { trips, readyFor } from './trip-problems.js'
 import { validateQuick } from './quick.js'
@@ -200,6 +201,7 @@ export function validateLearning(db, catalog) {
         !safeMap(t) ||
         !safeMap(t.skills) ||
         !safeMap(t.done) ||
+        (t.deckId !== undefined && !idString(t.deckId)) ||
         !natural(t.attempts) ||
         !natural(t.completions)
       )

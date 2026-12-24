@@ -42,6 +42,12 @@
 - [ ] Suggest a small selection of cards for specific skills that needed help, with an explanation and a choice to skip.
 - [ ] Help learners connect a persistent error to a worked example and a different problem.
 
+## 7. Course levels and connected concepts
+
+- [x] Start with an empty library. Create a level-specific deck when the first lesson starts.
+- [ ] Unlock progressively harder versions of every course while keeping progress and schedules separate.
+- [ ] Connect concepts on the course page and let learners practice from their map.
+
 ## Longer term
 
 Measure how well learners can solve unfamiliar problems days later. Use feedback to refine difficult transitions before extending the approach to other subjects.
