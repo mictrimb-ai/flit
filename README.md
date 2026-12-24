@@ -48,6 +48,10 @@ Open **Concept map** on a course or **View concept map** after a lesson. Each ra
 
 Choose **All levels** to connect everything you have studied in a course. Dashed links run between levels. For example, the cost per additional ride in Beginner becomes slope in Intermediate. Follow a connection to revisit its explanation or practice a skill from an earlier level. The other level’s draft stays saved.
 
+To build a connection yourself, choose a bubble and select **Connect ideas**. Pick a second bubble or choose another idea from the list. Describe the relationship in your own words. **Review both ideas** shows the two meanings. Purple lines and pencil icons mark your explanations. If Flit already connects the ideas, its explanation remains available for comparison.
+
+**Save a separate recall card** is optional. The copy goes in the first idea’s course deck and uses your explanation as its answer. Check your reasoning before saving it. Editing or removing your explanation leaves the copy and its review history intact. You can edit the card separately in Library. The JSON backup includes personal connections.
+
 Red means revisit, orange means solved with help and green means independent. Icons and labels repeat the colours. A border reflects the first attempt on your latest problem for that skill. A retry keeps that first result. A fresh problem can change the border. A green bubble on its own says nothing about long-term recall.
 
 ## Field trips

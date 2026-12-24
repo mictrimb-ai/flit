@@ -1,3 +1,4 @@
+import { validConnections } from './connections.js'
 import { idString } from '../notes.js'
 import { day, schedule } from '../engine.js'
 import { trips, readyFor } from './trip-problems.js'
@@ -189,6 +190,7 @@ export function validateLearning(db, catalog) {
   if (
     !safeMap(learning) ||
     !safeMap(learning.tracks) ||
+    !validConnections(learning, catalog) ||
     (learning.selected && !catalog.some((c) => c.id === learning.selected))
   )
     bad()

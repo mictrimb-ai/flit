@@ -1126,6 +1126,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) tick()
 })
 const launchQuickProblem = connectLearning({
+  toast,
   getDB: () => db,
   save,
   modal,

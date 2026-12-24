@@ -1,0 +1,229 @@
+.mind-info .add-link {
+  display: flex;
+  gap: 6px;
+  font-size: 14px;
+  min-height: 35px;
+  margin: 4px auto 0;
+}
+.link-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ede9ff;
+  color: #2c2654;
+  border-block: 1px solid #ddd6ff;
+  padding: 14px 20px;
+  scroll-margin-top: 14px;
+}
+.link-pick b,
+.link-pick small {
+  display: block;
+}
+.link-pick small {
+  font-size: 14px;
+  color: #4a4378;
+}
+.link-pick select {
+  min-width: 0;
+  width: clamp(156px, 32%, 315px);
+  margin-left: auto;
+}
+.link-pick button {
+  font-size: 14px;
+}
+.mind-stage:has(.link-pick) .bubble:not([aria-pressed='true']) {
+  cursor: crosshair;
+}
+.mind-stage:has(.link-pick) .bubble:not([aria-pressed='true']):hover {
+  outline: 3px dashed #cabeff;
+  outline-offset: 4px;
+}
+.mind-stage:has(.link-pick) .mind-info .primary,
+.mind-stage:has(.link-pick) .mind-info .add-link {
+  display: none;
+}
+.mind-body .mind-plot .strands .authored {
+  stroke-width: 3.2px;
+  stroke: #c59aff;
+  stroke-opacity: 0.96;
+}
+.mind-body .mind-plot .strands .authored.lit {
+  stroke-width: 4px;
+  stroke: #e6caff;
+}
+.mini-web .authored {
+  stroke: #9850e1;
+  stroke-width: 1.65px;
+}
+.mind-links button.personal-link {
+  background: #efe2ff;
+  color: #5c1d9c;
+}
+.mind-info .my-reason {
+  background: #f5edff;
+  margin: 12px 0 10px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  color: #50168b;
+}
+.my-reason .row {
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.my-reason small {
+  color: #5c3477;
+  display: block;
+  font-size: 12px;
+}
+.my-reason .edit-link {
+  font-size: 13px;
+  gap: 4px;
+  color: #6026a9;
+  min-height: 30px;
+}
+.mind-info .my-reason p {
+  font-size: 14px;
+  margin: 6px 0 0;
+  color: #321d4b;
+  white-space: pre-line;
+  max-height: 175px;
+  overflow: auto;
+}
+.connect-dialog {
+  max-width: min(550px, calc(100% - 24px));
+}
+.connect-dialog .paired-ideas {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  background: #1e2545;
+  color: #d5d9ff;
+  padding: 20px 14px;
+  gap: 10px;
+  border-radius: 16px;
+}
+.note-pill {
+  background: #30385b;
+  border: 2px solid #4cdda4;
+  min-height: 68px;
+  border-radius: 18px;
+  display: grid;
+  text-align: center;
+  justify-items: center;
+  align-content: center;
+  padding: 6px 3px;
+}
+.note-pill.score-1 {
+  border-color: #ff8393;
+}
+.note-pill.score-2 {
+  border-color: #ffb759;
+}
+.note-pill b {
+  color: white;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.connect-dialog .note-pill small {
+  color: #e3e8ff;
+  font-size: 12px;
+}
+.connect-dialog textarea {
+  resize: vertical;
+  min-height: 110px;
+  font-size: 16px;
+}
+.connect-dialog .explanation-tip,
+.copy-link small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.connect-dialog .explanation-tip {
+  margin-top: -6px;
+}
+.link-meaning {
+  font-size: 14px;
+  color: var(--body);
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.link-meaning summary {
+  display: flex;
+  justify-content: space-between;
+  color: var(--violet);
+  align-items: center;
+  cursor: pointer;
+}
+.link-meaning[open] summary svg {
+  transform: rotate(180deg);
+}
+.link-meaning p {
+  margin-top: 10px;
+}
+.copy-link {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 620;
+  gap: 11px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.copy-link small {
+  font-weight: 500;
+  margin-top: 2px;
+}
+.copy-link [type='checkbox'] {
+  flex: none;
+}
+.connect-dialog .remove-link {
+  color: var(--red);
+}
+@container (max-width:660px) {
+  .link-pick {
+    padding: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .link-pick > div {
+    flex-basis: 100%;
+  }
+  .link-pick select {
+    flex: 1;
+    margin: 0;
+  }
+  .link-pick small {
+    font-size: 13px;
+  }
+  .mind-info .add-link {
+    margin: 5px 0 0;
+  }
+}
+@media (max-width: 520px) {
+  .connect-dialog {
+    padding: 16px;
+  }
+  .note-pill b {
+    font-size: 14px;
+  }
+  .connect-dialog .note-pill small {
+    font-size: 11px;
+  }
+  .connect-dialog .paired-ideas {
+    padding: 12px 8px;
+    gap: 6px;
+  }
+  .connect-dialog .formfoot {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .connect-dialog .formfoot button {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+}
