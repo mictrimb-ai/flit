@@ -17,6 +17,12 @@ Open [localhost:3000](http://localhost:3000). The server only serves the bundled
 
 Optional local server settings live in [`.env.example`](.env.example). Copy it to `.env` to override the host, port or Chromium executable. Personal settings and build output stay out of Git.
 
+## Explore the tour
+
+Run `npm run build:tour` and open `dist/Flit-Tour.html` in a browser. The file contains the app and 14 interactive examples. Jump to a stop using the menu. Try the growing map at stop 2, a level unlock at stop 3 or a guided problem at stop 13. Choose **Text version** under a hidden label at stop 7 to work from the question alone.
+
+The tour uses fictional learners in memory. Changing stops, restarting or closing it discards changes. The download button gives you a separate copy of **Flit.html** without sample progress. To save your own work, use that app in a browser with storage and make regular backups.
+
 ## Take a course
 
 In **Linear equations**, a friend argues that the rail pass with the lower fare must always save money. Move the ride counter, compare two receipts and track the lines as they cross. By the end of six lessons you’ll be reconstructing price lists and defending a recommendation in a new setting.

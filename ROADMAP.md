@@ -54,6 +54,11 @@
 - [x] Link related ideas across levels and keep the original lesson draft when practising in another level.
 - [x] Let learners draw and explain their own links, with an optional copy for later recall.
 
+## 8. Trying Flit before starting a course
+
+- [x] Package a 14-stop offline tour with isolated sample progress and a download of the standalone app.
+- [x] Exercise the interactive stops and verify that the downloaded file matches the tested build.
+
 ## Longer term
 
 Measure how well learners can solve unfamiliar problems days later. Use feedback to refine difficult transitions before extending the approach to other subjects.

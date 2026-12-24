@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'"
+    />
+    <title>Flit · Guided tour</title>
+    <style>
+      @font-face {
+        font-family: DM;
+        src: url(data:font/woff2;base64,FONT_BASE64) format('woff2');
+        font-weight: 100 1000;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font:
+          15px DM,
+          system-ui;
+        margin: 0;
+        background: #17192f;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+      }
+      header {
+        margin: auto;
+        max-width: 1224px;
+        padding: 14px clamp(12px, 3vw, 46px) 13px;
+        width: 100%;
+      }
+      .row,
+      .brand,
+      .buttons,
+      button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .row {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 19px;
+        letter-spacing: -0.55px;
+      }
+      .brand svg {
+        width: 32px;
+      }
+      .brand small {
+        font-size: 13px;
+        letter-spacing: 0.01em;
+        color: #e2dfff;
+        font-weight: 520;
+      }
+      button,
+      select {
+        font: inherit;
+        font-size: 14px;
+        color: inherit;
+        font-weight: 620;
+        border: 1px solid #50526f;
+        border-radius: 10px;
+        padding: 0 12px;
+        min-height: 39px;
+        background: #252944;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        background: #3b3f65;
+      }
+      button:disabled {
+        color: #aaafc8;
+        opacity: 0.65;
+        cursor: default;
+      }
+      button svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #save {
+        background: #ded9ff;
+        color: #312276;
+        border-color: transparent;
+      }
+      #save:hover {
+        background: #fbfaff;
+      }
+      select {
+        font-size: 15px;
+        padding-right: 5px;
+        flex: 1;
+        max-width: 340px;
+        min-width: 0;
+      }
+      .sub {
+        color: #e0e5fb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        font-size: 14px;
+        margin-top: 9px;
+        line-height: 1.44;
+      }
+      .note {
+        font-size: 12px;
+        white-space: nowrap;
+        color: #b9bfdf;
+      }
+      .progress {
+        display: flex;
+        gap: 4px;
+        height: 3px;
+        margin-top: 12px;
+      }
+      .progress i {
+        border-radius: 12px;
+        background: #44475e;
+        flex: 1;
+      }
+      .progress .done {
+        background: #ab9afa;
+      }
+      .progress .current {
+        background: #88e8d6;
+      }
+      iframe {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+        border: none;
+        background: #f7f8fc;
+      }
+      *:focus-visible {
+        outline: 3px solid #9be7ee;
+        outline-offset: 3px;
+      }
+      @media (max-width: 920px) {
+        .buttons {
+          gap: 6px;
+        }
+        .row {
+          gap: 8px;
+        }
+        .sub {
+          flex-wrap: wrap;
+          gap: 3px;
+        }
+        .brand small {
+          display: none;
+        }
+        .note {
+          font-size: 11px;
+        }
+        .long {
+          display: none;
+        }
+      }
+      @media (max-width: 630px) {
+        header {
+          padding: 10px 12px;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 4px;
+        }
+        .brand svg {
+          width: 25px;
+        }
+        .brand small {
+          display: block;
+        }
+        .row {
+          flex-wrap: wrap;
+        }
+        select {
+          flex: 0 0 100%;
+          order: 3;
+          max-width: none;
+          font-size: 16px;
+        }
+        button {
+          padding: 0 9px;
+          font-size: 13px;
+          gap: 4px;
+        }
+        #save {
+          font-size: 0;
+          gap: 0;
+        }
+        .sub {
+          font-size: 13px;
+          margin-top: 6px;
+        }
+        .progress {
+          margin-top: 7px;
+        }
+        .note {
+          font-size: 11px;
+        }
+        .buttons {
+          gap: 5px;
+        }
+      }
+      @media (max-height: 540px) {
+        body {
+          height: auto;
+        }
+        iframe {
+          flex: none;
+          height: 92vh;
+        }
+        .sub {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <div class="brand">BIRD_MARK Flit <small>Tour</small></div>
+        <select id="jump" aria-label="Tour stop"></select>
+        <div class="buttons">
+          <button id="reset" aria-label="Restart this stop" title="Restart this stop">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg>
+          </button>
+          <button id="back" aria-label="Previous stop" title="Previous stop">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <button id="next">
+            <span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <button id="save" aria-label="Download the full Flit app" title="Download the full Flit app">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+            >Download Flit
+          </button>
+        </div>
+      </div>
+      <div class="sub">
+        <span id="tip" aria-live="polite"></span
+        ><span class="note">Sample data · Changes reset at each stop</span>
+      </div>
+      <div aria-hidden="true" class="progress"></div>
+    </header>
+    <iframe sandbox="allow-scripts allow-forms" title="Flit interactive practice area"></iframe>
+    <script>
+      const get = (s) => document.querySelector(s)
+      const bytes = (raw) => Uint8Array.from(atob(raw), (c) => c.charCodeAt(0))
+      const unpack = (raw) => new TextDecoder().decode(bytes(raw))
+      const demo = unpack('TOUR_FRAME')
+      const pages = JSON.parse(unpack('TOUR_DATA'))
+      const jump = get('select'),
+        frame = get('iframe')
+      pages.forEach(([title], i) =>
+        jump.add(new Option(i + 1 + ' / ' + pages.length + '   ·   ' + title, i)),
+      )
+      let at = 0
+      function openStep(i) {
+        at = i
+        jump.value = i
+        const [title, tip, example, actions] = pages[i]
+        document.title = 'Flit tour · ' + title
+        get('#back').disabled = at === 0
+        get('#next span').textContent = at === pages.length - 1 ? 'First' : 'Next'
+        get('#tip').textContent = tip
+        get('.progress').innerHTML = pages
+          .map(
+            (_, index) =>
+              '<i class="' + (index < at ? 'done' : index === at ? 'current' : '') + '"></i>',
+          )
+          .join('')
+        const data =
+          'window.example=' +
+          JSON.stringify(example) +
+          ';window.stages=' +
+          JSON.stringify(actions) +
+          ';window.alternate=' +
+          JSON.stringify(
+            actions.includes('restore-preview')
+              ? pages.find((p) => p[3].includes('.feature [data-learn=trips]'))[2]
+              : null,
+          ) +
+          ';'
+        frame.srcdoc = demo.replace('/*SAMPLE_STATE*/', () => data.replaceAll('<', '\\u003c'))
+      }
+      get('#next').onclick = () => openStep((at + 1) % pages.length)
+      get('#back').onclick = () => openStep(Math.max(0, at - 1))
+      get('#reset').onclick = () => openStep(at)
+      jump.onchange = () => openStep(Number(jump.value))
+      get('#save').onclick = () => {
+        const a = document.createElement('a')
+        a.download = 'Flit.html'
+        a.href = URL.createObjectURL(
+          new Blob([bytes('LIVE_ARTIFACT')], { type: 'text/html;charset=utf-8' }),
+        )
+        document.body.append(a)
+        a.click()
+        a.remove()
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+      }
+      openStep(0)
+    </script>
+  </body>
+</html>
