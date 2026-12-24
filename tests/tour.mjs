@@ -75,7 +75,7 @@ try {
       if (process.env.FLIT_TOUR_SCREENSHOTS && width !== 375)
         await page.screenshot({ animations: 'disabled', path: 'dist/tour-' + width + '-' + i + '.png' })
       if (i === 0) {
-        await click('[data-act=sample]')
+        await click('[data-act=home-sample]')
         await click('[data-answer="0"]')
         await frame.locator('#sample-slider').press('ArrowLeft')
         assert.match(

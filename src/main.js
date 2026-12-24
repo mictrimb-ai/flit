@@ -878,7 +878,7 @@ function action(act, id) {
       heading.scrollIntoView({ block: 'start' })
       break
     }
-    case 'sample':
+    case 'home-sample':
       return openSample({ db, modal, dialog })
     case 'filter-deck':
       libID = libID === id ? '' : id

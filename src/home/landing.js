@@ -14,7 +14,7 @@ const hooks = {
   market: 'Can you double a recipe and keep the same taste?',
   festival: 'Which fairground game gives you the best odds?',
 }
-const tryIt = (style = 'link-button') => btn('sample', 'Try a challenge', 'Play', style)
+const tryIt = (style = 'link-button') => btn('home-sample', 'Try a challenge', 'Play', style)
 const explore = () => btn('explore', 'Explore courses', 'ArrowDown', 'link-button')
 const intro = () => `<div class="welcome-copy">
  <h1>See how ideas <em>fit together.</em></h1>

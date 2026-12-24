@@ -63,7 +63,7 @@
   font-size: 15px;
   flex-direction: row-reverse;
 }
-.welcome [data-act='sample'] svg {
+.welcome [data-act='home-sample'] svg {
   fill: currentColor;
 }
 .welcome.returning {

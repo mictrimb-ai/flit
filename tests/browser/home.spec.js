@@ -9,7 +9,7 @@ import { trips, route } from '../../src/learn/trip-problems.js'
 
 test.use({ launchSection: 'home' })
 const [rail, market] = catalog
-const sample = (p) => p.locator('[data-act=sample]')
+const sample = (p) => p.locator('[data-act=home-sample]')
 const hero = (p) => p.locator('.welcome')
 const fits = async (p) => {
   const extra = await p.evaluate(() =>
@@ -153,4 +153,16 @@ test('a saved quick session outranks a new recommendation and restores the trip 
   await p.reload()
   await hero(p).getByRole('button', { name: 'Continue session' }).click()
   await expect(p.locator('#field-0')).toHaveValue('101')
+})
+
+test('starting the cloze or diagram example from Home stays in the card editor', async ({ app: p }) => {
+  await act(p, 'add').click()
+  await dialog(p).locator('[data-kind=cloze]').click()
+  await dialog(p).locator('#sample-cloze').click()
+  await expect(p.locator('#cloze-text')).toHaveValue(/vertical intercept/)
+  await expect(dialog(p).locator('.gap-preview')).toHaveCount(3)
+  await dialog(p).locator('[data-kind=image]').click()
+  await dialog(p).locator('#sample-image').click()
+  await expect(p.locator('#mask-editor')).toBeVisible()
+  await expect(dialog(p).locator('.sample')).toHaveCount(0)
 })
