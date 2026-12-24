@@ -365,6 +365,9 @@ export const equations = {
             `Both totals increase by the same amount, so the initial ${$(f.b - f.a)} difference never closes.`,
           ),
         ],
+        checkpoint: num('How much more does B cost after 5 trips?', f.b - f.a, '$', {
+          help: 'Subtract the starting fees. The cost of five trips is the same for both.',
+        }),
         hint: 'What happens when you remove the variable part from both rules?',
         steps: [
           `Set ${f.a} + ${f.low}x = ${f.b} + ${f.low}x.`,
@@ -396,6 +399,10 @@ export const equations = {
             `Distributing ${a} gives ${a}x + ${a * b}, so both expressions describe the same line.`,
           ),
         ],
+        checkpoint: num('What value do both rules give at x = 2?', a * (b + 2), '', {
+          help: `Replace x by 2. Add ${b} first, then multiply by ${a}.`,
+          reason: `At x = 2, both give ${a} × (2 + ${b}) = ${a * (2 + b)}. One example checks the arithmetic. Expanding proves it for every x.`,
+        }),
         hint: 'Expand the brackets before attempting to isolate x.',
         steps: [
           `Multiply each term in the parentheses by ${a}.`,
@@ -455,6 +462,9 @@ export const equations = {
             `Green starts ${$(base - fee)} cheaper. Blue closes the gap by $2 per ride. They tie at ${tie} rides. Green wins below that count and Blue wins above it.`,
           ),
         ],
+        checkpoint: num('At how many rides do the passes tie?', tie, 'rides', {
+          help: 'Find the difference between the fees. Divide by the saving on each ride.',
+        }),
         hint: 'Test both sides of the point where the totals agree.',
         steps: [tie - 2, tie, tie + 3].map(
           (n) => `${n} rides → Green ${$(fee + n * (r + 2))}, Blue ${$(base + n * r)}.`,

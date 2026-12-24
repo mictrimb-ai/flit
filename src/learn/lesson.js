@@ -1,3 +1,4 @@
+import { guideButton } from './coach.js'
 import { icon as I } from '../icons.js'
 import { e, count, btn } from '../ui.js'
 import { availableNotes } from './recall.js'
@@ -126,9 +127,9 @@ function report(c, t, lesson, db) {
  <div class="kicker">${I(weak ? 'Flag' : 'Trophy', 18)}${e(c.title)} · ${c.level}</div><h1>${heading}</h1></div>${courseSummary(c, t, actions)}<h2>This lesson</h2>`
      : `<div class="laurels">${I(n === countSkills ? 'CheckCheck' : 'Flag', 36)}</div><div class="kicker">${e(c.title)} · ${c.level}</div><h1>${heading}</h1>`
  }
- <p>${n} of ${countSkills} solved independently on the first try.</p>
+ <p>${n} of ${countSkills} solved independently on the first try.${t.run.afterGuide ? ' You tried this problem after guided practice.' : ''}</p>
  ${anySelf ? '<small>You checked your written reasoning against the key idea.</small>' : ''}
- <div class="outcomes">${outcomes.map((o) => `<div><b>${e(c.skills[o.key].title)}</b><span class="grade-${o.rating}">${['', 'Revisit', 'With help', 'Independent'][o.rating]}</span></div>`).join('')}</div>
+ <div class="outcomes">${outcomes.map((o) => `<div><div><b>${e(c.skills[o.key].title)}</b>${o.rating < 3 ? guideButton(o.key, c.skills[o.key].title) : ''}</div><span class="grade-${o.rating}">${['', 'Revisit', 'With help', 'Independent'][o.rating]}</span></div>`).join('')}</div>
  <p class="report-note">${passed ? count(passed, 'skill') + ' scheduled for review. The examples will change when you return.' : 'Extra practice doesn’t change the scheduled review dates.'}</p>
  ${notes.length ? `<div class="report-cards"><span>${I('Layers2', 21)}<b>${nCards ? count(nCards) + ' to keep' : 'Lesson cards saved'}</b></span>${btn('lesson-cards', nCards ? 'Choose cards' : 'View cards', undefined, 'link-button', `data-id="${lesson.id}"`)}</div>` : ''}
  <button type="button" class="link-button show-map" data-learn="map">${I('Waypoints', 17)} View concept map</button>

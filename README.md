@@ -54,6 +54,12 @@ To build a connection yourself, choose a bubble and select **Connect ideas**. Pi
 
 Red means revisit, orange means solved with help and green means independent. Icons and labels repeat the colours. A border reflects the first attempt on your latest problem for that skill. A retry keeps that first result. A fresh problem can change the border. A green bubble on its own says nothing about long-term recall.
 
+## When an idea is hard
+
+Choose **Guided practice** on a bubble or beside a missed or assisted result. Study a correct solution, then fill in one step on a different example. Try again, reveal the answer or close the guide at any point. These examples are ungraded. **Try one on my own** starts a third problem. This fresh attempt can change your bubble and count toward a level. Its result says **After guided practice** and does not count as a successful delayed review. All three steps leave scheduled review dates alone.
+
+You can also go straight to **Practice this idea**. Research supports [worked examples in mathematics](https://eric.ed.gov/?id=EJ1364058), while the evidence for [gradually removing steps](https://eric.ed.gov/?id=EJ1289301) varies. Flit keeps both paths available. A learner can also [build connections](https://eric.ed.gov/?id=EJ1475424) manually. These findings motivate the design. Learning outcomes in Flit still need testing.
+
 ## Field trips
 
 Try a decision in a new setting at the bottom of a lesson report. Or open **Courses → Field trips** to visit the observatory, the lighthouse or an outdoor concert. Each lesson opens one related decision. To start from a destination, expand **Choose a lesson** and select the lesson you want.

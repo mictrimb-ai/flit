@@ -1,3 +1,4 @@
+import { openCoach } from './coach.js'
 import { connectionPicker } from './connect-ui.js'
 import { mapContent, mindMap } from './mind.js'
 import { enroll } from './decks.js'
@@ -284,11 +285,12 @@ export function connectLearning({ getDB, save, show, modal, close, toast }) {
       flush()
       return
     }
-    function start(index, kind, keys, course = c) {
+    function start(index, kind, keys, course = c, afterGuide = false) {
       const existing = track(db, course).run
       const launch = () => {
         destination = null
-        begin(db, course, index, kind, keys)
+        const run = begin(db, course, index, kind, keys)
+        if (afterGuide) run.afterGuide = true
         view('player')
       }
       if (existing && existing.stage !== 'report') {
@@ -402,6 +404,7 @@ export function connectLearning({ getDB, save, show, modal, close, toast }) {
       case 'leave-report':
         t.run = null
         return view('outline')
+      case 'coach':
       case 'single': {
         const owner = b.dataset.course ? findCourse(b.dataset.course) : c
         if (
@@ -410,8 +413,19 @@ export function connectLearning({ getDB, save, show, modal, close, toast }) {
           unlocked(db, owner) &&
           Object.hasOwn(owner.skills, id) &&
           track(db, owner).skills[id]
-        )
-          return start(-1, 'practice', [id], owner)
+        ) {
+          const practice = () => start(-1, 'practice', [id], owner, key === 'coach')
+          if (key === 'coach')
+            return openCoach({
+              c: owner,
+              key: id,
+              record: track(db, owner).skills[id],
+              modal,
+              close,
+              solo: practice,
+            })
+          return practice()
+        }
         return
       }
       case 'weak':

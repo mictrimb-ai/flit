@@ -1,3 +1,4 @@
+import { guideButton } from './coach.js'
 import { explanationControls } from './connect-ui.js'
 import { icon as I } from '../icons.js'
 import { count, e } from '../ui.js'
@@ -77,8 +78,9 @@ function inspector(graph, node, from, allowNew) {
  <div class="mind-state score-${r.last}">${I(icon, 15)}${status}</div>
  <h3>${e(label)}</h3><small>${node.owner ? e(node.owner.level) + ' · ' : ''}${e(lesson.title)}</small>
  <p>${e(node.meaning)}</p>
- <div class="mind-record">${r.independent} of ${r.seen} independent${r.selfCheck ? ' · Self-checked' : ''}${r.repeated ? ' · Repeated after a day' : ''}</div>
+ <div class="mind-record">${r.independent} of ${r.seen} independent${r.selfCheck ? ' · Self-checked' : ''}${r.afterGuide ? ' · After guided practice' : ''}${r.repeated ? ' · Repeated after a day' : ''}</div>
  <button type="button" class="primary" data-learn="single" ${node.owner ? 'data-course="' + node.owner.id + '"' : ''} data-key="${node.skill ?? key}">${I('Play', 15, true)}Practice this idea</button>
+ ${guideButton(node.skill ?? key, label, node.owner)}
  ${explanationControls(node, connected, allowNew)}
  ${
    connected.length
