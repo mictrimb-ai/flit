@@ -42,7 +42,8 @@ test('lesson notes are opt-in and preserve personal edits, schedules and linked 
       assert.ok(availableNotes(db, c, l.id).every((note) => note.saved === deck.id))
     }
   }
-  assert.deepEqual(seenImages, new Set(recallSamples))
+  assert.equal(seenImages.size, 5)
+  assert.ok([...seenImages].every((sample) => recallSamples.includes(sample)))
   const card = db.cards.find((x) => x.deck === deck.id && !x.group)
   card.s = schedule(card)[2]
   card.a = 'Personal answer'

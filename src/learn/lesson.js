@@ -1,7 +1,7 @@
 import { guideButton } from './coach.js'
 import { icon as I } from '../icons.js'
 import { e, count, btn } from '../ui.js'
-import { availableNotes } from './recall.js'
+import { availableNotes, suggestions } from './recall.js'
 import { quickContinue } from './quick-ui.js'
 import { tripReport, tripAside, methodNote, tripInvitation } from './trips.js'
 import { courseSummary, evidence } from './evidence.js'
@@ -117,6 +117,7 @@ function report(c, t, lesson, db) {
  ${next >= 0 && kind === 'lesson' ? jump('lesson', 'Next lesson', 'primary', 'ArrowRight', next) : ''}
  ${jump('leave-report', 'Course path', finished && !weak ? 'primary' : 'link-button', 'Route')}</div>`
   const anySelf = outcomes.some((o) => t.skills[o.key]?.selfCheck)
+  const picks = suggestions(db, c)
   const notes = lesson ? availableNotes(db, c, lesson.id) : []
   const nCards = notes.filter((item) => !item.saved).flatMap((item) => item.rows).length
   const passed = outcomes.filter((o) => o.counted).length
@@ -131,7 +132,13 @@ function report(c, t, lesson, db) {
  ${anySelf ? '<small>You checked your written reasoning against the key idea.</small>' : ''}
  <div class="outcomes">${outcomes.map((o) => `<div><div><b>${e(c.skills[o.key].title)}</b>${o.rating < 3 ? guideButton(o.key, c.skills[o.key].title) : ''}</div><span class="grade-${o.rating}">${['', 'Revisit', 'With help', 'Independent'][o.rating]}</span></div>`).join('')}</div>
  <p class="report-note">${passed ? count(passed, 'skill') + ' scheduled for review. The examples will change when you return.' : 'Extra practice doesn’t change the scheduled review dates.'}</p>
- ${notes.length ? `<div class="report-cards"><span>${I('Layers2', 21)}<b>${nCards ? count(nCards) + ' to keep' : 'Lesson cards saved'}</b></span>${btn('lesson-cards', nCards ? 'Choose cards' : 'View cards', undefined, 'link-button', `data-id="${lesson.id}"`)}</div>` : ''}
+ ${
+   notes.length || picks.length
+     ? `<div class="report-keeps">
+ ${picks.length ? `<div class="report-cards"><span>${I('Lightbulb', 20)}<b>From this round</b></span>${btn('suggested-cards', 'Suggested cards', undefined, 'link-button')}</div>` : ''}
+ ${notes.length ? `<div class="report-cards"><span>${I('Layers2', 21)}<b>${nCards ? count(nCards) + ' to keep' : 'Lesson cards saved'}</b></span>${btn('lesson-cards', nCards ? 'Choose cards' : 'View cards', undefined, 'link-button', `data-id="${lesson.id}"`)}</div>` : ''}</div>`
+     : ''
+ }
  <button type="button" class="link-button show-map" data-learn="map">${I('Waypoints', 17)} View concept map</button>
  ${levelPath(db, c, true)}
  ${quickContinue(db, t.run)}

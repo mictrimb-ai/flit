@@ -89,7 +89,9 @@ Open **Skill breakdown** under a course path to revisit one skill. The play butt
 
 ## Keep the ideas from a lesson
 
-At the end of a lesson, select **Choose cards**. You can also return to **Lesson cards** on the course path. Preview the prompts, choose the ideas to keep and add them to a new or existing deck. The Beginner courses offer 62 optional prompts including five editable diagrams. The other six levels add 36 optional cloze prompts.
+At the end of a lesson, select **Choose cards**. You can also return to **Lesson cards** on the course path. Preview the prompts, choose the ideas to keep and add them to a new or existing deck. Together the nine course levels offer 153 optional prompts. Beginner has 72. The other six levels add 66 cloze prompts and 15 image prompts. There are 11 editable diagrams in total.
+
+**Suggested cards** appears after a lesson or practice round when a missed or assisted skill has an unsaved prompt from a finished lesson. Flit recommends up to three linked groups, prioritising misses. The label above each group explains what led to it. Uncheck any group, choose a deck or skip the whole suggestion. Each retained card has its own review date. The selection leaves your course results unchanged.
 
 A linked group stays together when saved. Revisiting the lesson preserves your edits, bookmarks and review history. Delete a whole note in Library if you want to add its original version again. Card reviews and fresh course problems keep separate schedules.
 

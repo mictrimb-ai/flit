@@ -209,3 +209,48 @@
 .keep-example .region {
   font-size: clamp(11px, 1.7vw, 16px);
 }
+
+.report-keeps {
+  margin: 18px 0 6px;
+  border-radius: 14px;
+  background: #f3f1ff;
+  padding: 3px 15px;
+}
+.report-keeps .report-cards {
+  margin: 0;
+  padding: 6px 0;
+  border-radius: 0;
+  text-align: left;
+}
+.report-keeps .report-cards + .report-cards {
+  border-top: 1px solid #dfdcf1;
+}
+.report-keeps .link-button {
+  min-height: 36px;
+  text-align: right;
+}
+.keep-reason {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #5239be;
+}
+.keep-reason span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+@media (max-width: 490px) {
+  .report-keeps {
+    padding: 4px 11px;
+  }
+  .report-keeps .report-cards,
+  .report-keeps .link-button {
+    font-size: 14px;
+  }
+  .report-keeps .report-cards > span svg {
+    display: none;
+  }
+}

@@ -15,6 +15,238 @@ const navy = '#283659',
   blue = '#2b5cbe',
   red = '#b23255'
 const drawings = {
+  meeting: {
+    prompt: 'Two trains run towards each other. What value belongs in the highlighted box?',
+    body:
+      text(400, 46, 'Straight track  ·  60 km apart', 29) +
+      line('M85 165 H715', '#c9d4ed', 13) +
+      many(15, (i) => line(`M${92 + 44 * i} 151 v28`, '#b2bfde', 5)) +
+      line('M66 121 H282 M258 100 L282 121 L258 142', blue, 9) +
+      line('M734 121 H518 M542 100 L518 121 L542 142', green, 9) +
+      text(174, 98, '8 km/h', 26, blue) +
+      text(626, 98, '12 km/h', 26, green) +
+      text(337, 115, 'Meet', 24) +
+      dot(337, 165, purple) +
+      text(210, 231, 'Gap closed per hour', 25) +
+      text(590, 231, 'Time to meet', 25),
+    boxes: [
+      [
+        'speed',
+        96,
+        254,
+        228,
+        '20 km',
+        'Each train covers part of the gap.',
+        'In one hour the first train covers 8 km and the other covers 12 km toward it. Together they close 20 km.',
+      ],
+      [
+        'hours',
+        476,
+        254,
+        228,
+        '3 hours',
+        'How far does the gap shrink in one hour?',
+        'They close 20 km each hour. A 60 km gap therefore closes in 60 ÷ 20 = 3 hours.',
+      ],
+    ],
+  },
+  window: {
+    prompt: 'Only whole numbers count. Which value fits the highlighted part of this interval?',
+    body:
+      text(400, 51, 'Whole numbers with 2 ≤ x &lt; 7', 30) +
+      line('M57 126 H743') +
+      line('M156 126 H651', purple, 9) +
+      many(8, (i) => line(`M${57 + 99 * i} 115 v22`, navy, 3) + text(57 + 99 * i, 174, i + 1, 23)) +
+      '<circle cx="156" cy="126" r="13" fill="#5437cb"/><circle cx="651" cy="126" r="11" stroke="#5437cb" stroke-width="5" fill="white"/>' +
+      text(145, 237, 'Smallest', 26) +
+      text(400, 237, 'Largest', 26) +
+      text(655, 237, 'How many?', 26),
+    boxes: [
+      [
+        'low',
+        56,
+        258,
+        178,
+        '2',
+        'What does the solid endpoint mean?',
+        'The symbol ≤ allows equality. A filled circle includes its endpoint.',
+      ],
+      [
+        'high',
+        311,
+        258,
+        178,
+        '6',
+        'Is the right endpoint included?',
+        'The strict upper bound excludes 7, so 6 is the last whole number allowed.',
+      ],
+      [
+        'count',
+        566,
+        258,
+        178,
+        '5',
+        'Count both allowed endpoints.',
+        'The allowed choices are 2, 3, 4, 5 and 6. Counting inclusively gives 6 − 2 + 1 = 5.',
+      ],
+    ],
+  },
+  growth: {
+    prompt: 'A share rises from 20% to 30%. What change belongs in the highlighted box?',
+    body:
+      text(400, 45, 'Share of visitors who buy', 29) +
+      many(
+        2,
+        (i) =>
+          text(98, 102 + 65 * i, i ? 'After' : 'Before', 23) +
+          rect(182, 73 + 65 * i, 454, 38, '#e1e6f3', 7) +
+          rect(182, 73 + 65 * i, i ? 136.2 : 90.8, 38, i ? green : blue, 7) +
+          text(697, 102 + 65 * i, i ? '30%' : '20%', 25, i ? green : blue),
+      ) +
+      text(215, 234, 'Percentage points', 24) +
+      text(585, 234, 'Relative increase', 24),
+    boxes: [
+      [
+        'points',
+        104,
+        257,
+        222,
+        '10',
+        'Subtract the two percentages.',
+        'The share rose from 20% to 30%. Subtraction gives a gap of ten percentage points.',
+      ],
+      [
+        'relative',
+        474,
+        257,
+        222,
+        '50%',
+        'Use the original share as the base.',
+        'Divide the 10-point gain by the original 20 points. The relative increase is 10/20 = 50%.',
+      ],
+    ],
+  },
+  blend: {
+    prompt: 'Mix the two drinks to make the batch shown. What volume belongs in the highlighted box?',
+    body:
+      text(400, 43, 'Make 10 L of a 32% juice drink', 29) +
+      many(
+        2,
+        (i) =>
+          rect(62 + i * 389, 79, 287, 97, i ? '#d5eee9' : '#dedffa') +
+          text(205 + i * 389, 118, i ? 'Strong mix' : 'Weak mix', 23, i ? green : purple) +
+          text(205 + i * 389, 154, i ? '50% juice' : '20% juice', 27, i ? green : purple),
+      ) +
+      text(400, 138, '+', 36) +
+      text(205, 235, 'Pure juice in 10 L', 24) +
+      text(594, 235, 'Strong mix needed', 24),
+    boxes: [
+      [
+        'juice',
+        95,
+        255,
+        220,
+        '3.2 L',
+        'What is 32% of the target batch?',
+        'Multiply the target volume by the target share. The drink must hold 10 × 0.32 = 3.2 L of pure juice.',
+      ],
+      [
+        'strong',
+        484,
+        255,
+        220,
+        '4 L',
+        'Begin with ten litres of weak mix.',
+        'Ten litres of weak mix give 2 L of juice. Switching one litre to strong mix adds 0.3 L. An extra 1.2 L takes four switches.',
+      ],
+    ],
+  },
+  twoPaths: {
+    prompt: 'Each visitor takes exactly one route. What is the highlighted probability of winning?',
+    body:
+      text(400, 42, 'Two routes to a prize', 29) +
+      line('M122 135 L188 90 H414 M122 135 L188 184 H414', '#b6bedb', 4) +
+      dot(122, 135, purple) +
+      text(65, 143, 'Start', 21) +
+      rect(168, 62, 277, 57, '#dfeafe') +
+      rect(168, 155, 277, 57, '#def5ed') +
+      text(306, 99, 'A  1/2  ×  win  1/4', 24, blue) +
+      text(306, 192, 'B  1/2  ×  win  1/2', 24, green) +
+      line('M445 90 H555 M445 184 H555', '#b6bedb', 3) +
+      text(273, 296, 'Win by either route', 26),
+    boxes: [
+      [
+        'viaA',
+        550,
+        62,
+        191,
+        '1/8',
+        'Multiply the two probabilities for A.',
+        'Half take route A. One quarter of that half wins. The joint probability is 1/2 × 1/4 = 1/8.',
+      ],
+      [
+        'viaB',
+        550,
+        155,
+        191,
+        '1/4',
+        'Multiply the two probabilities for B.',
+        'Half take route B and half of those win. The joint probability is 1/2 × 1/2 = 1/4.',
+      ],
+      [
+        'total',
+        550,
+        259,
+        191,
+        '3/8',
+        'The two winning paths cannot occur together.',
+        'The paths are mutually exclusive. Add 1/8 and 1/4 to get 3/8.',
+      ],
+    ],
+  },
+  falseFlags: {
+    prompt: 'A scanner flags some tickets. What belongs in the highlighted box?',
+    body:
+      text(400, 44, 'Which flagged tickets were losses?', 28) +
+      text(219, 98, '10 winners', 25, green) +
+      text(581, 98, '150 losses', 25, red) +
+      rect(71, 115, 296, 61, '#dff6ed') +
+      rect(433, 115, 296, 61, '#ffe5ed') +
+      text(219, 154, '50% flagged', 25, green) +
+      text(581, 154, '10% flagged', 25, red) +
+      text(145, 235, 'True flags', 24) +
+      text(400, 235, 'False flags', 24) +
+      text(655, 235, 'False share', 24),
+    boxes: [
+      [
+        'true',
+        56,
+        257,
+        178,
+        '5',
+        'Use the winners as your base.',
+        'Half of the ten winners trigger a flag.',
+      ],
+      [
+        'false',
+        311,
+        257,
+        178,
+        '15',
+        'Use the losses as your base.',
+        'A tenth of 150 losses is 15. The larger pool of losses produces more flags despite a lower flag rate.',
+      ],
+      [
+        'share',
+        566,
+        257,
+        178,
+        '75%',
+        'Look only at the flagged tickets.',
+        'There are 5 true and 15 false flags. The 15 false flags are 15/20 = 75% of all flagged tickets.',
+      ],
+    ],
+  },
   starpath: {
     prompt: 'What probability belongs at the highlighted step on the two-star path?',
     body:
