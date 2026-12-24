@@ -2,7 +2,7 @@
 
 Interactive courses and personal flashcards in one offline app. Explore an idea, try a problem, then check the reasoning. If you miss it, hide the answer and reconstruct it from memory. Flit schedules later reviews with the [Free Spaced Repetition Scheduler](https://github.com/open-spaced-repetition/ts-fsrs) (FSRS).
 
-![Choose a rail pass, run a cherry stand or design a game for a lantern fair](docs/courses.png)
+![Flit Home with the open book, three course worlds and a challenge](docs/home.png)
 
 ## Run it
 
@@ -17,9 +17,17 @@ Open [localhost:3000](http://localhost:3000). By default, the server only serves
 
 Optional local server settings live in [`.env.example`](.env.example). Copy it to `.env` to override the host, port or Chromium executable. Personal settings and build output stay out of Git.
 
+## Start on Home
+
+Choose **Try a challenge** to compare rail passes, mix cherry drinks or predict a spinner. Make a prediction, then move the slider. Can you find the point where both choices are equal? These experiments leave your library, results and review dates untouched.
+
+Select a course to see its outline. Start a lesson when you are ready to create its deck. You can also create or import your own cards without enrolling in a course.
+
+On return, Home offers a saved quick session or your most recently active unfinished lesson, practice round or field trip. If you have no unfinished work, you may see a scheduled review, the next lesson, a step toward unlocking a level or a deck to study. You can always choose a different course. Bookmark [Courses](http://localhost:3000/#courses) to open the course view directly.
+
 ## Explore the tour
 
-Run `npm run build:tour` and open `dist/Flit-Tour.html` in a browser. The file contains the app and 14 interactive examples. Jump to a stop using the menu. Try the growing map at stop 2, a level unlock at stop 3 or a guided problem at stop 13. Choose **Text version** under a hidden label at stop 7 to work from the question alone.
+Run `npm run build:tour` and open `dist/Flit-Tour.html` in a browser. The file contains the app and 14 interactive examples. Jump to a stop using the menu. Try a challenge at stop 1, the growing map at stop 2, a level unlock at stop 3 or a guided problem at stop 13. Choose **Text version** under a hidden label at stop 7 to work from the question alone.
 
 If your browser restricts local files, run `npm run start:tour` after `npm ci`. The default addresses are [the app](http://localhost:3000/) and [the guided tour](http://localhost:3000/tour). Use the same address and port when returning to your own progress.
 

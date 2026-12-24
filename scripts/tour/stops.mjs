@@ -100,8 +100,8 @@ answer(review, prize, true)
 const fullMap = ['.feature [data-learn=resume]', '[data-learn=map]', '[data-map-scope=all]']
 export const stops = [
   [
-    'Choose a course',
-    'Explore a rail journey, a cherry stand or a lantern fair. Jump to any stop above.',
+    'Try a challenge',
+    'Make a prediction, then move the slider to see what changes. Explore a course or jump to another stop.',
     first,
     [],
   ],

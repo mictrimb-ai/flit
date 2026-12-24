@@ -1,4 +1,5 @@
 import {
+  House,
   LockKeyhole,
   Layers,
   Layers2,
@@ -78,6 +79,7 @@ import {
   Pause,
 } from 'lucide'
 const icons = {
+  House,
   LockKeyhole,
   Layers,
   Layers2,

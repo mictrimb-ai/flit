@@ -2,7 +2,8 @@ import { test as base, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 // Serve the exact bundled artifact at a stable origin. All other requests are refused.
 export const test = base.extend({
-  app: async ({ page }, use) => {
+  launchSection: ['courses', { option: true }],
+  app: async ({ page, launchSection }, use) => {
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
     page.on('console', (msg) => {
@@ -18,7 +19,7 @@ export const test = base.extend({
         await route.abort()
       }
     })
-    await page.goto('http://flit.test/')
+    await page.goto('http://flit.test/' + (launchSection === 'courses' ? '#courses' : ''))
     await expect(page.locator('.brand')).toBeVisible()
     await use(page)
     expect(errors).toEqual([])
