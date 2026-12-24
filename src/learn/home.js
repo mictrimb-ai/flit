@@ -2,6 +2,7 @@ import { icon as I } from '../icons.js'
 import { count, e } from '../ui.js'
 import { delayText } from '../engine.js'
 import { track, earned, knownSkills, dueSkills, needsWork, nextLesson, lessonById } from './state.js'
+import { mindMap } from './mind.js'
 import { deckPanel } from './shelf.js'
 import { recallPanel } from './keep.js'
 import { quickBanner } from './quick-ui.js'
@@ -126,6 +127,7 @@ export function home(db, detail, subject) {
  ${detail ? '' : quickBanner(db)}
  ${!only && detail ? `<button class="back-link" data-learn="back">${I('ArrowLeft', 17)}All courses</button>` : ''}
  ${feature(c, t, detail || only || paired, paired, db)}
+ ${mindMap(c, t)}
  ${
    detail || only || paired
      ? path(

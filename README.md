@@ -30,6 +30,12 @@ In **Probability**, design a prize booth at a lantern fair. Spin a wheel, count 
 - An independent answer, a solution with help and a miss are recorded separately. A retry keeps the original result. **Review later** ends that problem as a miss. A completed course means you have worked through its lessons. It does not certify mastery.
 - **Spaced review** revisits skills when due with changing examples. **Practice tricky skills** and **Mix learned skills** offer extra practice. These rounds update what you most recently solved independently and leave FSRS review dates alone.
 
+## Watch ideas connect
+
+Open **Concept map** on a course or **View concept map** after a lesson. Each rated problem reveals a concept and connects it to related concepts you have already tried. Select a bubble to see its meaning, follow a link to find the reason for the connection or practice that idea directly.
+
+Red means revisit, orange means solved with help and green means independent. Icons and labels repeat the colours. A border reflects the first attempt on your latest problem for that skill. A retry keeps that first result. A fresh problem can change the border. A green bubble on its own says nothing about long-term recall.
+
 ## Field trips
 
 Try a decision in a new setting at the bottom of a lesson report. Or open **Courses → Field trips** to visit the observatory, the lighthouse or an outdoor concert. Each lesson opens one related decision. To start from a destination, expand **Choose a lesson** and select the lesson you want.

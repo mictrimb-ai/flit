@@ -1,3 +1,4 @@
+import { mapContent } from './mind.js'
 import { enroll } from './decks.js'
 import { trips, route } from './trip-problems.js'
 import { readPlan } from './quick.js'
@@ -178,6 +179,30 @@ export function connectLearning({ getDB, save, show, modal, close }) {
     submit()
   })
   document.addEventListener('click', (ev) => {
+    const pin = ev.target.closest('button[data-concept],button[data-return-map]')
+    if (pin) {
+      const box = pin.closest('.mind-stage')
+      const key = pin.dataset.concept
+      if (!key) {
+        box.querySelector('.bubble[aria-pressed=true]').focus()
+        return
+      }
+      const db = getDB(),
+        c = selected(db),
+        t = track(db, c)
+      if (!Object.hasOwn(t.skills, key)) return
+      const fromLink = pin.closest('.mind-links')
+      const from = box.querySelector('.bubble[aria-pressed=true]')?.dataset.concept
+      box.innerHTML = mapContent(c, t, key, from)
+      const detail = box.querySelector('.mind-info')
+      const bubble = box.querySelector('.bubble[aria-pressed=true]')
+      const narrow = box.clientWidth <= 960
+      if (narrow || fromLink) {
+        detail.focus({ preventScroll: true })
+        detail.scrollIntoView({ block: 'nearest' })
+      } else bubble.focus({ preventScroll: true })
+      return
+    }
     const b = ev.target.closest('button[data-learn],button[data-move]')
     if (!b || b.disabled) return
     const { learn: key, key: id, move } = b.dataset
@@ -223,6 +248,14 @@ export function connectLearning({ getDB, save, show, modal, close }) {
         const course = catalog.find((c) => c.id === courseId)
         const index = course?.lessons.findIndex((l) => l.id === lessonId)
         if (index >= 0) return start(index, 'lesson', [], course)
+        return
+      }
+      case 'map': {
+        view('outline')
+        const map = $('.mind-map')
+        map.open = true
+        map.querySelector('summary').focus({ preventScroll: true })
+        map.scrollIntoView({ block: 'start' })
         return
       }
       case 'add-deck':

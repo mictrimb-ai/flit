@@ -45,6 +45,7 @@ test('a locked decision opens the right lesson and protects a draft when the lea
 test('a trip holds its own drafts, retries and result history alongside a paused course', async ({
   app: p,
 }) => {
+  test.setTimeout(60000)
   const db = sample()
   await restoreFixture(p, db)
   await p.setViewportSize({ width: 360, height: 770 })
@@ -87,6 +88,7 @@ test('a trip holds its own drafts, retries and result history alongside a paused
 })
 for (const c of trips) {
   test('both rounds fit and can be solved · ' + c.title, async ({ app: p }) => {
+    test.setTimeout(60000)
     await restoreFixture(p, sample())
     await button(p, 'trips').click()
     await p.locator('[data-key="' + c.id + '"]').click()

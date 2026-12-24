@@ -20,6 +20,7 @@ Use Node.js 24 or later. Run `npm ci`, then `npx playwright install chromium` if
 - `src/art.js` contains original SVG artwork.
 - `src/learn/catalog.js` lists the courses. `src/learn/state.js` stores per-skill review history and validates saved progress. `src/learn/answers.js` checks numbers and algebra without running learner code.
 - `src/learn/trip-problems.js` maps a decision to each lesson. Keep decision keys and course links stable. `src/learn/trips.js` shows the destination and connects a problem to its original lesson after the attempt. The three trip tracks use the ordinary question engine but keep their own results outside the scheduler.
+- `src/learn/concepts.js` gives each skill a short label, meaning and cross-lesson connections. `src/learn/mind.js` builds the map from graded attempts. A link needs a mathematical reason. Keep the map usable by keyboard and with colour disabled.
 - `src/learn/evidence.js` separates card and skill logs and displays first-attempt evidence. Optional evidence fields keep old backups readable.
 - `src/learn/quick.js` plans short return sessions. Store references and starting counters. Derive status from actual review and decision records so an undo, deletion or review in a different view stays consistent.
 - `src/learn/recall.js` pairs completed lessons with optional review notes. Keep the course, lesson and note keys stable because these keys prevent duplicate saves. Diagram labels and masks share coordinates in `src/learn/recall-art.js`.
