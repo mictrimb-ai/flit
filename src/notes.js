@@ -76,6 +76,7 @@ export function noteRows(n) {
       typeof m.label !== 'string' ||
       !m.label.trim() ||
       typeof m.hint !== 'string' ||
+      (m.textPrompt !== undefined && (typeof m.textPrompt !== 'string' || m.textPrompt.length > 2000)) ||
       (m.explanation != null && typeof m.explanation !== 'string')
     )
       throw Error('Enter the answer for box ' + (i + 1) + '.')

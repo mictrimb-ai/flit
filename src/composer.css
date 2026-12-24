@@ -406,3 +406,36 @@ fieldset p {
     top: -10px;
   }
 }
+.image-text {
+  font-size: 14px;
+  color: var(--accent-dark);
+  max-width: 100%;
+}
+.image-text summary {
+  font-weight: 680;
+  padding: 6px 0;
+}
+.image-text p {
+  margin: 3px 0 8px;
+  padding: 11px 15px;
+  background: var(--wash);
+  border-radius: 12px;
+  text-align: left;
+  color: var(--body);
+  font-size: 16px;
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.keep-example .image-text {
+  margin-top: 6px;
+}
+.mask-input details label {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mask-input details textarea {
+  font-weight: 500;
+}

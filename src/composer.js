@@ -1,4 +1,5 @@
 import { $, e, btn, count, iconBtn, line, area, field, buttons } from './ui.js'
+import { maskPrompt } from './image-text.js'
 import { uid } from './engine.js'
 import { blanks, noteRows } from './notes.js'
 import { renderBlanks, maskStyle, builtInImage, plantNote } from './diagrams.js'
@@ -137,7 +138,9 @@ function imageEditor(form, n, source) {
   <input placeholder="Hidden answer" aria-label="Answer ${i + 1}" required value="${e(m.label)}" data-key="label">
   <input placeholder="Optional hint" aria-label="Hint ${i + 1}" value="${e(m.hint)}" data-key="hint">
   <button type="button" class="icon" data-remove="${i}" aria-label="Remove box ${i + 1}" title="Remove box">×</button>
-  <details><summary>Why this answer?</summary><textarea rows="2" placeholder="Optional explanation for this answer" aria-label="Explanation ${i + 1}" data-key="explanation">${e(m.explanation)}</textarea></details></div>`,
+  <details><summary>Text version and explanation</summary>
+  <label>Text version · optional<textarea rows="2" maxlength="2000" data-key="textPrompt" aria-label="Text version ${i + 1}" placeholder="Describe the question without giving away the answer…">${e(maskPrompt(sample, m))}</textarea></label>
+  <label>Why this answer?<textarea rows="2" placeholder="Optional explanation for this answer" aria-label="Explanation ${i + 1}" data-key="explanation">${e(m.explanation)}</textarea></label></details></div>`,
       )
       .join('')
     paint()

@@ -109,7 +109,7 @@ A fresh profile has no decks or cards. Browse courses freely. Starting the first
 Choose **Add cards** and select a type. The editor previews what each prompt will hide.
 
 - **Cloze** turns one sentence into several retrieval prompts. Highlight a phrase and select **Hide selection**. Use **Same group** to recall another phrase with it. For example, `{{c1::Paris::city}} is in {{c2::France::country}}` generates two prompts, or three with the combined test enabled.
-- **Image occlusion** lets you paste, drop or choose a PNG, JPEG or WebP. Draw a rectangle for each hidden answer. Drag boxes to move them or use the corner handle to resize. The arrow keys move a focused box and Shift with an arrow resizes it. Set a hint or explanation for individual boxes. Try the built-in plant cell diagram for an example.
+- **Image occlusion** lets you paste, drop or choose a PNG, JPEG or WebP. Draw a rectangle for each hidden answer. Drag boxes to move them or use the corner handle to resize. The arrow keys move a focused box and Shift with an arrow resizes it. Set an optional hint, explanation and **Text version** for each box. The text question should identify what the diagram shows and ask for the missing value. Leave the solution on the answer side. The built-in diagrams provide a question for every box, including on earlier backups. Open **Text version** when studying, zooming or previewing a lesson diagram. Try the built-in plant cell diagram for an example.
 
 Each prompt has an independent schedule. Editing the source updates the whole group, and removing a blank or box removes its corresponding card. **Delete note** removes the entire group. Flit resizes uploaded images for study. Keep your originals, and use JSON backups to transfer them with your notes.
 

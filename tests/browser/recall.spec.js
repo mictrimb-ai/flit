@@ -68,6 +68,11 @@ test('preview, study, edit and reload a course diagram with separate hidden regi
   await dialog(p).getByRole('button', { name: 'Study now' }).click()
   await expect(p.locator('.target')).toHaveCount(1)
   await expect(p.locator('.covered')).toHaveCount(2)
+  const text = 'A rail fare in dollars is 3 + 4r, where r counts rides. What does the 3 represent?'
+  await expect(p.locator('.prompt h2')).toHaveAccessibleDescription(text)
+  await p.locator('.image-text summary').press('Space')
+  await expect(p.locator('.image-text p')).toHaveText(text)
+  await expect(p.locator('.region.target')).toHaveCount(1)
   await act(p, 'reveal').click()
   await expect(p.locator('.answer strong')).toHaveText('Starting fee')
   await act(p, 'more').click()

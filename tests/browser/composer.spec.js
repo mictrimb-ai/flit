@@ -64,6 +64,9 @@ test('image upload, drawing, keyboard adjustment, zoom and backup restore', asyn
   await p.mouse.move(r.x + 195, r.y + 65, { steps: 3 })
   await p.mouse.up()
   await dialog(p).getByLabel('Answer 1').fill('Nucleus')
+  const alt = 'Which structure contains most of the DNA? <b>One label</b>'
+  await p.locator('.mask-input summary').first().click()
+  await dialog(p).getByLabel('Text version 1').fill(alt)
   await p.locator('#add-box').click()
   await p.keyboard.press('ArrowRight')
   await p.keyboard.press('Shift+ArrowDown')
@@ -71,6 +74,12 @@ test('image upload, drawing, keyboard adjustment, zoom and backup restore', asyn
   await dialog(p).locator('[type=submit]').click()
   await expect(p.locator('.region.target')).toBeVisible()
   await expect(p.locator('.region.covered')).toHaveCount(1)
+  await expect(p.locator('.prompt h2')).toHaveAccessibleDescription(alt)
+  const read = p.locator('.image-text summary')
+  await read.press('Space')
+  await expect(p.locator('.image-text p')).toHaveText(alt)
+  await expect(p.locator('.image-text b')).toHaveCount(0)
+  await expect(p.locator('.answer strong')).toHaveCount(0)
   const db = await snapshot(p)
   expect(Object.keys(db.notes).length).toBe(1)
   await p.reload()
@@ -78,6 +87,8 @@ test('image upload, drawing, keyboard adjustment, zoom and backup restore', asyn
   await expect(p.locator('.region.target')).toBeVisible()
   await act(p, 'zoom').click()
   await expect(dialog(p).locator('img')).toBeVisible()
+  await dialog(p).locator('.image-text summary').click()
+  await expect(dialog(p).locator('.image-text p')).toHaveText(alt)
   await p.keyboard.press('Escape')
   await act(p, 'reveal').click()
   await expect(p.locator('.region.found')).toHaveCount(1)
@@ -98,6 +109,7 @@ test('image upload, drawing, keyboard adjustment, zoom and backup restore', asyn
   await dialog(p).getByText('Replace collection', { exact: true }).click()
   await expect(p.locator('.region.target')).toBeVisible()
   await expect(p.locator('#warning')).toBeEmpty()
+  await expect(p.locator('.prompt h2')).toHaveAccessibleDescription(alt)
   // Swap the collection twice. The uploaded image must be present in the
   // restore point when it is absent from active image storage.
   for (const expected of [0, 1]) {
