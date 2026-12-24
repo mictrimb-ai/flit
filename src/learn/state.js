@@ -136,7 +136,11 @@ function record(db, c, rating, now) {
   }
   // Measure the gap from the last finished problem to the start of this round.
   // A tab left open overnight cannot turn an immediate retry into a delayed solve.
+  // A worked example just before this problem breaks the delayed-recall test.
+  if (r.afterGuide) v.afterGuide = true
+  else delete v.afterGuide
   v.repeated =
+    !r.afterGuide &&
     rating === 3 &&
     v.last === 3 &&
     (v.repeated === true ||
@@ -245,6 +249,7 @@ export function validateLearning(db, catalog) {
           (v.at !== undefined && !natural(v.at)) ||
           (v.repeated !== undefined &&
             (typeof v.repeated !== 'boolean' || (v.repeated && (v.last !== 3 || v.independent < 2)))) ||
+          (v.afterGuide !== undefined && (v.afterGuide !== true || c.trip || v.repeated)) ||
           (v.selfCheck !== undefined && typeof v.selfCheck !== 'boolean') ||
           ![1, 2, 3].includes(v.last)
         )
@@ -296,6 +301,8 @@ export function validateLearning(db, catalog) {
         r.items.length > Object.keys(c.skills).length ||
         new Set(r.items).size !== r.items.length ||
         !natural(r.started) ||
+        (r.afterGuide !== undefined &&
+          (r.afterGuide !== true || r.kind !== 'practice' || r.items.length !== 1)) ||
         (r.quick !== undefined &&
           (!natural(r.quick) || r.items.length !== 1 || !['review', 'trip'].includes(r.kind))) ||
         (r.scratch !== undefined && (typeof r.scratch !== 'string' || r.scratch.length > 4000))
