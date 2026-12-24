@@ -1,3 +1,4 @@
+import { imageQuestion, textVersion } from './image-text.js'
 import { recallImage } from './learn/recall-art.js'
 import { e } from './ui.js'
 import { blanks } from './notes.js'
@@ -125,9 +126,13 @@ export function diagram(db, c, revealed, large = false) {
       return `<span aria-hidden="true" class="region ${cls}" style="${maskStyle(m)}">${active && !revealed ? '?' : ''}</span>`
     })
     .join('')
-  const body = `<span class="image-frame"><img src="${e(source)}" draggable="false" alt="Study diagram with a highlighted area">${boxes}</span>`
-  if (large) return `<div class="big-diagram">${body}</div>`
-  return `<button type="button" class="diagram-btn" data-act="zoom" title="Enlarge diagram" aria-label="Enlarge diagram">${body}<span class="zoom-glyph">${icon('Expand', 16)}</span></button>`
+  const version = imageQuestion(n, c.member)
+  const alt = version
+    ? 'Study diagram. A text version is available below.'
+    : 'Study diagram with a highlighted area'
+  const body = `<span class="image-frame"><img src="${e(source)}" draggable="false" alt="${alt}">${boxes}</span>`
+  if (large) return `<div class="big-diagram">${body}</div>${textVersion(version)}`
+  return `<button type="button" class="diagram-btn" data-act="zoom" ${version ? 'aria-describedby="diagram-question"' : ''} title="Enlarge diagram" aria-label="Enlarge diagram">${body}<span class="zoom-glyph">${icon('Expand', 16)}</span></button>`
 }
 
 export function renderBlanks(note, key, revealed) {

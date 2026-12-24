@@ -13,9 +13,17 @@ npm ci
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). The server only serves the bundled app. To use a local copy, run `npm run build` and open `dist/Flit.html` in a current browser that permits local files and site storage. All code, artwork, fonts and the package reader are bundled. No account, API key or external service is required.
+Open [localhost:3000](http://localhost:3000). By default, the server only serves the bundled app. To use a local copy, run `npm run build` and open `dist/Flit.html` in a current browser that permits local files and site storage. All code, artwork, fonts and the package reader are bundled. No account, API key or external service is required.
 
 Optional local server settings live in [`.env.example`](.env.example). Copy it to `.env` to override the host, port or Chromium executable. Personal settings and build output stay out of Git.
+
+## Explore the tour
+
+Run `npm run build:tour` and open `dist/Flit-Tour.html` in a browser. The file contains the app and 14 interactive examples. Jump to a stop using the menu. Try the growing map at stop 2, a level unlock at stop 3 or a guided problem at stop 13. Choose **Text version** under a hidden label at stop 7 to work from the question alone.
+
+If your browser restricts local files, run `npm run start:tour` after `npm ci`. The default addresses are [the app](http://localhost:3000/) and [the guided tour](http://localhost:3000/tour). Use the same address and port when returning to your own progress.
+
+The tour uses fictional learners in memory. Changing stops, restarting or closing it discards changes. The download button gives you a separate copy of **Flit.html** without sample progress. To save your own work, use that app in a browser with storage and make regular backups.
 
 ## Take a course
 
@@ -109,7 +117,7 @@ A fresh profile has no decks or cards. Browse courses freely. Starting the first
 Choose **Add cards** and select a type. The editor previews what each prompt will hide.
 
 - **Cloze** turns one sentence into several retrieval prompts. Highlight a phrase and select **Hide selection**. Use **Same group** to recall another phrase with it. For example, `{{c1::Paris::city}} is in {{c2::France::country}}` generates two prompts, or three with the combined test enabled.
-- **Image occlusion** lets you paste, drop or choose a PNG, JPEG or WebP. Draw a rectangle for each hidden answer. Drag boxes to move them or use the corner handle to resize. The arrow keys move a focused box and Shift with an arrow resizes it. Set a hint or explanation for individual boxes. Try the built-in plant cell diagram for an example.
+- **Image occlusion** lets you paste, drop or choose a PNG, JPEG or WebP. Draw a rectangle for each hidden answer. Drag boxes to move them or use the corner handle to resize. The arrow keys move a focused box and Shift with an arrow resizes it. Set an optional hint, explanation and **Text version** for each box. The text question should identify what the diagram shows and ask for the missing value. Leave the solution on the answer side. The built-in diagrams provide a question for every box, including on earlier backups. Open **Text version** when studying, zooming or previewing a lesson diagram. Try the built-in plant cell diagram for an example.
 
 Each prompt has an independent schedule. Editing the source updates the whole group, and removing a blank or box removes its corresponding card. **Delete note** removes the entire group. Flit resizes uploaded images for study. Keep your originals, and use JSON backups to transfer them with your notes.
 

@@ -54,7 +54,7 @@ export function connectionPicker({ box, db, c, modal, close, finish, edit }) {
       'reason',
       old?.text ?? '',
       'Use your own words or a concrete example…',
-      `maxlength="${explanationLimit}" autofocus`,
+      `maxlength="${explanationLimit}" data-initial-focus`,
     )
     function open(value = old?.text ?? '', checked = false) {
       const entry = `<div class="paired-ideas">${pill(first)}${I('Waypoints', 23)}${pill(second)}</div>

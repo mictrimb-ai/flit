@@ -41,6 +41,8 @@
 - [x] Let learners make a prediction, compare one outcome with a longer run and inspect the distribution of short runs using the same draws.
 - [x] Match each of the 126 skills to an optional lesson prompt. Show which result led to it, with a preview and a choice to skip.
 - [x] Add editable image occlusion to each advanced course level.
+- [x] Offer an alternative question for each hidden region, including keyboard access and backup support.
+- [ ] Observe a learner using a screen reader on image questions, feedback and the course map.
 - [x] Offer a correct example, a missing step and an independent attempt from each missed result or concept.
 - [ ] Test whether this optional support helps learners choose the right method on unfamiliar problems a week later.
 
@@ -51,6 +53,11 @@
 - [x] Connect concepts on the course page and let learners practice from their map.
 - [x] Link related ideas across levels and keep the original lesson draft when practising in another level.
 - [x] Let learners draw and explain their own links, with an optional copy for later recall.
+
+## 8. Trying Flit before starting a course
+
+- [x] Package a 14-stop offline tour with isolated sample progress and a download of the standalone app.
+- [x] Exercise the interactive stops and verify that the downloaded file matches the tested build.
 
 ## Longer term
 

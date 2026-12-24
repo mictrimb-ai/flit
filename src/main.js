@@ -9,6 +9,7 @@ import { tripProgress } from './learn/trips.js'
 import { weeklyResults } from './learn/evidence.js'
 import { previewBackup, readBackup } from './backup.js'
 import { upsertNote, removeOrphans, noteRows } from './notes.js'
+import { imageQuestion, textVersion } from './image-text.js'
 import { diagram, renderBlanks } from './diagrams.js'
 import { $, e, count, btn, iconBtn, select, buttons, area, line, field } from './ui.js'
 import {
@@ -169,6 +170,8 @@ function question(c) {
   const useType = db.mode === 'type'
   const note = c.group ? db.notes[c.group] : null,
     occluded = note?.type === 'image'
+  const version = occluded ? imageQuestion(note, c.member) : ''
+  const descr = version ? 'aria-describedby="diagram-question"' : ''
   const frontText = note?.type === 'cloze' ? renderBlanks(note, c.member, revealed) : e(c.q)
   const match = typed.trim() ? compare(typed, c) : ''
   const ans = `<div class="answer">
@@ -176,7 +179,7 @@ function question(c) {
  ${match ? `<div class="compare ${match === 'Match' ? 'match' : ''}">${I(match === 'Match' ? 'Check' : 'Info', 17)} <b>${match}</b> · You typed “${e(typed)}”</div>` : ''}
  ${c.note ? `<p>${e(c.note)}</p>` : ''}
  </div>`
-  const input = `<div class="prompt-actions">${useType ? `<input id="typed" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer…" value="${e(typed)}">` : ''}
+  const input = `<div class="prompt-actions">${useType ? `<input id="typed" ${descr} autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer…" value="${e(typed)}">` : ''}
  ${c.h ? btn('hint', hint ? e(c.h) : 'Get a hint', 'Lightbulb', 'hint', hint ? 'disabled' : '') : ''}</div>`
   return `<article class="panel studycard ${revealed ? 'flipped' : ''}">
  <div class="row cardheader"><button data-act="choose" class="deckpick">${I('Layers', 18)}<span>${e(deck(c.deck).name)}</span>${I('ChevronDown', 15)}</button>
@@ -186,7 +189,7 @@ function question(c) {
  </div>
  <div class="question ${occluded ? 'occluded' : picture ? 'picture' : 'plain'} ${c.q.length > 90 ? 'long' : ''}">
  ${occluded ? diagram(db, c, revealed) : picture ? landscape(c.art) : `<div class="symbol">${badge(deck(c.deck).style)}</div>`}
- <div class="prompt"><h2 tabindex="-1">${frontText}</h2>${revealed ? ans : input}</div>
+ <div class="prompt"><h2 tabindex="-1" ${descr}>${frontText}</h2>${textVersion(version, true)}${revealed ? ans : input}</div>
  </div>
  ${revealed ? grades(c) : `<button class="primary reveal" data-act="reveal">${useType ? 'Check answer' : 'Show answer'} <kbd>${useType ? 'Enter' : 'Space'}</kbd></button>`}
  </article>`
@@ -449,7 +452,7 @@ function modal(title, body, handler) {
   dialog.setAttribute('aria-labelledby', 'modal-name')
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
-  dialog.querySelector('[autofocus]')?.focus()
+  dialog.querySelector('[data-initial-focus]')?.focus()
 }
 let changingCollection = false
 dialog.addEventListener('cancel', (event) => {
@@ -521,7 +524,7 @@ function editGoal() {
     'Daily goal',
     field(
       'Cards and course skills per day',
-      line('goal', db.goal, 'autofocus required type="number" min="1" max="9999"'),
+      line('goal', db.goal, 'data-initial-focus required type="number" min="1" max="9999"'),
     ) +
       '<p>Each card or course skill counts once a day, even if you review it several times. Extra practice is separate.</p>' +
       buttons(),
@@ -537,7 +540,11 @@ function editor(id) {
     d ? 'Edit deck' : 'New deck',
     field(
       'Deck name',
-      line('name', d?.name, 'required autofocus maxlength="90" placeholder="e.g. Organic chemistry"'),
+      line(
+        'name',
+        d?.name,
+        'required data-initial-focus maxlength="90" placeholder="e.g. Organic chemistry"',
+      ),
     ) +
       `<div class="choices" role="group" aria-label="Deck icon">${deckStyles.map((style, i) => `<label title="${style}"><input type="radio" name="style" value="${style}" aria-label="${style}" ${style === (d?.style || deckStyles[db.decks.length % 8]) ? 'checked' : ''}>${badge(style)}</label>`).join('')}</div>` +
       buttons(d ? 'Save' : 'Create deck'),
@@ -748,7 +755,7 @@ async function applyChange(next, keep = false) {
   go(db.current, false)
   toast('Backup restored')
 }
-function compareBackup(backup, name) {
+export function compareBackup(backup, name) {
   modal('Replace this collection?', previewBackup(db, backup, name, !!recoveryTime()), (form) =>
     applyChange(backup, form.has('keep')),
   )
@@ -1092,7 +1099,7 @@ document.addEventListener('keydown', (ev) => {
     action('focus')
     return
   }
-  if (ev.target.matches('input,select,textarea')) return
+  if (ev.target.matches('input,select,textarea,summary')) return
   if (ev.target.matches('button:focus-visible') && (key === ' ' || key === 'enter')) return
   if (key === ' ' && !revealed && live()) {
     ev.preventDefault()
@@ -1142,7 +1149,7 @@ const launchQuickProblem = connectLearning({
     window.scrollTo(0, 0)
   },
 })
-open().then((data) => {
+export const ready = open().then((data) => {
   db = data
   start()
   render()
