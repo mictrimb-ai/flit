@@ -62,6 +62,13 @@
 - [x] Bring unfinished work, scheduled reviews and the next lesson back to Home. Preserve drafts while browsing.
 - [ ] Watch a new learner find a course, leave mid-problem and pick up the draft the next day.
 
+## 9. Bringing two subjects together
+
+- [x] Show a problem on Home and on both course maps once the learner has tried the two connected concepts.
+- [x] Include all three subject pairings at each level, with new numbers and optional, editable cards.
+- [x] Test all 54 questions using the quantities shown to the learner.
+- [ ] Compare solving a problem with the two linked concepts visible against solving an unfamiliar problem a week later without those labels.
+
 ## Longer term
 
 Measure how well learners can solve unfamiliar problems days later. Use feedback to refine difficult transitions before extending the approach to other subjects.

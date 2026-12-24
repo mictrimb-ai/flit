@@ -1,9 +1,15 @@
 import { ready, compareBackup } from '../../src/main.js'
 
 ready.then(() => {
-  if (window.stages.length) document.querySelector('nav [data-to="Courses"]').click()
+  if (window.stages.length && !window.stages.includes('focus-across'))
+    document.querySelector('nav [data-to="Courses"]').click()
   for (const step of window.stages) {
-    if (step === 'restore-preview') {
+    if (step === 'focus-across') {
+      const focus = () =>
+        document.querySelector('.across').scrollIntoView({ block: 'center', behavior: 'instant' })
+      focus()
+      document.fonts.ready.then(focus)
+    } else if (step === 'restore-preview') {
       compareBackup(window.alternate, 'Sample backup · Tour only')
     } else if (step === 'focus-map' || step === 'focus-levels') {
       const target = document.querySelector(step === 'focus-map' ? '.mind-map' : '.level-path')

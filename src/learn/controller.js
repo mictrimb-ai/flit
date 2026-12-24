@@ -342,6 +342,27 @@ export function connectLearning({ getDB, save, show, modal, close, toast }) {
         if (index >= 0) return start(index, 'lesson', [], course)
         return
       }
+      case 'across-map': {
+        const [owner, skill] = id.split('/')
+        const course = findCourse(owner)
+        if (!course || !unlocked(db, course) || !Object.hasOwn(track(db, course).skills, skill)) return
+        close()
+        progress(db, course)
+        view('outline')
+        const map = $('.mind-map')
+        map.open = true
+        const bubble = Array.from(map.querySelectorAll('.bubble')).find(
+          (node) => node.dataset.concept === skill,
+        )
+        bubble?.click()
+        const target =
+          map.clientWidth <= 960
+            ? map.querySelector('.mind-info')
+            : map.querySelector('.bubble[aria-pressed=true]')
+        target?.focus({ preventScroll: true })
+        target?.scrollIntoView({ block: 'center' })
+        return
+      }
       case 'map': {
         view('outline')
         const map = $('.mind-map')

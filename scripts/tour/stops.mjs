@@ -98,6 +98,13 @@ answer(review, prize, true)
 sampleRun.hint = true
 answer(review, prize, true)
 const fullMap = ['.feature [data-learn=resume]', '[data-learn=map]', '[data-map-scope=all]']
+const together = complete(
+  complete(complete(starter(), catalog[2], 2, 1, ago(3)), catalog[1], 1, 1, ago(2)),
+  catalog[0],
+  3,
+  1,
+  ago(1),
+)
 export const stops = [
   [
     'Try a challenge',
@@ -187,6 +194,12 @@ export const stops = [
     'A missed problem and an assisted one each led to a suggestion. Reveal the false alarms diagram or choose just the other prompt.',
     review,
     ['.feature [data-learn=resume]', '[data-act=suggested-cards]', '.keep-details>summary'],
+  ],
+  [
+    'Connect two courses',
+    'Try a problem that needs two ideas. Pick either bubble to see it in context on its course map.',
+    together,
+    ['focus-across'],
   ],
 ]
 for (const [, , obj] of stops) {

@@ -52,6 +52,7 @@ try {
     '.connect-dialog textarea',
     '.coach-dialog h3',
     'dialog .keep-reason',
+    '.across',
   ]
   const start = async (i, cmd = 'next') => {
     if (cmd) await page.locator('#' + cmd).click()
@@ -85,6 +86,12 @@ try {
         await click('[data-another]')
         assert.equal(await frame.locator('#modal-name').innerText(), 'The cherry stand')
         await click('[data-act=close]')
+      }
+      if (i === 14) {
+        await click('.across [data-act=across-try]')
+        await click('[data-across-solution]')
+        await click('.story-link [data-learn=across-map]')
+        await frame.locator('.mind-map[open] .across-map').waitFor()
       }
       if (width !== 1360) continue
       if (i === 1) {
