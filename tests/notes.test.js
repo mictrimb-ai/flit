@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { validate, makeCard, uid, schedule } from '../src/engine.js'
 import { upsertNote, noteRows, removeOrphans } from '../src/notes.js'
 import { plantNote } from '../src/diagrams.js'
-import { starter } from '../src/starter.js'
+import { starter } from './legacy.js'
 test('blanks can be recalled separately and together', () => {
   const n = {
     type: 'cloze',

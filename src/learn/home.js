@@ -2,6 +2,7 @@ import { icon as I } from '../icons.js'
 import { count, e } from '../ui.js'
 import { delayText } from '../engine.js'
 import { track, earned, knownSkills, dueSkills, needsWork, nextLesson, lessonById } from './state.js'
+import { deckPanel } from './shelf.js'
 import { recallPanel } from './keep.js'
 import { quickBanner } from './quick-ui.js'
 import { evidence, skillDetails } from './evidence.js'
@@ -66,7 +67,7 @@ function path(db, c, t, suggestion = '') {
     .join('')
   return `<div class="path-layout"><section class="panel itinerary"><div class="row"><h2>Course path</h2><span>${done} of ${c.lessons.length} complete</span></div>
  <ol>${lessons}</ol>${skillDetails(c, t)}</section>
- <div class="route-side">${suggestion}${reviewPanel(c, t)}${recallPanel(db, c)}
+ <div class="route-side">${suggestion}${reviewPanel(c, t)}${deckPanel(db, c, t)}${recallPanel(db, c)}
  <section class="panel block prerequisites"><h2>Before you start</h2><p>${e(c.requires)}</p>
  <h3>By the end, you can</h3><p>${e(c.finish)}</p></section>
  </div></div>`

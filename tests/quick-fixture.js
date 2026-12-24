@@ -1,4 +1,4 @@
-import { starter } from '../src/starter.js'
+import { starter } from './legacy.js'
 import { uid, schedule } from '../src/engine.js'
 import { catalog } from '../src/learn/catalog.js'
 import { begin, progress, mark, endAttempt, currentTask } from '../src/learn/state.js'

@@ -1,3 +1,4 @@
+import { enroll } from './decks.js'
 import { trips, route } from './trip-problems.js'
 import { readPlan } from './quick.js'
 import { tripPage } from './trips.js'
@@ -104,6 +105,12 @@ export function connectLearning({ getDB, save, show, modal, close }) {
     writing = setTimeout(flush, 260)
   }
   function view(next = screen, persist = true) {
+    if (next === 'player' && !destination) {
+      const db = getDB(),
+        c = selected(db),
+        t = track(db, c)
+      if (t.run?.kind === 'lesson') enroll(db, c, t)
+    }
     if (persist) {
       dirty = true
       flush()
@@ -218,6 +225,9 @@ export function connectLearning({ getDB, save, show, modal, close }) {
         if (index >= 0) return start(index, 'lesson', [], course)
         return
       }
+      case 'add-deck':
+        enroll(db, c, t, true)
+        return view()
       case 'trips':
         return view('trips')
       case 'trip-done':

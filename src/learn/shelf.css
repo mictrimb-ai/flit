@@ -1,0 +1,73 @@
+.course-shelf {
+  margin-bottom: 22px;
+}
+.course-shelf > p {
+  margin: 6px 0 20px;
+  color: var(--body);
+}
+.shelf-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.shelf-tile {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr) auto;
+  gap: 13px;
+  overflow: hidden;
+  text-align: left;
+  align-items: center;
+  white-space: normal;
+  min-height: 94px;
+}
+.shelf-tile > .tile-art {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+.shelf-tile > svg {
+  margin-right: 15px;
+  color: var(--violet);
+}
+.shelf-tile small,
+.shelf-tile strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.shelf-tile strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+.shelf-tile small {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0;
+  font-weight: 520;
+}
+.shelf-tile[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--accent);
+  background: var(--wash);
+}
+.shelf-tile:hover {
+  background: var(--wash);
+}
+@media (max-width: 960px) {
+  .shelf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .shelf-grid {
+    grid-template-columns: 1fr;
+  }
+  .shelf-tile {
+    min-height: 82px;
+  }
+  .course-shelf > h2 {
+    font-size: 19px;
+  }
+  .course-shelf > p {
+    font-size: 14px;
+  }
+}

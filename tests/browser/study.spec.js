@@ -1,10 +1,12 @@
-import { test, expect, act, go, dialog, snapshot } from './helpers.js'
+import { starter as legacy } from '../legacy.js'
+import { test, expect, act, go, dialog, snapshot, restoreFixture } from './helpers.js'
 import fs from 'node:fs/promises'
 import { zipSync } from 'fflate'
 import { zstdCompressSync } from 'node:zlib'
 import initSQL from 'sql.js'
 
 test('keyboard recall, hint, bookmark, undo and persistence', async ({ app: p }) => {
+  await restoreFixture(p, legacy())
   await go(p, 'Study')
   await p.keyboard.press('h')
   await expect(p.locator('.hint')).toContainText('Honshu')
@@ -38,6 +40,7 @@ test('keyboard recall, hint, bookmark, undo and persistence', async ({ app: p })
   expect((await snapshot(p)).logs).toHaveLength(1)
 })
 test('misses trigger retrieval without adding extra schedule events', async ({ app: p }) => {
+  await restoreFixture(p, legacy())
   await go(p, 'Study')
   await p.locator('[data-id=type]').click()
   await p.locator('#typed').fill('Japan')
@@ -134,6 +137,7 @@ for (const modern of [true, false]) {
   )
 }
 test('a stale tab cannot overwrite a newer collection', async ({ app: p, context }) => {
+  await restoreFixture(p, legacy())
   await go(p, 'Study')
   const two = await context.newPage()
   await two.goto('http://flit.test/')

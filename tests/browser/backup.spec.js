@@ -65,6 +65,7 @@ test('the old collection can be recovered after reload and the local copy can be
 })
 
 test('a newer edit in another tab during preview blocks replacement', async ({ app: p, context }) => {
+  await restoreFixture(p, sample())
   await choose(p, sample())
   await expect(dialog(p)).toContainText('Replace this collection')
   const other = await context.newPage()

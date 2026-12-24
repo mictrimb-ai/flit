@@ -11,12 +11,13 @@ Use Node.js 24 or later. Run `npm ci`, then `npx playwright install chromium` if
 
 ## Code map
 
+- `src/starter.js` creates an empty profile. The original populated collection is a migration fixture in `tests/legacy.js`. `src/learn/decks.js` links a level to a deck by ID, independent of its name.
 - `src/main.js` coordinates navigation, review sessions, the library and forms.
 - `src/engine.js` contains the scheduler adapter, answer comparison and validation.
 - `src/store.js` handles storage and protects newer data from stale tabs. Keep restores and optional recovery copies in one IndexedDB transaction. Wait for its completion before changing the active view. `src/backup.js` handles read-only validation and comparison.
 - `src/composer.js`, `src/diagrams.js` and `src/notes.js` handle linked prompts and visual editing.
 - `src/files.js` and `src/import-worker.js` read user imports. Keep note HTML inert.
-- `src/starter.js` and `src/art.js` hold the built-in material and original SVG artwork.
+- `src/art.js` contains original SVG artwork.
 - `src/learn/catalog.js` lists the courses. `src/learn/state.js` stores per-skill review history and validates saved progress. `src/learn/answers.js` checks numbers and algebra without running learner code.
 - `src/learn/trip-problems.js` maps a decision to each lesson. Keep decision keys and course links stable. `src/learn/trips.js` shows the destination and connects a problem to its original lesson after the attempt. The three trip tracks use the ordinary question engine but keep their own results outside the scheduler.
 - `src/learn/evidence.js` separates card and skill logs and displays first-attempt evidence. Optional evidence fields keep old backups readable.

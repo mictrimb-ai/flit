@@ -72,7 +72,7 @@ test('image upload, drawing, keyboard adjustment, zoom and backup restore', asyn
   await expect(p.locator('.region.target')).toBeVisible()
   await expect(p.locator('.region.covered')).toHaveCount(1)
   const db = await snapshot(p)
-  expect(Object.keys(db.notes).length).toBeGreaterThan(1)
+  expect(Object.keys(db.notes).length).toBe(1)
   await p.reload()
   await go(p, 'Study')
   await expect(p.locator('.region.target')).toBeVisible()

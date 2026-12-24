@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { makeCard, schedule, queue, compare, validate, due, cloze, day } from '../src/engine.js'
-import { starter } from '../src/starter.js'
+import { starter } from './legacy.js'
 import { csv, readCards } from '../src/files.js'
 
 const NOW = Date.UTC(2026, 10, 13, 18)

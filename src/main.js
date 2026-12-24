@@ -1,4 +1,5 @@
 import { composerFields, activateComposer } from './composer.js'
+import { shelf } from './learn/shelf.js'
 import { courseView, courseActive, connectLearning, resetCourses } from './learn/controller.js'
 import { chooseLessonCards } from './learn/keep.js'
 import { progressPanel, dueTotal, selected as currentCourse } from './learn/home.js'
@@ -204,6 +205,8 @@ function grades(c) {
 function finish() {
   const s = session
   if (s.quick && db.quick) return quickFinish(db)
+  if (!db.decks.length)
+    return `<article class="panel complete">${bird}<h2>Start your first course</h2><p>You’ll get a deck of six core cards when you start a lesson.</p><div class="finish-actions"><button data-act="nav" data-to="Courses" class="primary">Explore courses</button>${btn('new-deck', 'New deck', 'Plus')}</div></article>`
   const cards = inDeck(db, db.current)
   const next = cards.filter((c) => !due(c)).sort((a, b) => a.s.due - b.s.due)[0]
   const more = cards.filter((c) => due(c)).length
@@ -328,7 +331,8 @@ const deckOptions = (id) =>
 function library() {
   const d = deck(libID)
   return `<main class="wrapper page"><div class="row heading"><h1>Library</h1><div class="actions">${btn('import', 'Import', 'Upload')}${btn('new-deck', 'New deck', 'Plus')}</div></div>
- <section class="panel list"><div class="toolbar">
+ ${shelf(db, libID)}
+ <section class="panel list" ${db.decks.length ? '' : 'hidden'}><div class="toolbar">
  <select aria-label="Deck" id="lib-deck"><option value="">All decks</option>${deckOptions(libID)}</select>
  <label class="search">${I('Search', 18)}<input type="search" placeholder="Search cards…" value="${e(query)}" id="search" aria-label="Search cards"></label>
  <select id="filter" aria-label="Filter">${[
@@ -855,6 +859,12 @@ function launchQuick() {
 function action(act, id) {
   const c = (id && card(id)) || live()
   switch (act) {
+    case 'filter-deck':
+      libID = libID === id ? '' : id
+      filter = query = ''
+      limit = 60
+      render()
+      break
     case 'quick-next':
       launchQuick()
       break
@@ -1121,6 +1131,7 @@ const launchQuickProblem = connectLearning({
   modal,
   close,
   show: () => {
+    if (!session.ids.length && db.current && !session.practice) start()
     focus = false
     lastAction = null
     section = 'Courses'

@@ -24,7 +24,11 @@ export const inDeck = (db, id) => db.cards.filter((c) => c.deck === id)
 export function queue(cards, now = Date.now()) {
   return cards
     .filter((c) => due(c, now))
-    .sort((a, b) => (a.s?.due ?? Infinity) - (b.s?.due ?? Infinity))
+    .sort(
+      (a, b) =>
+        (a.s?.due ?? Infinity) - (b.s?.due ?? Infinity) ||
+        Number(!!a.coreLesson) - Number(!!b.coreLesson),
+    )
     .map((c) => c.id)
 }
 export function schedule(c, now = Date.now()) {

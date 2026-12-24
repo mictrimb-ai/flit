@@ -1,3 +1,4 @@
+import { courseDeck } from './decks.js'
 import { availableNotes, addLessonCards } from './recall.js'
 import { icon } from '../icons.js'
 import { diagram, renderBlanks } from '../diagrams.js'
@@ -63,7 +64,7 @@ export function chooseLessonCards({
   const entries = availableNotes(db, c, lessonId)
   if (!entries.length) return
   const all = availableNotes(db, c)
-  const first = all.find((item) => item.saved)?.saved
+  const first = courseDeck(db, c)?.id ?? all.find((item) => item.saved)?.saved
   let name = c.title
   for (let i = 2; !first && db.decks.some((d) => d.name.toLowerCase() === name.toLowerCase()); i++)
     name = c.title + ' (' + i + ')'
