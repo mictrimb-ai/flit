@@ -50,6 +50,16 @@ test('equivalent expressions, currency and fractions are accepted without execut
   assert.equal(check(explain('Reason', 'Sample answer'), 'A short explanation.').ok, null)
 })
 
+test('Probability accepts equivalent exact values and common keyboard fractions', () => {
+  const field = catalog.find((c) => c.id === 'festival').skills.share.make(0).fields[0]
+  assert.equal(pretty(field), '3/8')
+  for (const entry of ['3/8', '3 / 8', '6/16', '0.375', '37.5%', '3⁄8', '3∕8', '３／８', '⅜', '³⁄₈'])
+    assert.equal(check(field, entry).ok, true, entry)
+  for (const entry of ['3/0', '3//8', '3 8', '1½', '2²'])
+    assert.equal(check(field, entry).invalid, true, entry)
+  assert.match(check(field, '3/5').message, /denominator/)
+})
+
 for (const c of catalog) {
   test(c.title + ' has complete lessons, valid worked examples and consistent model inputs', () => {
     const ids = new Set()

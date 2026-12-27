@@ -19,3 +19,21 @@ export const line = (name, value = '', extra = '') =>
   `<input name="${name}" value="${e(value)}" ${extra}>`
 export const area = (name, value = '', placeholder = '', extra = '') =>
   `<textarea name="${name}" rows="2" placeholder="${e(placeholder)}" ${extra}>${e(value)}</textarea>`
+
+// A file preview can allow scripts but suppress the submit event. Handle the
+// button's activation locally, including implicit activation by Enter.
+export function onLocalSubmit(root, run) {
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('button[type="submit"]')
+    const form = button?.form
+    if (!form || event.defaultPrevented || button.matches(':disabled')) return
+    event.preventDefault()
+    if (form.noValidate || button.formNoValidate || form.reportValidity()) run(form)
+  })
+  // Keep native form submission (including requestSubmit) local as well.
+  root.addEventListener('submit', (event) => {
+    if (event.defaultPrevented) return
+    event.preventDefault()
+    run(event.target)
+  })
+}

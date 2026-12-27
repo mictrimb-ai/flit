@@ -14,7 +14,7 @@ import { previewBackup, readBackup } from './backup.js'
 import { upsertNote, removeOrphans, noteRows } from './notes.js'
 import { imageQuestion, textVersion } from './image-text.js'
 import { diagram, renderBlanks } from './diagrams.js'
-import { $, e, count, btn, iconBtn, select, buttons, area, line, field } from './ui.js'
+import { $, e, count, btn, iconBtn, select, buttons, area, line, field, onLocalSubmit } from './ui.js'
 import {
   schedule,
   delayText,
@@ -800,10 +800,8 @@ function restore() {
     },
   )
 }
-dialog.addEventListener('submit', async (event) => {
-  event.preventDefault()
-  const form = event.target,
-    handler = formHandler,
+onLocalSubmit(dialog, async (form) => {
+  const handler = formHandler,
     rev = revision
   if (!handler || form.dataset.busy) return
   form.dataset.busy = 1

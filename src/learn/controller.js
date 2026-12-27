@@ -6,7 +6,7 @@ import { trips, route } from './trip-problems.js'
 import { readPlan } from './quick.js'
 import { tripPage } from './trips.js'
 import { runExperiment } from './festival-models.js'
-import { $, e, buttons, count } from '../ui.js'
+import { $, e, buttons, count, onLocalSubmit } from '../ui.js'
 import { family, unlocked, milestones } from './advancement.js'
 import { lockedPreview } from './levels-ui.js'
 import { catalog, preferred, allCourses, findCourse } from './catalog.js'
@@ -160,7 +160,8 @@ export function connectLearning({ getDB, save, show, modal, close, toast }) {
       r.draft = Array.from(input.form.elements)
         .filter((f) => f.name.startsWith('field-'))
         .map((f) => f.value)
-      $('#problem-error').textContent = ''
+      input.removeAttribute('aria-invalid')
+      $('#error-' + input.id).textContent = ''
     }
     changed()
   })
@@ -172,16 +173,16 @@ export function connectLearning({ getDB, save, show, modal, close, toast }) {
       t = track(db, c)
     const fail = mark(t, c, [...new FormData(form).values()], reveal)
     if (fail) {
-      $('#problem-error').textContent = fail.message
-      $('#field-' + fail.i)?.focus()
+      const input = $('#field-' + fail.i)
+      input.setAttribute('aria-invalid', 'true')
+      $('#error-' + input.id).textContent = fail.message
+      input.focus()
       return
     }
     view()
   }
-  document.addEventListener('submit', (ev) => {
-    if (ev.target.id !== 'answer-form') return
-    ev.preventDefault()
-    submit()
+  onLocalSubmit($('#app'), (form) => {
+    if (form.id === 'answer-form') submit()
   })
   document.addEventListener('click', (ev) => {
     const linker = ev.target.closest('[data-draw-link],[data-edit-link]')

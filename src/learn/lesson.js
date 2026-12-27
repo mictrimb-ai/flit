@@ -43,9 +43,10 @@ function input(field, i, r) {
           ? 'Number or fraction'
           : 'Your answer'
   const value = e(r.draft[i])
-  const common = `name="field-${i}" id="field-${i}" autocomplete="off" placeholder="${hint}" maxlength="${field.type === 'explain' ? 2000 : 140}"`
-  return `<label class="answer-field"><span>${e(field.label)}</span>
- ${field.type === 'explain' ? `<textarea rows="2" ${common}>${value}</textarea>` : `<span class="input-wrap"><input type="text" spellcheck="false" ${common} value="${value}">${unit ? `<span>${e(unit)}</span>` : ''}</span>`}</label>`
+  const common = `name="field-${i}" id="field-${i}" aria-describedby="error-field-${i}" autocomplete="off" placeholder="${hint}" maxlength="${field.type === 'explain' ? 2000 : 140}"`
+  return `<div><label class="answer-field"><span>${e(field.label)}</span>
+ ${field.type === 'explain' ? `<textarea rows="2" ${common}>${value}</textarea>` : `<span class="input-wrap"><input type="text" spellcheck="false" ${common} value="${value}">${unit ? `<span>${e(unit)}</span>` : ''}</span>`}</label>
+ <p id="error-field-${i}" role="alert"></p></div>`
 }
 const why = (task, open = false) =>
   `<details class="solution" ${open ? 'open' : ''}><summary>Worked solution ${I('ChevronDown', 18)}</summary><ol>${task.steps.map((s) => `<li>${e(s)}</li>`).join('')}</ol>${task.why ? `<p>${e(task.why)}</p>` : ''}</details>`
@@ -58,7 +59,6 @@ function quiz(task, r) {
  <p class="challenge">${e(task.body)}</p>
  <form id="answer-form" novalidate>
  <div class="answer-fields">${task.fields.map((f, i) => input(f, i, r)).join('')}</div>
- <p role="alert" id="problem-error"></p>
  ${extraOptions(r, task)}
  <div class="end-row">${jump('show', 'Show solution', 'link-button', '')}
  <button class="primary" type="submit">Check answer ${I('ArrowRight', 17)}</button></div>
