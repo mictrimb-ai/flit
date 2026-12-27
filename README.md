@@ -1,4 +1,4 @@
-# Flit
+# <img src=".github/project-icon.svg" alt="" width="32" height="32" /> Flit
 
 Interactive courses and personal flashcards in one offline app. Explore an idea, try a problem, then check the reasoning. If you miss it, hide the answer and reconstruct it from memory. Flit schedules later reviews with the [Free Spaced Repetition Scheduler](https://github.com/open-spaced-repetition/ts-fsrs) (FSRS).
 
