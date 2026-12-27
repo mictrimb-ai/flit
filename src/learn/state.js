@@ -83,7 +83,7 @@ export function mark(t, c, values, show = false) {
   const answers = task.fields.map((f, i) => String(values[i] ?? '').trim())
   if (!show) {
     for (let i = 0; i < answers.length; i++) {
-      if (!answers[i]) return { i, message: 'Try every part or choose “Show solution”.' }
+      if (!answers[i]) return { i, message: 'Fill in this part or choose “Show solution”.' }
       const result = check(task.fields[i], answers[i])
       if (result.invalid) return { i, message: result.message }
     }

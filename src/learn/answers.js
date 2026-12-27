@@ -7,7 +7,15 @@ const finite = (pair) => (pair.every((n) => Number.isFinite(n) && Math.abs(n) < 
 export function parseExpression(value, variable = '') {
   let text = String(value).trim().toLowerCase()
   if (!text || text.length > 140) invalid()
-  text = text.replace(/[−–—]/g, '-').replace(/[×·⋅]/g, '*').replace(/[÷⁄]/g, '/').replace(/\$/g, '')
+  // Only normalize standalone fractions. Normalizing all input turns 1½ into
+  // 11/2 and 2² into 22, both valid expressions with the wrong meaning.
+  if (/^[+−-]?(?:[¼½¾⅐-⅞]|[⁰¹²³⁴-⁹]+[⁄∕/][₀-₉]+)$/.test(text)) text = text.normalize('NFKC')
+  text = text
+    .replace(/[０-９]/g, (d) => d.normalize('NFKC'))
+    .replace(/[−–—]/g, '-')
+    .replace(/[×·⋅]/g, '*')
+    .replace(/[÷⁄∕／]/g, '/')
+    .replace(/\$/g, '')
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) text = text.replaceAll(',', '')
   if (/\d\s+\d/.test(text)) invalid()
   text = text.replace(/\s+/g, '')
@@ -28,7 +36,9 @@ export function parseExpression(value, variable = '') {
     while (pos < text.length) {
       if (take('/')) {
         const b = factor()
-        if (b[0] || !b[1]) invalid()
+        if (b[0]) invalid()
+        if (!b[1])
+          throw new RangeError('The denominator can’t be zero. Check the bottom of the fraction.')
         a = finite([a[0] / b[1], a[1] / b[1]])
       } else if (take('*') || text[pos] === '(' || text[pos] === variableName) {
         const b = factor()
@@ -166,7 +176,8 @@ export function check(field, entry) {
     if (approx(n, field.target, field.tolerance)) return { ok: true }
     const miss = field.traps?.find(([v]) => approx(n, v))
     return { ok: false, message: miss?.[1] }
-  } catch {
+  } catch (error) {
+    if (error instanceof RangeError) return { ok: false, invalid: true, message: error.message }
     return {
       ok: false,
       invalid: true,
